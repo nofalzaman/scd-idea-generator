@@ -19,6 +19,33 @@ STOP = set(
 )
 
 STOP |= {"public", "repository", "repositories", "topics", "github"}
+VERSION = "normalized-embedding-kmeans-trend@v2"
+
+
+def classify_activity(months: dict[str, int], share: float, now: datetime) -> dict[str, Any]:
+    serial = now.year * 12 + now.month - 1
+    keys = [f"{(serial - offset) // 12:04d}-{(serial - offset) % 12 + 1:02d}" for offset in range(6)]
+    recent = sum(months.get(key, 0) for key in keys[:3])
+    previous = sum(months.get(key, 0) for key in keys[3:])
+    change = (recent - previous) / previous if previous else None
+    if recent + previous < 6:
+        label = "insufficient_evidence"
+    elif recent >= previous * 1.25 and recent - previous >= 3:
+        label = "rising"
+    elif share >= 0.1 and recent <= previous * 1.1:
+        label = "saturated"
+    elif previous and recent < previous * 0.75:
+        label = "declining"
+    else:
+        label = "flat"
+    return {
+        "classification": label,
+        "recent_three_month_records": recent,
+        "previous_three_month_records": previous,
+        "relative_change": change,
+        "basis": "Source-cohort activity/density proxy, not a market-growth or saturation finding.",
+        "rules_version": "source-cohort@v1",
+    }
 
 
 def analyze(payload: dict[str, Any], now: datetime | None = None) -> dict[str, Any]:
@@ -38,7 +65,7 @@ def analyze(payload: dict[str, Any], now: datetime | None = None) -> dict[str, A
         Counter(
             word
             for word in tokens(row["card"]["name"] + " " + row["card"]["summary"])
-            if len(word) > 2 and word not in STOP and not word.isdigit()
+            if 2 < len(word) <= 48 and word not in STOP and not word.isdigit()
         )
         for row in rows
     ]
@@ -68,9 +95,9 @@ def analyze(payload: dict[str, Any], now: datetime | None = None) -> dict[str, A
         evidence = sorted(
             indices, key=lambda i: (float(np.linalg.norm(vectors[i] - centers[label])), rows[i]["card"]["id"])
         )[:5]
-        niche_id = hashlib.sha256((payload["snapshot"]["snapshot"] + ":" + str(label)).encode()).hexdigest()[
-            :16
-        ]
+        niche_id = hashlib.sha256(
+            (payload["snapshot"]["snapshot"] + ":" + VERSION + ":" + str(label)).encode()
+        ).hexdigest()[:16]
         gaps: list[dict[str, Any]] = []
         if len(platforms) < 3:
             gaps.append(
@@ -127,6 +154,7 @@ def analyze(payload: dict[str, Any], now: datetime | None = None) -> dict[str, A
                 "card_count": len(indices),
                 "platform_counts": dict(platforms),
                 "monthly_source_records": dict(sorted(months.items())),
+                "activity_trend": classify_activity(dict(months), len(indices) / len(rows), now),
                 "unknown_publication_dates": len(indices) - sum(months.values()),
                 "features": {
                     "source_diversity": len(platforms),
@@ -141,7 +169,8 @@ def analyze(payload: dict[str, Any], now: datetime | None = None) -> dict[str, A
         )
     return {
         "snapshot": payload["snapshot"]["snapshot"],
-        "algorithm": "normalized-embedding-kmeans@v1",
+        "algorithm": VERSION,
+        "as_of_month": now.strftime("%Y-%m"),
         "seed": 42,
         "niches": niches,
         "cards": len(rows),
