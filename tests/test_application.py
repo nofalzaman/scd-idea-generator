@@ -48,7 +48,13 @@ class RecordedWorkflow:
         if path == "/ready":
             return {"status": "ready"}
         if path == "/validate":
-            return self.store.call("POST", "/runs", body)
+            run = self.store.call("POST", "/runs", body)
+            return {
+                "run_id": run["run_id"],
+                "idea_id": run["idea_id"],
+                "status": run["status"],
+                "mode": "fixture",
+            }
         raise HTTPException(501, "Workflow fixture does not implement this operation")
 
 
@@ -238,7 +244,12 @@ def test_completed_run_stream_reconnect_and_version_history(
     second = service.call(
         "POST",
         "/runs",
-        {"user_id": owner, "profile": saved2, "idea": run["input"]["idea"], "idea_id": run["idea_id"]},
+        {
+            "user_id": owner,
+            "profile": saved2,
+            "idea": gateway.get(f"/runs/{run_id}").json()["input"]["idea"],
+            "idea_id": run["idea_id"],
+        },
     )
     assert second["version"] == 2
     assert len(gateway.get(f"/ideas/{run['idea_id']}/versions").json()) == 2

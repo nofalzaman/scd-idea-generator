@@ -1,6 +1,7 @@
 """Application/persistence contracts used only between authenticated services."""
 
 import re
+from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import ConfigDict, Field, field_validator, model_validator
@@ -76,3 +77,24 @@ class EventInput(Contract):
     message: str = Field(max_length=4000)
     data: dict[str, Any] = Field(default_factory=dict)
     cost_usd: float = Field(default=0, ge=0, allow_inf_nan=False)
+
+
+class RunSnapshot(Contract):
+    id: str
+    run_id: str
+    user_id: str
+    idea_id: str
+    version: int = Field(ge=1)
+    status: Status
+    input: RunCreate
+    result: Verdict | None
+    error: str | None
+    pending: dict[str, Any] | None
+    created_at: datetime
+
+
+class StartRunReply(Contract):
+    run_id: str
+    idea_id: str | None = None
+    status: Status
+    mode: Literal["fixture", "real"]

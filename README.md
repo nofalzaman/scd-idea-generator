@@ -39,3 +39,11 @@ reviewed release PR. Cross-account automated reviews are labelled AI-assisted, w
 
 Never commit secrets, downloaded model weights, private source data or generated test results as measured evidence.
 Synthetic fixtures are labelled. Human-written queries, hand-checked labels and signatures must come from the students.
+
+## Student interface
+
+The initial UI supports account sessions, editable profiles, Validate, cited verdict cards, retained event activity and owned history. During phase one, the deployed workflow is explicitly synthetic; it is not market research. See [local platform commands](docs/LOCAL-PLATFORM.md).
+
+With the gateway forwarded to localhost:18090, run `npm ci` and `npm run dev` in `services/ui`, then open the printed local URL. The browser uses the runtime `/api` base through its proxy; no model/source key or internal service address goes into the client. `npm run lint`, `npm run generate:check`, `npm run build` and `npm test` validate the UI.
+
+Discover, approvals, challenge, applied what-if version 2, comparisons and real model-backed evidence remain in their workstreams. Source data and human/model evaluation results are not substituted with the fixture.

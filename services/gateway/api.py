@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from services.gateway.limits import Limiter
-from shared.application import TERMINAL, Credentials
+from shared.application import TERMINAL, Credentials, RunSnapshot, StartRunReply
 from shared.contracts import IdeaInput, Profile, ProfileInput
 from shared.runtime import Service, ServiceClient, Settings, health_routes
 
@@ -89,6 +89,10 @@ def create_app(
 
     health_routes(app, "M1", ready)
 
+    @app.get("/capabilities")
+    def capabilities() -> dict[str, str]:
+        return {"mode": settings.mode}
+
     def user(request: Request) -> dict[str, str]:
         token = request.cookies.get(COOKIE)
         if not token:
@@ -150,19 +154,19 @@ def create_app(
             },
         )
 
-    @app.post("/validate", status_code=202)
+    @app.post("/validate", status_code=202, response_model=StartRunReply)
     def validate(
         value: IdeaInput, request: Request, current: Annotated[dict[str, str], Depends(user)]
     ) -> Any:
         return start("validate", value, current, request)
 
-    @app.post("/discover", status_code=202)
+    @app.post("/discover", status_code=202, response_model=StartRunReply)
     def discover(
         value: IdeaInput, request: Request, current: Annotated[dict[str, str], Depends(user)]
     ) -> Any:
         return start("discover", value, current, request)
 
-    @app.get("/runs/{run_id}")
+    @app.get("/runs/{run_id}", response_model=RunSnapshot)
     def run(run_id: str, current: Annotated[dict[str, str], Depends(user)]) -> Any:
         return store.call("GET", f"/runs/{run_id}", params={"user_id": current["id"]})
 
