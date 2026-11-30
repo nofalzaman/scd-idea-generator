@@ -191,6 +191,9 @@ class Index:
 
     def analysis_input(self) -> dict[str, Any]:
         with self.lock:
+            snapshot = self.snapshot()
+            if not snapshot["ready"] or snapshot.get("embedding") != self.embedder.version:
+                raise ValueError("Index unavailable or embedding version mismatch")
             with self.engine.connect() as db:
                 grouped: dict[str, list[list[float]]] = {}
                 for row in db.execute(select(passages.c.card_id, passages.c.vector)):
@@ -200,7 +203,7 @@ class Index:
                     vector = np.mean(grouped[body["id"]], axis=0)
                     vector /= np.linalg.norm(vector)
                     result.append({"card": body, "vector": vector.tolist()})
-            return {"snapshot": self.snapshot(), "cards": result}
+            return {"snapshot": snapshot, "cards": result}
 
     def _search(
         self,

@@ -147,3 +147,14 @@ def test_internal_api_auth_and_real_readiness(tmp_path):
     assert client.get("/ready").status_code == 200
     result = client.post("/search", json={"question": "billing"})
     assert result.status_code == 200 and result.json()["evidence"][0]["card_id"] == "one"
+
+
+def test_wrong_model_is_unready_and_cannot_export_analysis(tmp_path):
+    kb = index(tmp_path)
+    kb.ingest([example()])
+    kb.embedder.version = "different-model"
+    settings = Settings(service_token="unit-model-mismatch-internal-token-123")
+    client = TestClient(create_app(settings, kb))
+    client.headers["X-Service-Token"] = settings.service_token
+    assert client.get("/ready").status_code == 503
+    assert client.get("/analysis-input").status_code == 503
