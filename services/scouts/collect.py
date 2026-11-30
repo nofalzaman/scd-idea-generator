@@ -158,7 +158,7 @@ def collect(args: argparse.Namespace) -> None:
     failures = []
 
     def store(values: list[IdeaCard]) -> None:
-        with args.output.open("a", encoding="utf-8") as stream:
+        with args.output.open("a", encoding="utf-8", newline="\n") as stream:
             for value in values:
                 if value.id not in existing:
                     stream.write(value.model_dump_json() + "\n")
