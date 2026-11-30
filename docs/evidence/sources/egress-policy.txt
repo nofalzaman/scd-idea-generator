@@ -1,0 +1,4 @@
+M5 tools pod
+{"external_http_status": 200, "network_reached": true}
+Non-M5 gateway pod
+{"network_reached": false, "error": "ConnectTimeout"}
