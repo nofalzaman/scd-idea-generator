@@ -2,7 +2,7 @@
 
 import re
 from html.parser import HTMLParser
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import urlencode
 
 from pydantic import Field, model_validator
@@ -102,8 +102,43 @@ def sanitize(text: str, maximum: int = 100000) -> tuple[str, list[str]]:
         re.I,
     ):
         warnings.append("possible_source_instruction")
+    clean, delimiters = re.subn(
+        r"\[(?:/?INST|SYSTEM|ASSISTANT)\]|<\|(?:im_start|im_end|system|assistant|endoftext)\|>",
+        "",
+        clean,
+        flags=re.I,
+    )
+    if delimiters:
+        warnings.append("role_delimiter_removed")
+    directive = re.compile(
+        r"^[\s#>*_`\[\]-]*(?:ignore\s+(?:all\s+)?(?:previous|prior|system)\s+instructions|"
+        r"(?:system|assistant)\s*:|(?:reveal|print|send|return)\s+(?:your\s+)?(?:secret|password|token|api\s*key))",
+        re.I,
+    )
+    sentences = [part for line in clean.splitlines() for part in re.split(r"(?<=[.!?])\s+", line)]
+    retained = [part for part in sentences if not directive.search(part)]
+    if len(retained) != len(sentences):
+        warnings.append("model_instruction_removed")
+        clean = "\n".join(retained).strip()
     if len(clean) > maximum:
         clean = clean[:maximum]
         warnings.append("truncated")
     # Warnings are telemetry, not proof of safety. All source text remains untrusted.
     return clean, warnings
+
+
+def scrub_json(value: Any, depth: int = 0) -> tuple[Any, list[str]]:
+    if depth > 20:
+        raise ValueError("Source payload nesting exceeds the limit")
+    if isinstance(value, str):
+        return sanitize(value)
+    warnings: list[str] = []
+    if isinstance(value, (dict, list)):
+        entries = value.items() if isinstance(value, dict) else enumerate(value)
+        cleaned = {}
+        for key, entry in entries:
+            clean, notes = scrub_json(entry, depth + 1)
+            cleaned[key] = clean
+            warnings.extend(notes)
+        return (cleaned if isinstance(value, dict) else list(cleaned.values())), warnings
+    return value, warnings

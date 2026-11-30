@@ -16,10 +16,27 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from services.tools.policy import PlainText, SourceRequest, sanitize
+from services.tools.policy import PlainText, SourceRequest, sanitize, scrub_json
 
 AGENT = "IdeaGeneratorStudentProject/1.0"
 MAX_BYTES = 2_000_000
+
+
+def clean_record(record: dict[str, Any]) -> dict[str, Any]:
+    payload, payload_notes = scrub_json(record.get("payload"))
+    metadata, metadata_notes = scrub_json(record.get("metadata", {}))
+    text, text_notes = sanitize(record["text"])
+    if payload is not None:
+        text = json.dumps(payload, ensure_ascii=False)[:100000]
+    return {
+        **record,
+        "payload": payload,
+        "metadata": metadata,
+        "text": text,
+        "warnings": sorted(set(record.get("warnings", []) + payload_notes + metadata_notes + text_notes)),
+        "sanitizer_version": "model-command-strip@v2",
+        "untrusted": True,
+    }
 
 
 def robots_allowed(text: str, url: str) -> bool:
@@ -176,7 +193,7 @@ class Fetcher:
         key = hashlib.sha256(url.encode()).hexdigest()
         cached = self.cached(key)
         if cached:
-            return {**cached, "cache_hit": True, "attempts": 0}
+            return clean_record({**cached, "cache_hit": True, "attempts": 0})
         self.robots(url)
         for attempt in range(1, 4):
             status, raw, headers = self.read(url)
@@ -217,6 +234,7 @@ class Fetcher:
                 "attempts": attempt,
                 "cost_usd": 0,
             }
+            result = clean_record(result)
             self.save(key, result, 3600 if request.source == "github" else 600)
             return result
         raise ToolError("Source attempts exhausted")

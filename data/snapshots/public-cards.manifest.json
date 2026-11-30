@@ -21,5 +21,10 @@
   "generated_at": "2026-11-30T16:43:46.786499+00:00",
   "synthetic": false,
   "notice": "Source metadata is evidence of a public project, not independent validation of demand.",
-  "serialization": "UTF-8 JSONL with LF"
+  "serialization": "UTF-8 JSONL with LF",
+  "sanitizer_version": "model-command-strip@v2",
+  "automated_sanitizer_check": {
+    "records": 2963,
+    "modified_cards": []
+  }
 }
