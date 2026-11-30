@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "agent": {
+      "title": "Agent",
+      "type": "string"
+    },
+    "cost_usd": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Cost Usd",
+      "type": "number"
+    },
+    "data": {
+      "additionalProperties": true,
+      "title": "Data",
+      "type": "object"
+    },
+    "kind": {
+      "enum": [
+        "state",
+        "agent",
+        "tool",
+        "spend",
+        "clarification",
+        "approval",
+        "result",
+        "error",
+        "cache"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "message": {
+      "maxLength": 4000,
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "agent",
+    "message"
+  ],
+  "title": "EventInput",
+  "type": "object"
+}
