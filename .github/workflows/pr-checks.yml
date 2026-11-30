@@ -33,6 +33,22 @@ jobs:
         run: python -m pytest -q --junitxml=results.xml
       - name: Checked-in JSON Schemas match their source
         run: python -m shared.export_schemas --check
+      - uses: actions/setup-node@v4
+        if: hashFiles('services/ui/package.json') != ''
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: services/ui/package-lock.json
+      - name: UI formatting, types, components and generated client contracts
+        if: hashFiles('services/ui/package.json') != ''
+        working-directory: services/ui
+        run: |
+          npm ci
+          npm run lint
+          npm run generate:check
+          npm run build
+          npm test
+          npm audit --audit-level=critical
       - name: Check proposed diff whitespace
         if: github.event_name == 'pull_request'
         env:
