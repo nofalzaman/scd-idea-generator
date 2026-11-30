@@ -44,3 +44,67 @@ jobs:
           name: quality-results
           path: results.xml
           if-no-files-found: warn
+  image-plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python scripts/image_matrix.py >> "$GITHUB_OUTPUT"
+  image-build:
+    needs: image-plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.image-plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the module's own SHA-tagged image
+        env:
+          MODULE: ${{ matrix.module }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: docker build --file "$DOCKERFILE" --build-arg "VCS_REF=$GITHUB_SHA" --tag "scd/$MODULE:$GITHUB_SHA" .
+      - name: Reject critical image vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: scd/${{ matrix.module }}:${{ github.sha }}
+          exit-code: "1"
+          severity: CRITICAL
+          format: table
+  images:
+    needs: [image-plan, image-build]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every discovered module built and passed its scan
+        env:
+          PLAN: ${{ needs.image-plan.result }}
+          BUILDS: ${{ needs.image-build.result }}
+        run: |
+          test "$PLAN" = success
+          test "$BUILDS" = success
+  manifests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned official manifest validator and verify its checksum
+        run: |
+          curl --fail --silent --show-error --location --output kubeconform-linux-amd64.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          curl --fail --silent --show-error --location --output CHECKSUMS https://github.com/yannh/kubeconform/releases/download/v0.8.0/CHECKSUMS
+          sha256sum --check --ignore-missing CHECKSUMS
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+      - name: Render exact SHA and validate all Kubernetes objects strictly
+        run: |
+          python scripts/render_k8s.py --tag "$GITHUB_SHA" --out rendered.yaml
+          ./kubeconform -strict -summary -kubernetes-version 1.37.0 rendered.yaml
