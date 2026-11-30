@@ -1,0 +1,11 @@
+NAME                                        READY   STATUS      RESTARTS   AGE
+gateway-5c44bd97cd-7l8cq                    1/1     Running     0          7m45s
+orchestrator-869f766d4-4czk5                1/1     Running     0          7m45s
+postgres-0                                  1/1     Running     0          7h40m
+public-scouts-verification-20261130-jj4m5   0/1     Completed   0          7m3s
+redis-0                                     1/1     Running     0          7h40m
+scouts-776dcc885c-crpnd                     1/1     Running     0          7m45s
+store-5579b56cb6-fhg6g                      1/1     Running     0          7m45s
+tools-549db95b49-nw27c                      1/1     Running     0          7m45s
+ui-f568997f-k6scv                           1/1     Running     0          7m45s
+verdict-757f6c87d8-rf5f9                    1/1     Running     0          7m45s
