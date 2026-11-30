@@ -10,7 +10,9 @@ FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28
 ARG VCS_REF
 LABEL org.opencontainers.image.revision=$VCS_REF
 USER root
-RUN apk upgrade --no-cache
+RUN apk del nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+    && apk add --no-cache nginx=1.30.8-r0 \
+    && apk upgrade --no-cache
 COPY services/ui/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/services/ui/dist/ /usr/share/nginx/html/
 USER 101:101

@@ -26,9 +26,11 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base-url", default="http://127.0.0.1:18090")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--origin", help="Exercise the browser's same-origin request policy")
     args = parser.parse_args()
     started = time.perf_counter()
-    with httpx.Client(base_url=args.base_url, timeout=15, trust_env=False) as client:
+    headers = {"Origin": args.origin} if args.origin else {}
+    with httpx.Client(base_url=args.base_url, timeout=15, trust_env=False, headers=headers) as client:
         client.get("/ready").raise_for_status()
         credentials = {
             "email": f"smoke-{secrets.token_hex(8)}@example.invalid",
