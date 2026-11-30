@@ -67,6 +67,8 @@ def test_api_caches_by_snapshot_and_requires_internal_auth(tmp_path, monkeypatch
         calls = 0
 
         def call(self, method, path, body=None, params=None):
+            if path == "/niches":
+                return {"assigned_cards": 120}
             if path == "/snapshot":
                 return payload()["snapshot"]
             self.calls += 1
@@ -80,3 +82,13 @@ def test_api_caches_by_snapshot_and_requires_internal_auth(tmp_path, monkeypatch
     client.headers["X-Service-Token"] = settings.service_token
     assert not client.get("/niches").json()["cache_hit"]
     assert client.get("/niches").json()["cache_hit"] and kb.calls == 1
+
+
+def test_source_activity_classifications_use_observed_cohorts():
+    from services.analyst.analysis import classify_activity
+
+    now = datetime(2026, 11, 30, tzinfo=UTC)
+    assert classify_activity({"2026-07": 10, "2026-11": 20}, 0.05, now)["classification"] == "rising"
+    assert classify_activity({"2026-07": 10, "2026-11": 10}, 0.05, now)["classification"] == "flat"
+    assert classify_activity({"2026-07": 10, "2026-11": 8}, 0.3, now)["classification"] == "saturated"
+    assert classify_activity({}, 0.3, now)["classification"] == "insufficient_evidence"

@@ -5,7 +5,7 @@ import json
 import math
 import threading
 from collections import Counter
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -80,6 +80,7 @@ class Index:
         metadata.create_all(self.engine)
         self.embedder = embedder
         self.lock = threading.RLock()
+        self.ingest_lock = threading.Lock()
 
     def snapshot(self) -> dict[str, Any]:
         with self.engine.connect() as db:
@@ -87,7 +88,7 @@ class Index:
         return row or {"ready": False, "cards": 0, "sources": {}, "snapshot": None}
 
     def ingest(self, incoming: list[IdeaCard]) -> dict[str, Any]:
-        with self.lock:
+        with self.ingest_lock:
             return self._ingest(incoming)
 
     def _ingest(self, incoming: list[IdeaCard]) -> dict[str, Any]:
@@ -159,7 +160,7 @@ class Index:
             "dimensions": int(vectors.shape[1]),
             "chunks_embedded": len(needed),
         }
-        with self.engine.begin() as db:
+        with self.lock, self.engine.begin() as db:
             db.execute(delete(passages))
             db.execute(delete(cards))
             db.execute(delete(state))
@@ -189,6 +190,22 @@ class Index:
         with self.engine.connect() as db:
             return [dict(row) for row in db.execute(select(cards.c.body)).scalars()]
 
+    def assign_niches(self, assignment: dict[str, Any]) -> dict[str, Any]:
+        with self.lock:
+            snapshot = self.snapshot()
+            if assignment["snapshot"] != snapshot["snapshot"]:
+                raise ValueError("Niche map targets a different snapshot")
+            ids = [identifier for niche in assignment["niches"] for identifier in niche["card_ids"]]
+            known = {card["id"] for card in self.catalog()}
+            if set(ids) != known or len(ids) != len(known):
+                raise ValueError("Niche map must assign every source card exactly once")
+            if len({n["id"] for n in assignment["niches"]}) != len(assignment["niches"]):
+                raise ValueError("Repeated niche IDs")
+            with self.engine.begin() as db:
+                db.execute(delete(state).where(state.c.key == "niche-map"))
+                db.execute(insert(state), {"key": "niche-map", "body": assignment})
+            return {"assigned_cards": len(known), "snapshot": snapshot["snapshot"]}
+
     def analysis_input(self) -> dict[str, Any]:
         with self.lock:
             snapshot = self.snapshot()
@@ -212,6 +229,9 @@ class Index:
         source: str | None = None,
         tag: str | None = None,
         max_age_days: int | None = None,
+        published_after: date | None = None,
+        published_before: date | None = None,
+        niche: str | None = None,
     ) -> dict[str, Any]:
         snapshot = self.snapshot()
         if not snapshot["ready"] or snapshot["embedding"] != self.embedder.version:
@@ -227,12 +247,39 @@ class Index:
                 ).mappings()
             )
         cutoff = datetime.now(UTC) - timedelta(days=max_age_days) if max_age_days is not None else None
+        niche_ids = None
+        if niche:
+            with self.engine.connect() as db:
+                assignment = db.execute(
+                    select(state.c.body).where(state.c.key == "niche-map")
+                ).scalar_one_or_none()
+            if not assignment or assignment["snapshot"] != snapshot["snapshot"]:
+                raise ValueError("Niche map is unavailable for this snapshot")
+            group = next((entry for entry in assignment["niches"] if entry["id"] == niche), None)
+            if not group:
+                raise ValueError("Unknown niche")
+            niche_ids = set(group["card_ids"])
         rows = [
             row
             for row in rows
             if (not source or row["body"]["source"] == source)
             and (not tag or tag in row["body"]["niche_tags"])
             and (not cutoff or datetime.fromisoformat(row["body"]["fetched_at"]) >= cutoff)
+            and (niche_ids is None or row["body"]["id"] in niche_ids)
+            and (
+                not published_after
+                or (
+                    row["body"]["published_at"]
+                    and datetime.fromisoformat(row["body"]["published_at"]).date() >= published_after
+                )
+            )
+            and (
+                not published_before
+                or (
+                    row["body"]["published_at"]
+                    and datetime.fromisoformat(row["body"]["published_at"]).date() <= published_before
+                )
+            )
         ]
         if not rows:
             return {"snapshot": snapshot["snapshot"], "evidence": [], "ranks": []}
@@ -308,6 +355,11 @@ class Index:
         source: str | None = None,
         tag: str | None = None,
         max_age_days: int | None = None,
+        published_after: date | None = None,
+        published_before: date | None = None,
+        niche: str | None = None,
     ) -> dict[str, Any]:
         with self.lock:
-            return self._search(question, limit, source, tag, max_age_days)
+            return self._search(
+                question, limit, source, tag, max_age_days, published_after, published_before, niche
+            )

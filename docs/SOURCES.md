@@ -19,3 +19,5 @@ NetworkPolicy permits only M5 to reach public IPv4 HTTPS. M4 can reach M5 but ca
 ## Observed Kubernetes verification
 
 Committed images `79387d30cd3a39b779c14e2d993cca40c33cf97b` ran the scheduled trigger and its actual M4 job to SUCCEEDED. The refreshed cluster corpus contains 2,966 records (three newer HN stories than the committed native snapshot), with the same two unavailable YC pages recorded. An actual HTTPS request returned HTTP 200 from M5; the same request from the gateway timed out under the enforcing policy. See `docs/evidence/sources/`. The gateway remains fixture-backed until Phase 3; this evidence does not claim real model-driven student verdicts.
+
+The v2 sanitizer removes recognized model-directed command sentences and role wrappers from both fresh and cached payloads. It preserves factual/descriptive text and records warnings. It is a heuristic, so downstream context isolation/critic checks remain mandatory. A platform failure is recorded without suppressing requests to the other platforms.

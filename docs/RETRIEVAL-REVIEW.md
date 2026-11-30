@@ -16,4 +16,4 @@ Run locally after seeding the offline embedding artifact and ingesting the snaps
 python -m services.kb.evaluate --queries eval/retrieval/human-queries.jsonl --output eval/results/retrieval-baseline.json
 ```
 
-A later candidate uses the same query set and adds `--baseline eval/results/retrieval-baseline.json`; Recall@5 may not drop by more than 0.02. Reports also include Recall@3, MRR, nDCG@5, coverage and p50/p95 latency. Human baseline and hosted regression evidence remain FILL until the real questions have been supplied and measured. The three AI-generated smoke queries are never included in that benchmark.
+A later candidate uses the same query set and adds `--baseline eval/results/retrieval-baseline.json`; Recall@5 must not drop below that baseline. Reports also include Recall@3, MRR, nDCG@5, coverage and p50/p95 latency. Human baseline and hosted regression evidence remain FILL until the real questions have been supplied and measured. The three AI-generated smoke queries are never included in that benchmark.
