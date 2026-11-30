@@ -1,0 +1,2 @@
+-r common.txt
+redis==8.2.0

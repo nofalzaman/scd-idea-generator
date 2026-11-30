@@ -1,0 +1,7 @@
+NAME                            READY   STATUS    RESTARTS   AGE     IP               NODE                 NOMINATED NODE   READINESS GATES
+gateway-6657dbdf4-x6zf5         1/1     Running   0          6m28s   10.244.104.139   scd-idea-generator   <none>           <none>
+orchestrator-6b7945fb5b-qkt9l   1/1     Running   0          6m28s   10.244.104.135   scd-idea-generator   <none>           <none>
+postgres-0                      1/1     Running   0          6m28s   10.244.104.140   scd-idea-generator   <none>           <none>
+redis-0                         1/1     Running   0          6m28s   10.244.104.137   scd-idea-generator   <none>           <none>
+store-67d477bb7d-mqzz6          1/1     Running   0          6m28s   10.244.104.138   scd-idea-generator   <none>           <none>
+verdict-fc755447d-jxnrh         1/1     Running   0          6m28s   10.244.104.136   scd-idea-generator   <none>           <none>

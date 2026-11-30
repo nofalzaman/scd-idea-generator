@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: idea-validator
+resources:
+- k8s/namespace.yaml
+- k8s/settings.yaml
+- k8s/application.yaml
+- k8s/persistence.yaml
+- k8s/network-policy.yaml
+- k8s/hpa.yaml
+configMapGenerator:
+- name: verdict-config
+  files:
+  - config/verdict-v1.json
