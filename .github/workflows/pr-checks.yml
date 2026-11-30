@@ -46,6 +46,7 @@ jobs:
           npm ci
           npm run lint
           npm run generate:check
+            npm run types
           npm run build
           npm test
           npm audit --audit-level=critical
