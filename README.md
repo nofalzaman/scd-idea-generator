@@ -2,7 +2,7 @@
 
 CS4032 semester project by Aoun Muhammad (24I-3065) and Nofal (24I-3117).
 
-Integration baseline: pending.
+Integration baseline: profile and verdict contracts and local platform verified.
 
 An evidence-backed student project assistant with Discover and Validate workflows. Models supply six
 dimension scores; deterministic code supplies GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE. BORDERLINE
