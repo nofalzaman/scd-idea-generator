@@ -184,6 +184,36 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  ui:
+    image: scd/ui:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/ui/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    ports:
+    - 127.0.0.1:18091:8080
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/ready
+      interval: 10s
+      timeout: 5s
+      retries: 12
 volumes:
   postgres-data: {}
   redis-data: {}

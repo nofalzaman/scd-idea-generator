@@ -8,6 +8,7 @@ resources:
 - k8s/persistence.yaml
 - k8s/network-policy.yaml
 - k8s/hpa.yaml
+- k8s/ui.yaml
 configMapGenerator:
 - name: verdict-config
   files:
