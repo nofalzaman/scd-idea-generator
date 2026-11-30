@@ -10,4 +10,3 @@ body:
     id: acceptance
     attributes: {label: Acceptance checks, description: Include tests and actual evidence required.}
     validations: {required: true}
-

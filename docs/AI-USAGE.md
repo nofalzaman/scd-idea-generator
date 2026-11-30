@@ -7,4 +7,3 @@
 Account attribution records the authorized workstream, not a claim that a student manually typed AI-generated code.
 Automated cross-account reviews must state they are AI-assisted. They do not replace the final human review,
 human labels, actual effort declarations or signatures. No evaluation measurement may be filled from an expectation.
-

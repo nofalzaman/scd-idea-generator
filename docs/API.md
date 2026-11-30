@@ -44,4 +44,3 @@ snapshot version. Cached hits are explicit events and cannot reuse an approval f
 
 Contracts and validation tests are implemented in the bootstrap. Routes, streams, persistence, model serving
 and deployment are planned capabilities, not claimed running services at this commit.
-

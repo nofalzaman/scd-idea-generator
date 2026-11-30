@@ -41,4 +41,3 @@ Hours per week are per member; available effort is hours * weeks * team size, me
 Sensitivity follows the prose's least-confident dimension (description p5); ties use the fixed dimension order.
 Unknown effort or absent dimension evidence abstains rather than inventing a gate result.
 All initial fixture output is marked synthetic and cannot establish real card counts or evaluation results.
-

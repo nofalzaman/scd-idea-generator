@@ -13,4 +13,3 @@ Reason: Enforces a single contract across services and makes hard gates, thresho
 Cost: Services must be upgraded compatibly when contracts change.
 
 AI use: Drafted and implemented by Codex. Student acceptance remains pending.
-
