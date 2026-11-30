@@ -15,3 +15,7 @@ The native collection produced 2,963 source records from three platforms. `data/
 Set SERVICE_TOKEN privately, start M5 with `uvicorn services.tools.api:create_app --factory`, then run `python -m services.scouts.collect --tool-url http://127.0.0.1:8000`. Do not put tokens on the command line or commit runtime caches. M4 also exposes authenticated POST `/collect` and GET `/jobs/{id}`. The daily Kubernetes CronJob triggers M4; its log contains a job ID, not proof that collection has finished. Check the resulting M4 job state and manifest.
 
 NetworkPolicy permits only M5 to reach public IPv4 HTTPS. M4 can reach M5 but cannot fetch public pages directly. Kubernetes enforcement evidence must be measured after deployment; the manifest alone is not proof.
+
+## Observed Kubernetes verification
+
+Committed images `79387d30cd3a39b779c14e2d993cca40c33cf97b` ran the scheduled trigger and its actual M4 job to SUCCEEDED. The refreshed cluster corpus contains 2,966 records (three newer HN stories than the committed native snapshot), with the same two unavailable YC pages recorded. An actual HTTPS request returned HTTP 200 from M5; the same request from the gateway timed out under the enforcing policy. See `docs/evidence/sources/`. The gateway remains fixture-backed until Phase 3; this evidence does not claim real model-driven student verdicts.
