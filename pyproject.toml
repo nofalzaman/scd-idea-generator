@@ -29,7 +29,7 @@ pythonpath = ["."]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["shared", "services.verdict", "services.store", "services.gateway", "services.orchestrator", "services.tools"]
+packages = ["shared", "services.verdict", "services.store", "services.gateway", "services.orchestrator", "services.tools", "services.scouts"]
 exclude = ["services/store/migrations/"]
 
 [[tool.mypy.overrides]]

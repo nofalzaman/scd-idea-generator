@@ -21,3 +21,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 - Nofal: AI-assisted UI container, same-origin reverse proxy and restricted Kubernetes UI-to-gateway policy. User confirmed development preview appearance; full scenario execution and human code review remain separate.
 
 2026-11-30: Nofal source-access foundation: AI-assisted fixed public source operation schemas and HTML sanitization with adversarial unit tests. This foundation does not yet fetch live sources or claim ingestion totals. Source instructions remain untrusted even when the heuristic detector does not flag them.
+
+2026-11-30: Nofal: AI-assisted M4/M5 implementation, live public collection through authenticated M5, robots wildcard handling, cached/rate-limited requests, source sanitization, daily schedule and Kubernetes source policies. The actual snapshot contains 2,963 public records (2,839 GitHub, 109 Hacker News, 15 YC); two unavailable YC pages are recorded. These source listings do not establish demand or a human-query retrieval benchmark.

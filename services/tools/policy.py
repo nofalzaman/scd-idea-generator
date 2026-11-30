@@ -64,8 +64,15 @@ class PlainText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.hidden: list[str] = []
+        self.metadata: dict[str, str] = {}
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == "meta":
+            attributes = dict(attrs)
+            key = attributes.get("property") or attributes.get("name") or ""
+            value = attributes.get("content") or ""
+            if key in ("og:title", "og:description", "description"):
+                self.metadata[key] = value[:4000]
         if tag in ("script", "style", "iframe", "object", "template", "svg"):
             self.hidden.append(tag)
         elif not self.hidden and tag in ("p", "div", "br", "li", "h1", "h2", "h3", "section"):
@@ -85,7 +92,7 @@ class PlainText(HTMLParser):
 def sanitize(text: str, maximum: int = 100000) -> tuple[str, list[str]]:
     parser = PlainText()
     parser.feed(text)
-    clean = "\n".join(" ".join(line.split()) for line in "".join(parser.parts).splitlines())
+    clean = "\n".join(" ".join(line.split()) for line in "".join(parser.parts).splitlines() if line.strip())
     clean = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", clean).strip()
     warnings = []
     if re.search(
