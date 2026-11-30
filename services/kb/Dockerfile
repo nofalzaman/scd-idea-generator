@@ -21,4 +21,4 @@ COPY shared/ ./shared/
 COPY services/ ./services/
 USER 10001:10001
 EXPOSE 8000
-CMD ["uvicorn", "services.kb.api:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-c", "import onnxruntime; onnxruntime.disable_telemetry_events(); import uvicorn; uvicorn.run('services.kb.api:create_app', factory=True, host='0.0.0.0', port=8000)"]

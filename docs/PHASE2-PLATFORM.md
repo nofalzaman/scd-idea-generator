@@ -1,0 +1,11 @@
+# Phase 2 platform
+
+Nofal builds the KB, analyst and ingestion module images. The public BGE ONNX artifact is downloaded only during image build at a pinned revision and checked against the recorded file-set SHA-256. Pod startup loads it offline; M6 has no internet egress. ONNX telemetry is disabled at container startup. Weights remain outside Git.
+
+M6 persists its SQL tables in Postgres. The normal `kb` service publishes only ready pods. A separate internal `kb-ingest` service publishes the initially unready pod so the first ingestion can complete without a readiness/dependency deadlock. Both require internal authentication and have restricted ingress. M7 consumes card embeddings from M6, retains a snapshot-keyed result on its PVC and has no external access.
+
+The M6i Job verifies the source snapshot schema, canonical JSONL checksum, counts, non-synthetic provenance and three-platform/minimum-card requirements before posting it to M6. Source collection runs at 03:10 Asia/Karachi; KB refresh at 03:30, after M4's fifteen-minute job budget. Trigger a one-off ingestion with a new unique name using `kubectl --context scd-idea-generator -n idea-validator create job NAME --from=cronjob/kb-refresh`, then check the Job's completion and logs. The Job must succeed before claiming that the new index is ready.
+
+Compose includes these services. Its maintenance-profile ingestion task seeds the committed snapshot rather than silently starting external collection. Use the existing project `.env` to preserve the credentials of retained database volumes, set IMAGE_TAG to the full built commit SHA, and run `docker compose --env-file PATH --profile maintenance run --rm ingestion`. Never print or commit the env file. Compose health for the empty KB checks process/model availability; `/ready` still reflects index readiness.
+
+Resources include a bounded inference batch of sixteen and a 1.5 GiB KB memory limit, informed by native observations. Container measurements and actual job results are recorded under `docs/evidence/phase2/` after execution. These settings remain provisional until the broader release/load verification. A human twenty-query baseline remains FILL until the students supply the real worksheet.

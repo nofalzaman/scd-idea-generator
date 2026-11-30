@@ -1,7 +1,7 @@
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS build
 WORKDIR /build
-COPY requirements/ ./requirements/
-RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements/tools.txt
+COPY requirements/common.txt requirements/tools.txt ./requirements/
+RUN --mount=type=cache,target=/root/.cache/pip pip wheel --wheel-dir /wheels -r requirements/tools.txt
 
 FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 ARG VCS_REF
@@ -10,7 +10,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_
 RUN useradd --create-home --uid 10001 app && mkdir /data && chown app:app /data
 WORKDIR /app
 COPY --from=build /wheels /wheels
-COPY requirements/ ./requirements/
+COPY requirements/common.txt requirements/tools.txt ./requirements/
 RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements/tools.txt && rm -rf /wheels
 COPY shared/ ./shared/
 COPY services/ ./services/

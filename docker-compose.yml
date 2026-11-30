@@ -290,8 +290,106 @@ services:
         condition: service_healthy
     volumes:
     - scouts-data:/data
+  kb:
+    image: scd/kb:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/kb/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: fixture
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      DATABASE_URL: postgresql+psycopg://idea:${POSTGRES_PASSWORD:?Generate secrets}@postgres:5432/ideas
+      EMBED_MODEL_DIR: /models/bge
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+  analyst:
+    image: scd/analyst:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/analyst/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: fixture
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      ANALYST_CACHE_PATH: /data/analysis.json
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      kb:
+        condition: service_healthy
+    volumes:
+    - analyst-data:/data
+  ingestion:
+    image: scd/ingestion:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: jobs/ingestion/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      KB_INGEST_URL: http://kb:8000
+    profiles:
+    - maintenance
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    depends_on:
+      kb:
+        condition: service_healthy
 volumes:
   postgres-data: {}
   redis-data: {}
   tools-data: {}
   scouts-data: {}
+  analyst-data: {}
