@@ -140,6 +140,8 @@ class Index:
                     "embedding": self.embedder.version,
                     "chunk_words": 220,
                     "overlap": 40,
+                    "chunk_max_chars": 10000,
+                    "retrieval_version": "hybrid-bm25-bge-rrf-feature@v1",
                 },
                 sort_keys=True,
             ).encode()

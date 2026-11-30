@@ -1,10 +1,10 @@
 {
-  "snapshot": "e4761ed0e08cb52a7e3ba4434dd7a92a8062933a5383bbfe669c8b19e683846c",
+  "snapshot": "8ee1bc347ae1895073585f6c61bdbaa40716573734a2b69098850117c3822255",
   "algorithm": "normalized-embedding-kmeans@v1",
   "seed": 42,
   "niches": [
     {
-      "id": "d7c96293e7e1fff4",
+      "id": "631269897195f40d",
       "name": "Android / Material / Java",
       "keywords": [
         "android",
@@ -265,7 +265,7 @@
       ]
     },
     {
-      "id": "84aa242916441559",
+      "id": "b6a9568b61a4f26e",
       "name": "Http / Proxy / Server",
       "keywords": [
         "http",
@@ -789,7 +789,7 @@
       ]
     },
     {
-      "id": "03b52c41ac131e12",
+      "id": "10b1001b06742241",
       "name": "Learning / Deep / Machine",
       "keywords": [
         "learning",
@@ -1202,7 +1202,7 @@
       ]
     },
     {
-      "id": "a46d13711b173933",
+      "id": "ca98a7f0a224aff7",
       "name": "Interview / Leetcode / Algorithms",
       "keywords": [
         "interview",
@@ -1674,7 +1674,7 @@
       ]
     },
     {
-      "id": "d846104fa43e1e01",
+      "id": "c536cdec2e3e70a5",
       "name": "Windows / Linux / Macos",
       "keywords": [
         "windows",
@@ -2170,7 +2170,7 @@
       ]
     },
     {
-      "id": "80fb4ca2ed19eb48",
+      "id": "dfd77de1c2059623",
       "name": "Agent / Agents / Claude",
       "keywords": [
         "agent",
@@ -2656,7 +2656,7 @@
       ]
     },
     {
-      "id": "b04c59838dc14e5a",
+      "id": "d0fc4c9450a6ba05",
       "name": "Ruby / Rails / Activerecord",
       "keywords": [
         "ruby",
@@ -3005,7 +3005,7 @@
       ]
     },
     {
-      "id": "944b9d5c9c00a319",
+      "id": "19edcbf7f502b18c",
       "name": "React / Javascript / Typescript",
       "keywords": [
         "react",
@@ -3429,7 +3429,7 @@
       ]
     },
     {
-      "id": "d70756f0934a9db5",
+      "id": "ca9e0e10500d985e",
       "name": "Git / Rust / Kubernetes",
       "keywords": [
         "git",
@@ -4017,7 +4017,7 @@
       ]
     },
     {
-      "id": "7a4388c5f4ed5b43",
+      "id": "1683280dab1c2282",
       "name": "Database / Data / Sql",
       "keywords": [
         "database",
@@ -4455,7 +4455,7 @@
       ]
     },
     {
-      "id": "e82a27ba5e01d622",
+      "id": "4733ed1de5788897",
       "name": "Game / Net / Dotnet",
       "keywords": [
         "game",
@@ -4958,7 +4958,7 @@
       ]
     },
     {
-      "id": "7189fa1e25257dba",
+      "id": "a3c6fd4f8a0570d7",
       "name": "Spring / Boot / Mybatis",
       "keywords": [
         "spring",
@@ -5098,10 +5098,10 @@
     }
   ],
   "cards": 2963,
-  "built_at": "2026-11-30T17:18:42.260770+00:00",
+  "built_at": "2026-11-30T17:20:09.724343+00:00",
   "limitations": [
     "Monthly counts describe source-record creation cohorts, not revenue, demand or market growth.",
     "The GitHub-heavy sample has evidence gaps; these do not prove an unserved market."
   ],
-  "measured_analysis_seconds": 0.756929199967999
+  "measured_analysis_seconds": 0.782204199989792
 }
