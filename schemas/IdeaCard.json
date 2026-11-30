@@ -1,0 +1,113 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "customer": {
+      "title": "Customer",
+      "type": "string"
+    },
+    "fetched_at": {
+      "format": "date-time",
+      "title": "Fetched At",
+      "type": "string"
+    },
+    "funding_usd": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Funding Usd"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "independent_source": {
+      "title": "Independent Source",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 240,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "niche_tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Niche Tags",
+      "type": "array"
+    },
+    "problem": {
+      "title": "Problem",
+      "type": "string"
+    },
+    "published_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Published At"
+    },
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "stage": {
+      "default": "unknown",
+      "title": "Stage",
+      "type": "string"
+    },
+    "summary": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "synthetic": {
+      "default": false,
+      "title": "Synthetic",
+      "type": "boolean"
+    },
+    "text": {
+      "maxLength": 100000,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+    },
+    "url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "summary",
+    "problem",
+    "customer",
+    "niche_tags",
+    "source",
+    "url",
+    "fetched_at",
+    "text",
+    "independent_source"
+  ],
+  "title": "IdeaCard",
+  "type": "object"
+}

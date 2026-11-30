@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "niche": {
+      "default": "general",
+      "maxLength": 120,
+      "title": "Niche",
+      "type": "string"
+    },
+    "text": {
+      "maxLength": 12000,
+      "minLength": 10,
+      "title": "Text",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 240,
+      "minLength": 3,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "text"
+  ],
+  "title": "IdeaInput",
+  "type": "object"
+}

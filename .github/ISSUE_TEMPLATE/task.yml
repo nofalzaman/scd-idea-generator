@@ -1,0 +1,13 @@
+name: Project task
+description: One reviewable CS4032 task
+title: "[Module] "
+body:
+  - type: textarea
+    id: scope
+    attributes: {label: Scope and owner, description: Identify the module and student responsible.}
+    validations: {required: true}
+  - type: textarea
+    id: acceptance
+    attributes: {label: Acceptance checks, description: Include tests and actual evidence required.}
+    validations: {required: true}
+
