@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ui
+  annotations:
+    idea-validator/resources: provisional-until-measured
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {app: ui}
+  template:
+    metadata:
+      labels: {app: ui, module: M1, app.kubernetes.io/part-of: idea-generator}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: ui
+        image: scd/ui:COMMIT_SHA
+        ports: [{name: http, containerPort: 8080}]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        resources:
+          requests: {cpu: 50m, memory: 32Mi}
+          limits: {cpu: '1', memory: 128Mi}
+        livenessProbe:
+          httpGet: {path: /health, port: http}
+        readinessProbe:
+          httpGet: {path: /ready, port: http}
+          timeoutSeconds: 5
+        volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ui}
+spec:
+  selector: {app: ui}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: idea-lab}
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: idea-lab.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service: {name: ui, port: {number: 8080}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: ui-entrance}
+spec:
+  podSelector: {matchLabels: {app: ui}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+  - from:
+    - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}
+      podSelector: {matchLabels: {app.kubernetes.io/component: controller}}
+    ports: [{protocol: TCP, port: 8080}]
+  egress:
+  - to:
+    - podSelector: {matchLabels: {app: gateway}}
+    ports: [{protocol: TCP, port: 8000}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: ui-to-gateway}
+spec:
+  podSelector: {matchLabels: {app: gateway}}
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - podSelector: {matchLabels: {app: ui}}
+    ports: [{protocol: TCP, port: 8000}]

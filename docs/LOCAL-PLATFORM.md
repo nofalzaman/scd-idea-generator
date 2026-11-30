@@ -64,3 +64,26 @@ passing/failing pipelines. A namespace policy file alone is not evidence that eg
 ## Observed phase-one result
 
 On 2026-11-30, committed images `3923255b6b43ac11af052c15a786301301e13e3f` passed the same API smoke on Kubernetes (1.695 seconds) and Compose (1.604 seconds). Six pods were Ready without restarts, and all six Compose containers were healthy before the temporary Compose environment was stopped with volumes preserved. Hosted run [46393062424](https://github.com/nofalzaman/scd-idea-generator/actions/runs/46393062424) passed every current check. See `docs/evidence/platform/phase1-verification.json`. These are fixture transport checks, not real source or model-quality results.
+
+## Deployed student interface
+
+The UI is a separate non-root image. Compose exposes it only at `http://127.0.0.1:18091`.
+For Kubernetes, after applying the SHA-tagged manifests, forward the UI:
+
+```powershell
+kubectl --context scd-idea-generator -n idea-validator port-forward service/ui 18092:8080 --address 127.0.0.1
+```
+
+Open `http://127.0.0.1:18092`. The browser uses `/api` on that same origin; Nginx forwards it
+only to the gateway and preserves streaming events. The UI pod can reach the gateway and DNS,
+not the data services or the public internet. The ingress route uses `idea-lab.local` when
+local ingress networking and name resolution are configured. Do not expose plain HTTP beyond
+this laptop; a remotely accessible deployment requires HTTPS and secure cookies.
+
+Verify the proxied contract independently of the browser:
+
+```powershell
+python scripts/phase1_smoke.py --base-url http://127.0.0.1:18092/api --origin http://127.0.0.1:18092 --out outputs/ui-smoke.json
+```
+
+This is still fixture mode. A successful proxy smoke is not completion of the real agent workflows.

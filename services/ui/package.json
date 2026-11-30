@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit --project tsconfig.build.json && vite build",
     "test": "vitest run",
     "types": "tsc --noEmit",
     "generate": "node generate-types.mjs",

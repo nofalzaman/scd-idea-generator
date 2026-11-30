@@ -17,3 +17,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-11-30: Codex implemented Aoun's initial student UI (authentication, editable profiles, Validate, cited verdicts, event activity and history) and generated its TypeScript client from shared JSON Schemas. Five recorded component tests, production build and formatting passed; native backend tests pass with explicit run/evidence response schemas. Browser automation could not obtain origin approval after two timeouts; appearance requires manual verification. Discover/challenge/what-if application/comparison remain later capabilities, not falsely complete UI scenarios.
 
 2026-11-30: Nofal confirmed in chat that the local UI's appearance looked right. This is a manual appearance check, not a claim that all U1-U10 scenarios or the real-model evaluation have been manually completed.
+
+- Nofal: AI-assisted UI container, same-origin reverse proxy and restricted Kubernetes UI-to-gateway policy. User confirmed development preview appearance; full scenario execution and human code review remain separate.
