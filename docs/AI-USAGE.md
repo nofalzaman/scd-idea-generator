@@ -7,3 +7,5 @@
 Account attribution records the authorized workstream, not a claim that a student manually typed AI-generated code.
 Automated cross-account reviews must state they are AI-assisted. They do not replace the final human review,
 human labels, actual effort declarations or signatures. No evaluation measurement may be filled from an expectation.
+
+2026-11-30: Codex implemented M11 under Aoun's account, including numerical what-if and 37 passing native tests. The example output is explicitly synthetic; it is not a model-quality measurement or human verdict label.

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "scd-idea-generator"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["pydantic==2.14.4"]
+dependencies = ["pydantic==2.14.4", "scipy==1.18.1"]
 
 [tool.setuptools.packages.find]
 include = ["shared*", "services*", "jobs*"]
@@ -25,4 +25,8 @@ pythonpath = ["."]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["shared"]
+packages = ["shared", "services.verdict"]
+
+[[tool.mypy.overrides]]
+module = "scipy.*"
+ignore_missing_imports = true
