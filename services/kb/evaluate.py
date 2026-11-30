@@ -82,12 +82,20 @@ def evaluate(index: Index, queries: list[Query], minimum: int = 20) -> dict[str,
     }
 
 
+def regression_pass(candidate: dict[str, Any], baseline: dict[str, Any]) -> bool:
+    if baseline["query_hash"] != candidate["query_hash"]:
+        raise ValueError("A regression comparison must use the same human query set")
+    current, previous = candidate["metrics"]["recall_at_5"], baseline["metrics"]["recall_at_5"]
+    if not math.isfinite(current) or not math.isfinite(previous):
+        raise ValueError("Retrieval scores must be finite")
+    return bool(current >= previous)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--queries", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--max-recall-drop", type=float, default=0.02)
     args = parser.parse_args()
     queries = [
         Query.model_validate_json(line)
@@ -102,9 +110,7 @@ def main() -> None:
     passed = True
     if args.baseline:
         baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
-        if baseline["query_hash"] != result["query_hash"]:
-            raise ValueError("A regression comparison must use the same human query set")
-        passed = result["metrics"]["recall_at_5"] >= baseline["metrics"]["recall_at_5"] - args.max_recall_drop
+        passed = regression_pass(result, baseline)
     result["regression_pass"] = passed
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

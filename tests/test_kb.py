@@ -158,3 +158,70 @@ def test_wrong_model_is_unready_and_cannot_export_analysis(tmp_path):
     client.headers["X-Service-Token"] = settings.service_token
     assert client.get("/ready").status_code == 503
     assert client.get("/analysis-input").status_code == 503
+
+
+def test_publication_dates_and_named_niche_filters(tmp_path):
+    from datetime import date
+
+    kb = index(tmp_path)
+    old, new, unknown = (
+        example("old"),
+        example("new", "Calendar scheduling project"),
+        example("unknown", "Deployment platform project"),
+    )
+    old.published_at = datetime(2026, 1, 1, tzinfo=UTC)
+    new.published_at = datetime(2026, 11, 1, tzinfo=UTC)
+    snapshot = kb.ingest([old, new, unknown])["snapshot"]
+    assert [
+        row["card_id"] for row in kb.search("project", published_after=date(2026, 11, 1))["evidence"]
+    ] == ["new"]
+    kb.assign_niches(
+        {
+            "snapshot": snapshot,
+            "version": "unit-fixture",
+            "niches": [
+                {"id": "billing", "name": "Billing", "card_ids": ["old"]},
+                {"id": "other", "name": "Other", "card_ids": ["new", "unknown"]},
+            ],
+        }
+    )
+    assert [row["card_id"] for row in kb.search("project", niche="billing")["evidence"]] == ["old"]
+    with pytest.raises(ValueError, match="different snapshot"):
+        kb.assign_niches({"snapshot": "stale", "niches": []})
+
+
+def test_retrieval_gate_rejects_any_drop_below_baseline():
+    from services.kb.evaluate import regression_pass
+
+    baseline = {"query_hash": "unit-fixture", "metrics": {"recall_at_5": 0.8}}
+    assert regression_pass(baseline, baseline)
+    assert not regression_pass({"query_hash": "unit-fixture", "metrics": {"recall_at_5": 0.79}}, baseline)
+    with pytest.raises(ValueError, match="same human"):
+        regression_pass({"query_hash": "other"}, baseline)
+
+
+def test_previous_index_serves_queries_while_new_embeddings_are_computed(tmp_path):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    kb = index(tmp_path)
+    kb.ingest([example()])
+    started, release = threading.Event(), threading.Event()
+    embed = kb.embedder.embed
+
+    def delayed(texts, query=False):
+        if not query:
+            started.set()
+            release.wait(timeout=5)
+        return embed(texts, query=query)
+
+    kb.embedder.embed = delayed
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        refresh = pool.submit(kb.ingest, [example("new", "Calendar scheduling project")])
+        assert started.wait(timeout=2)
+        try:
+            response = pool.submit(kb.search, "billing").result(timeout=2)
+            assert response["evidence"][0]["card_id"] == "one"
+        finally:
+            release.set()
+        assert refresh.result(timeout=2)["cards"] == 1
