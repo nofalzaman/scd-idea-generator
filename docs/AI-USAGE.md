@@ -11,3 +11,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-11-30: Codex implemented M11 under Aoun's account, including numerical what-if and 37 passing native tests. The example output is explicitly synthetic; it is not a model-quality measurement or human verdict label.
 
 2026-11-30: Codex implemented M1/M2 under Aoun's account: versioned migrations, repositories/services/routes, session authentication, profile snapshots, event ownership and stream reconnect. 45 native tests and strict types across 17 modules passed. HTTP tests used local loopback and an explicitly recorded workflow fixture; actual Kubernetes execution remains separate.
+
+2026-11-30: Codex implemented Nofal's explicit fixture workflow, module images, local secrets/bootstrap and Calico manifests. 48 native tests passed. Actual committed images 3923255b6b43ac11af052c15a786301301e13e3f passed Kubernetes and Compose API smoke checks. Evidence is under docs/evidence/platform; all results are labelled synthetic and idle observations are not final load-resource measurements.

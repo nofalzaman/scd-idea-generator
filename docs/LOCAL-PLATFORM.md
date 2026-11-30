@@ -60,3 +60,7 @@ SHA-tagged objects. Retrieval quality is added only when a measured, human-query
 Record observed commands/results under `docs/evidence/platform/`; do not save `.env`, kubeconfig or Secret
 manifests. Manual screenshots later need the healthy pods, actual rollout/rollback, enforcing egress test and
 passing/failing pipelines. A namespace policy file alone is not evidence that egress is enforced.
+
+## Observed phase-one result
+
+On 2026-11-30, committed images `3923255b6b43ac11af052c15a786301301e13e3f` passed the same API smoke on Kubernetes (1.695 seconds) and Compose (1.604 seconds). Six pods were Ready without restarts, and all six Compose containers were healthy before the temporary Compose environment was stopped with volumes preserved. Hosted run [46393062424](https://github.com/nofalzaman/scd-idea-generator/actions/runs/46393062424) passed every current check. See `docs/evidence/platform/phase1-verification.json`. These are fixture transport checks, not real source or model-quality results.

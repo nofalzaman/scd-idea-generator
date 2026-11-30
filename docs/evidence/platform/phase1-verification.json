@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-30",
+  "source_image_sha": "3923255b6b43ac11af052c15a786301301e13e3f",
+  "cluster_context": "scd-idea-generator",
+  "namespace": "idea-validator",
+  "mode": "fixture",
+  "synthetic": true,
+  "kubernetes_smoke": "phase1-k8s-smoke.json",
+  "compose_smoke": "phase1-compose-smoke.json",
+  "github_run": "https://github.com/nofalzaman/scd-idea-generator/actions/runs/46393062424",
+  "github_checks": "quality, four image builds/scans, images aggregate and manifests all passed",
+  "resource_scope": "Idle/short-smoke observation only; requests/limits remain provisional",
+  "manual_screenshots": "Pending; no screenshot or full real-agent evaluation claimed"
+}
