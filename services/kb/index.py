@@ -3,7 +3,6 @@
 import hashlib
 import json
 import math
-import re
 import threading
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -16,16 +15,13 @@ from sqlalchemy import JSON, Column, MetaData, String, Table, Text, create_engin
 from sqlalchemy.engine import make_url
 
 from shared.contracts import Evidence, IdeaCard
+from shared.text import tokens
 
 
 class Embedder(Protocol):
     version: str
 
     def embed(self, texts: list[str], query: bool = False) -> list[list[float]]: ...
-
-
-def tokens(text: str) -> list[str]:
-    return re.findall(r"\w+", text.casefold())
 
 
 def canonical_url(url: str) -> str:
@@ -190,6 +186,19 @@ class Index:
     def catalog(self) -> list[dict[str, Any]]:
         with self.engine.connect() as db:
             return [dict(row) for row in db.execute(select(cards.c.body)).scalars()]
+
+    def analysis_input(self) -> dict[str, Any]:
+        with self.lock:
+            with self.engine.connect() as db:
+                grouped: dict[str, list[list[float]]] = {}
+                for row in db.execute(select(passages.c.card_id, passages.c.vector)):
+                    grouped.setdefault(row.card_id, []).append(row.vector)
+                result = []
+                for body in self.catalog():
+                    vector = np.mean(grouped[body["id"]], axis=0)
+                    vector /= np.linalg.norm(vector)
+                    result.append({"card": body, "vector": vector.tolist()})
+            return {"snapshot": self.snapshot(), "cards": result}
 
     def _search(
         self,

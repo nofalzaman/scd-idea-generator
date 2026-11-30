@@ -50,4 +50,8 @@ def create_app(settings: Settings | None = None, index: Index | None = None) -> 
     def snapshot() -> dict[str, Any]:
         return index.snapshot()
 
+    @app.get("/analysis-input", dependencies=[auth])
+    def analysis_input() -> dict[str, Any]:
+        return index.analysis_input()
+
     return app
