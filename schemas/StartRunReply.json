@@ -1,0 +1,51 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "idea_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Idea Id"
+    },
+    "mode": {
+      "enum": [
+        "fixture",
+        "real"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "WAITING_CLARIFICATION",
+        "WAITING_APPROVAL",
+        "SUCCEEDED",
+        "DECLINED",
+        "FAILED",
+        "TIMED_OUT",
+        "CANCELLED"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "status",
+    "mode"
+  ],
+  "title": "StartRunReply",
+  "type": "object"
+}

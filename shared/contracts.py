@@ -6,8 +6,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
-ScoreValue = Annotated[float, Field(ge=0, le=5, allow_inf_nan=False)]
-Confidence = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
+ScoreValue = Annotated[float, Field(ge=0, le=5, allow_inf_nan=False, strict=True)]
+Confidence = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False, strict=True)]
 NonNegative = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -171,6 +171,7 @@ class Verdict(Contract):
     weights: dict[Dimension, float]
     thresholds: dict[str, float]
     scores: list[DimensionScore]
+    evidence: list[Evidence] = Field(default_factory=list)
     weakest_dimension: Dimension | None
     missing: list[str]
     explanation: str

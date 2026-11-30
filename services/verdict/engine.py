@@ -344,6 +344,7 @@ class Engine:
             weights=weights,
             thresholds=self.config.thresholds.model_dump(),
             scores=value.scores,
+            evidence=value.evidence,
             weakest_dimension=weakest,
             missing=missing,
             explanation=reason,
