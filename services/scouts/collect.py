@@ -158,7 +158,15 @@ def collect(args: argparse.Namespace) -> None:
         if previous.exists():
             for line in previous.read_text(encoding="utf-8").splitlines():
                 previous_card = IdeaCard.model_validate_json(line)
-                existing[previous_card.id] = previous_card
+                cleaned, _ = sanitize(previous_card.text)
+                if len(cleaned) >= 60:
+                    previous_card = previous_card.model_copy(
+                        update={
+                            "text": cleaned,
+                            "summary": sanitize(previous_card.summary)[0] or cleaned[:2000],
+                        }
+                    )
+                    existing[previous_card.id] = previous_card
     failures = []
 
     def store(values: list[IdeaCard]) -> None:
@@ -176,19 +184,31 @@ def collect(args: argparse.Namespace) -> None:
         )
 
     languages = ["Python", "TypeScript", "Go", "Rust", "Java", "C%2B%2B", "Ruby", "C%23"]
+    github_failed = False
     for language in languages:
+        if github_failed:
+            break
         language = language.replace("%2B", "+").replace("%23", "#")
         for page in range(1, args.github_pages + 1):
-            result = tools.fetch(
-                SourceRequest(
-                    source="github",
-                    operation="search",
-                    query=f"stars:>10 fork:false language:{language}",
-                    page=page,
+            try:
+                result = tools.fetch(
+                    SourceRequest(
+                        source="github",
+                        operation="search",
+                        query=f"stars:>10 fork:false language:{language}",
+                        page=page,
+                    )
                 )
-            )
-            store(github_cards(result))
-    result = tools.fetch(SourceRequest(source="hackernews", operation="show"))
+                store(github_cards(result))
+            except (httpx.HTTPError, RuntimeError) as exc:
+                failures.append({"source": "github", "reason": str(exc)[:200]})
+                github_failed = True
+                break
+    try:
+        result = tools.fetch(SourceRequest(source="hackernews", operation="show"))
+    except (httpx.HTTPError, RuntimeError) as exc:
+        failures.append({"source": "hackernews", "reason": str(exc)[:200]})
+        result = {"payload": []}
     for identifier in result["payload"][: args.hn_items]:
         try:
             value = hn_card(
@@ -226,6 +246,8 @@ def collect(args: argparse.Namespace) -> None:
                 store([value])
         except (httpx.HTTPError, RuntimeError) as exc:
             failures.append({"source": "ycombinator", "id": slug, "reason": str(exc)[:200]})
+    if not existing:
+        raise RuntimeError("No usable source records were collected")
     temporary = args.output.with_suffix(".tmp")
     temporary.write_text(
         "".join(existing[key].model_dump_json() + "\n" for key in sorted(existing)),
@@ -240,6 +262,7 @@ def collect(args: argparse.Namespace) -> None:
         "failures": failures,
         "generated_at": datetime.now(UTC).isoformat(),
         "synthetic": False,
+        "sanitizer_version": "model-command-strip@v2",
         "notice": "Source metadata is evidence of a public project, not independent validation of demand.",
     }
     args.output.with_suffix(".manifest.json").write_text(
