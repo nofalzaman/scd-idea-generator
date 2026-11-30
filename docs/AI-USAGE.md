@@ -19,3 +19,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-11-30: Nofal confirmed in chat that the local UI's appearance looked right. This is a manual appearance check, not a claim that all U1-U10 scenarios or the real-model evaluation have been manually completed.
 
 - Nofal: AI-assisted UI container, same-origin reverse proxy and restricted Kubernetes UI-to-gateway policy. User confirmed development preview appearance; full scenario execution and human code review remain separate.
+
+2026-11-30: Nofal source-access foundation: AI-assisted fixed public source operation schemas and HTML sanitization with adversarial unit tests. This foundation does not yet fetch live sources or claim ingestion totals. Source instructions remain untrusted even when the heuristic detector does not flag them.
