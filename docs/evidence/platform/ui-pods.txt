@@ -1,0 +1,8 @@
+NAME                           READY   STATUS    RESTARTS   AGE
+gateway-f7699c74d-g5j9t        1/1     Running   0          68s
+orchestrator-f56849cf4-42ps7   1/1     Running   0          68s
+postgres-0                     1/1     Running   0          6h21m
+redis-0                        1/1     Running   0          6h21m
+store-76997d7c68-wh2hn         1/1     Running   0          68s
+ui-7694757bd9-7qvq7            1/1     Running   0          68s
+verdict-547588557b-mbw5r       1/1     Running   0          68s
