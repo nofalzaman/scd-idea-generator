@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import Field
+from sqlalchemy.exc import SQLAlchemyError
 
 from services.kb.embedding import DEFAULT_PATH, LocalEmbedding
 from services.kb.index import Index
@@ -29,7 +30,15 @@ def create_app(settings: Settings | None = None, index: Index | None = None) -> 
         settings.database_url, LocalEmbedding(Path(os.environ.get("EMBED_MODEL_DIR", str(DEFAULT_PATH))))
     )
     app = FastAPI(title="M6/M6i Knowledge Base")
-    health_routes(app, "kb", lambda: bool(index.snapshot()["ready"]))
+
+    def ready() -> bool:
+        try:
+            snapshot = index.snapshot()
+            return bool(snapshot["ready"] and snapshot.get("embedding") == index.embedder.version)
+        except SQLAlchemyError:
+            return False
+
+    health_routes(app, "kb", ready)
     auth = Depends(internal_auth(settings))
 
     @app.post("/ingest", dependencies=[auth])
@@ -49,5 +58,12 @@ def create_app(settings: Settings | None = None, index: Index | None = None) -> 
     @app.get("/snapshot", dependencies=[auth])
     def snapshot() -> dict[str, Any]:
         return index.snapshot()
+
+    @app.get("/analysis-input", dependencies=[auth])
+    def analysis_input() -> dict[str, Any]:
+        try:
+            return index.analysis_input()
+        except ValueError as exc:
+            raise HTTPException(503, str(exc)) from exc
 
     return app
