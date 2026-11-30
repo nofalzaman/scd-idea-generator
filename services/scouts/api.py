@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import os
 import threading
@@ -11,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from pydantic import Field
 
 from services.scouts.collect import collect
-from shared.contracts import Contract
+from shared.contracts import Contract, IdeaCard
 from shared.runtime import ServiceClient, Settings, health_routes, internal_auth
 
 
@@ -65,7 +66,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             result["status"] = "SUCCEEDED"
             result["snapshot"] = json.loads(corpus.with_suffix(".manifest.json").read_text(encoding="utf-8"))
         except Exception as exc:
-            result.update(status="FAILED", reason=type(exc).__name__)
+            result.update(
+                status="TIMED_OUT" if isinstance(exc, TimeoutError) else "FAILED", reason=type(exc).__name__
+            )
         finally:
             result["finished_at"] = datetime.now(UTC).isoformat()
             try:
@@ -91,5 +94,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404, "Collection not found")
         result: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         return result
+
+    @app.get("/snapshot", dependencies=[auth])
+    def snapshot() -> dict[str, Any]:
+        if not lock.acquire(blocking=False):
+            raise HTTPException(409, "A source collection is in progress")
+        try:
+            manifest_path = corpus.with_suffix(".manifest.json")
+            if not corpus.exists() or not manifest_path.exists():
+                raise HTTPException(503, "No completed source snapshot")
+            raw = corpus.read_bytes()
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if hashlib.sha256(raw).hexdigest() != manifest["sha256"]:
+                raise HTTPException(503, "Source snapshot digest does not match")
+            return {
+                "manifest": manifest,
+                "cards": [
+                    IdeaCard.model_validate_json(line).model_dump(mode="json")
+                    for line in raw.decode("utf-8").splitlines()
+                ],
+            }
+
+        finally:
+            lock.release()
 
     return app

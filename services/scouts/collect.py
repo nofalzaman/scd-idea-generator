@@ -20,17 +20,23 @@ from shared.contracts import IdeaCard
 
 class Tools:
     def __init__(self, base: str, token: str) -> None:
+        self.deadline = time.monotonic() + 900
         self.client = httpx.Client(
             base_url=base, timeout=75, trust_env=False, headers={"X-Service-Token": token}
         )
 
     def fetch(self, request: SourceRequest) -> dict[str, Any]:
         for _ in range(6):
-            response = self.client.post("/fetch", json=request.model_dump())
+            remaining = self.deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("Collection exceeded its fifteen-minute budget")
+            response = self.client.post("/fetch", json=request.model_dump(), timeout=min(75, remaining))
             if response.status_code == 429:
                 delay = int(response.headers.get("retry-after", "5"))
                 if delay > 65:
                     raise RuntimeError(f"Source rate budget exhausted; resume after {delay}s")
+                if delay >= self.deadline - time.monotonic():
+                    raise TimeoutError("Collection retry exceeds the remaining budget")
                 time.sleep(max(1, delay))
                 continue
             response.raise_for_status()
@@ -147,20 +153,18 @@ def collect(args: argparse.Namespace) -> None:
     tools = Tools(args.tool_url, token)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     existing = {}
-    if args.output.exists():
-        existing = {
-            c.id: c
-            for c in (
-                IdeaCard.model_validate_json(line)
-                for line in args.output.read_text(encoding="utf-8").splitlines()
-            )
-        }
+    journal = args.output.with_suffix(".journal.jsonl")
+    for previous in (args.output, journal):
+        if previous.exists():
+            for line in previous.read_text(encoding="utf-8").splitlines():
+                previous_card = IdeaCard.model_validate_json(line)
+                existing[previous_card.id] = previous_card
     failures = []
 
     def store(values: list[IdeaCard]) -> None:
-        with args.output.open("a", encoding="utf-8", newline="\n") as stream:
+        with journal.open("a", encoding="utf-8", newline="\n") as stream:
             for value in values:
-                if value.id not in existing:
+                if value.id not in existing or existing[value.id] != value:
                     stream.write(value.model_dump_json() + "\n")
                     stream.flush()
                     existing[value.id] = value
@@ -222,6 +226,13 @@ def collect(args: argparse.Namespace) -> None:
                 store([value])
         except (httpx.HTTPError, RuntimeError) as exc:
             failures.append({"source": "ycombinator", "id": slug, "reason": str(exc)[:200]})
+    temporary = args.output.with_suffix(".tmp")
+    temporary.write_text(
+        "".join(existing[key].model_dump_json() + "\n" for key in sorted(existing)),
+        encoding="utf-8",
+        newline="\n",
+    )
+    temporary.replace(args.output)
     manifest = {
         "sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
         "cards": len(existing),
@@ -234,6 +245,7 @@ def collect(args: argparse.Namespace) -> None:
     args.output.with_suffix(".manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
+    journal.unlink(missing_ok=True)
     print(json.dumps(manifest), flush=True)
 
 

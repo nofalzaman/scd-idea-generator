@@ -1,4 +1,5 @@
 import os
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,15 @@ def create_app(settings: Settings | None = None, fetcher: Fetcher | None = None)
     settings = settings or Settings.from_env("tools")
     fetcher = fetcher or Fetcher(Path(os.environ.get("TOOL_STATE_PATH", "data/runtime/tools.sqlite")))
     app = FastAPI(title="M5 Public Tool Layer")
-    health_routes(app, "tools", lambda: True)
+
+    def ready() -> bool:
+        try:
+            fetcher.cached("__readiness__")
+            return True
+        except sqlite3.Error:
+            return False
+
+    health_routes(app, "tools", ready)
 
     @app.post("/fetch", dependencies=[Depends(internal_auth(settings))])
     def fetch(request: SourceRequest) -> dict[str, Any]:

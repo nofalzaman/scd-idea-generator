@@ -214,6 +214,84 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+  tools:
+    image: scd/tools:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/tools/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: fixture
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      TOOL_STATE_PATH: /data/tools.sqlite
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on: {}
+    volumes:
+    - tools-data:/data
+  scouts:
+    image: scd/scouts:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/scouts/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: fixture
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      SCOUT_DATA_PATH: /data/scouts
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      tools:
+        condition: service_healthy
+    volumes:
+    - scouts-data:/data
 volumes:
   postgres-data: {}
   redis-data: {}
+  tools-data: {}
+  scouts-data: {}

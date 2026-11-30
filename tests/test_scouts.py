@@ -1,5 +1,9 @@
+import argparse
+import hashlib
 import json
 import threading
+from collections import Counter
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -100,3 +104,65 @@ def test_interrupted_jobs_are_marked_on_restart(tmp_path, monkeypatch):
         Settings(service_token="unit-test-scout-service-token-123456", urls={"tools": "http://tools:8000"})
     )
     assert json.loads(path.read_text(encoding="utf-8"))["status"] == "INTERRUPTED"
+
+
+def test_collection_refreshes_records_and_compacts_the_journal(tmp_path, monkeypatch):
+    from services.scouts.collect import collect
+
+    item = {
+        "id": 1,
+        "full_name": "owner/billing",
+        "description": "Updated billing automation product description for small businesses and startups.",
+        "html_url": "https://github.com/owner/billing",
+        "owner": {"login": "owner"},
+        "topics": [],
+    }
+
+    class Tools:
+        def __init__(self, *args):
+            pass
+
+        def fetch(self, request):
+            if request.source == "github":
+                return {"payload": {"items": [item]}, "fetched_at": FETCHED}
+            if request.source == "hackernews":
+                return {"payload": []}
+            return {"text": "No usable company description", "url": request.url(), "fetched_at": FETCHED}
+
+    monkeypatch.setattr("services.scouts.collect.Tools", Tools)
+    path = tmp_path / "cards.jsonl"
+    old = github_cards(
+        {
+            "payload": {
+                "items": [
+                    {
+                        **item,
+                        "description": "Old billing automation for small businesses and startup companies.",
+                    }
+                ]
+            },
+            "fetched_at": FETCHED,
+        }
+    )[0]
+    path.write_text(old.model_dump_json() + "\n", encoding="utf-8")
+    collect(
+        argparse.Namespace(
+            tool_url="http://tools:8000", token="unit-fixture", output=path, github_pages=1, hn_items=0
+        )
+    )
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1 and "Updated billing" in json.loads(lines[0])["summary"]
+    assert not path.with_suffix(".journal.jsonl").exists()
+    manifest = json.loads(path.with_suffix(".manifest.json").read_text(encoding="utf-8"))
+    assert manifest["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_committed_snapshot_has_verified_real_three_source_records():
+    path = Path(__file__).resolve().parents[1] / "data/snapshots/public-cards.jsonl"
+    manifest = json.loads(path.with_suffix(".manifest.json").read_text(encoding="utf-8"))
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) >= 1500 and len({row["id"] for row in rows}) == len(rows)
+    assert set(Counter(row["source"] for row in rows)) == {"github", "hackernews", "ycombinator"}
+    assert all(not row["synthetic"] for row in rows)
+    assert manifest["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert manifest["cards"] == len(rows)
