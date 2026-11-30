@@ -20,4 +20,10 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 
 - Nofal: AI-assisted UI container, same-origin reverse proxy and restricted Kubernetes UI-to-gateway policy. User confirmed development preview appearance; full scenario execution and human code review remain separate.
 
+2026-11-30: Nofal source-access foundation: AI-assisted fixed public source operation schemas and HTML sanitization with adversarial unit tests. This foundation does not yet fetch live sources or claim ingestion totals. Source instructions remain untrusted even when the heuristic detector does not flag them.
+
+2026-11-30: Nofal: AI-assisted M4/M5 implementation, live public collection through authenticated M5, robots wildcard handling, cached/rate-limited requests, source sanitization, daily schedule and Kubernetes source policies. The actual snapshot contains 2,963 public records (2,839 GitHub, 109 Hacker News, 15 YC); two unavailable YC pages are recorded. These source listings do not establish demand or a human-query retrieval benchmark.
+
 2026-11-30: Aoun: AI-assisted M6/M6i SQL-backed index, offline CPU ONNX embedding, URL/text deduplication, stable content-addressed citations, dense/BM25 RRF with feature reranking, filters and human-query evaluation harness. Native ingestion measured 2,963 real cards and 3,003 chunks across three source platforms, with a fixed 384-dimensional artifact digest. Batch size was reduced to 16 after observing excessive memory with the default batch. Three AI-generated smoke queries are explicitly not a human benchmark. The 20-row worksheet remains FILL; no human retrieval scores are claimed.
+
+2026-11-30: Aoun: AI-assisted M7 deterministic embedding clusters, keyword-derived niche names, monthly source-record cohorts, source/annotation coverage gaps and unverified tag-combination hypotheses. Native analysis assigned all 2,963 source cards to twelve niches. Monthly cohorts are not presented as market growth, and missing metadata/sample combinations are not evidence of customer demand.

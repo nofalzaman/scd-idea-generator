@@ -10,6 +10,7 @@ resources:
 - k8s/hpa.yaml
 - k8s/ui.yaml
 - k8s/knowledge.yaml
+- k8s/sources.yaml
 configMapGenerator:
 - name: verdict-config
   files:
