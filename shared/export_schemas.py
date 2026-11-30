@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from shared.application import Credentials, EventInput, RunCreate, RunUpdate
 from shared.contracts import (
     DimensionScore,
     Evidence,
@@ -18,6 +19,10 @@ from shared.contracts import (
 )
 
 MODELS = (
+    Credentials,
+    EventInput,
+    RunCreate,
+    RunUpdate,
     ProfileInput,
     Profile,
     IdeaCard,

@@ -42,5 +42,11 @@ snapshot version. Cached hits are explicit events and cannot reuse an approval f
 
 ## Current implementation status
 
-Contracts and validation tests are implemented in the bootstrap. Routes, streams, persistence, model serving
-and deployment are planned capabilities, not claimed running services at this commit.
+Contracts, M2 migrations/repositories/account/profile/run/history persistence and the M1 authenticated gateway
+are implemented and tested natively. Internal endpoints require a service secret. Browser session cookies are
+HTTP-only; mutation origins are checked; credentials are omitted from validation errors. Redis provides shared
+production rate limits, with an explicit native-only in-memory test path. Events have atomic sequence IDs and
+SSE reconnect support. Run state transitions use compare-and-set; original profile snapshots are immutable.
+
+The gateway delegates Validate/Discover to M3; the actual agent workflows, UI and cluster deployment are separate
+workstreams. Recorded workflow tests are labelled fixtures. No real model or retrieval quality is claimed here.

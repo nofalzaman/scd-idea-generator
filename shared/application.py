@@ -1,0 +1,78 @@
+"""Application/persistence contracts used only between authenticated services."""
+
+import re
+from typing import Any, Literal
+
+from pydantic import ConfigDict, Field, field_validator, model_validator
+
+from shared.contracts import Contract, IdeaInput, Profile, Verdict
+
+Status = Literal[
+    "QUEUED",
+    "RUNNING",
+    "WAITING_CLARIFICATION",
+    "WAITING_APPROVAL",
+    "SUCCEEDED",
+    "DECLINED",
+    "FAILED",
+    "TIMED_OUT",
+    "CANCELLED",
+]
+TERMINAL = {"SUCCEEDED", "DECLINED", "FAILED", "TIMED_OUT", "CANCELLED"}
+
+
+class Credentials(Contract):
+    model_config = ConfigDict(str_strip_whitespace=False)
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=12, max_length=128, repr=False)
+
+    @field_validator("email")
+    @classmethod
+    def email_format(cls, value: str) -> str:
+        value = value.strip().casefold()
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
+            raise ValueError("A valid email address is required")
+        return value
+
+
+class SessionToken(Contract):
+    token: str = Field(min_length=20, max_length=200, repr=False)
+
+
+class RunCreate(Contract):
+    user_id: str
+    profile: Profile
+    idea: IdeaInput
+    kind: Literal["validate", "discover"] = "validate"
+    idea_id: str | None = None
+    request_id: str | None = Field(default=None, min_length=8, max_length=100)
+
+    @model_validator(mode="after")
+    def profile_owner(self) -> "RunCreate":
+        if self.user_id != self.profile.user_id:
+            raise ValueError("Run and profile owners differ")
+        return self
+
+
+class RunUpdate(Contract):
+    status: Status
+    expected_status: Status
+    result: Verdict | None = None
+    error: str | None = Field(default=None, max_length=1000)
+    pending: dict[str, Any] | None = None
+
+    @model_validator(mode="after")
+    def valid_completion(self) -> "RunUpdate":
+        if self.status == "SUCCEEDED" and self.result is None:
+            raise ValueError("Succeeded runs require a validated verdict")
+        if self.status.startswith("WAITING_") and not self.pending:
+            raise ValueError("Paused runs must specify the pending decision")
+        return self
+
+
+class EventInput(Contract):
+    kind: Literal["state", "agent", "tool", "spend", "clarification", "approval", "result", "error", "cache"]
+    agent: str
+    message: str = Field(max_length=4000)
+    data: dict[str, Any] = Field(default_factory=dict)
+    cost_usd: float = Field(default=0, ge=0, allow_inf_nan=False)
