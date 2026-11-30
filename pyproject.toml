@@ -9,7 +9,7 @@ requires-python = ">=3.12"
 dependencies = [
   "pydantic==2.14.4", "scipy==1.18.1", "fastapi==0.165.0", "uvicorn==0.55.0",
   "sqlalchemy==2.1.9", "psycopg[binary]==3.3.9", "alembic==1.20.1",
-  "redis==8.2.0", "pwdlib[argon2]==0.4.2", "httpx==0.29.0"
+  "fastembed==0.9.1", "redis==8.2.0", "pwdlib[argon2]==0.4.2", "httpx==0.29.0"
 ]
 
 [tool.setuptools.packages.find]
@@ -29,7 +29,7 @@ pythonpath = ["."]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["shared", "services.verdict", "services.store", "services.gateway", "services.orchestrator", "services.tools", "services.scouts"]
+packages = ["shared", "services.verdict", "services.store", "services.gateway", "services.orchestrator", "services.tools", "services.scouts", "services.kb"]
 exclude = ["services/store/migrations/"]
 
 [[tool.mypy.overrides]]

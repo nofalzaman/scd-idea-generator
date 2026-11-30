@@ -1,0 +1,290 @@
+[
+  {
+    "question": "Open source self-hosted product analytics",
+    "origin": "AI-generated smoke query, not human benchmark",
+    "seconds": 0.43959259998518974,
+    "snapshot": "e4761ed0e08cb52a7e3ba4434dd7a92a8062933a5383bbfe669c8b19e683846c",
+    "evidence": [
+      {
+        "evidence_id": "github:464415161#7fbf404c4108eac4",
+        "card_id": "github:464415161",
+        "quote": "Open Source Metering and Usage Based Billing API \u2b50\ufe0f Consumption tracking, Subscription management, Pricing iterations, Payment orchestration & Revenue analytics Public repository topics: analytics, billing, clickhouse, events, fintech, go, ingestion, invoices, metering, open-source, payments, pricing, pricing-data-science, react, ruby, self-hosted, subscriptions, usage-based-billing",
+        "source": "github",
+        "url": "https://github.com/getlago/lago",
+        "retrieved_at": "2026-11-30T16:50:14.840209Z",
+        "independent_source": "getlago.com",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:334274271#a7243d93d62c426d",
+        "card_id": "github:334274271",
+        "quote": "\ud83d\udd0e Open source distributed and RESTful search engine. Public repository topics: analytics, apache2, foss, java, search, search-engine",
+        "source": "github",
+        "url": "https://github.com/opensearch-project/OpenSearch",
+        "retrieved_at": "2026-11-30T16:50:14.840209Z",
+        "independent_source": "opensearch.org",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:273871859#fb0f485d955995aa",
+        "card_id": "github:273871859",
+        "quote": "An open source, self-hosted implementation of the Tailscale control server Public repository topics: tailscale, tailscale-control-server, tailscale-server, wireguard",
+        "source": "github",
+        "url": "https://github.com/juanfont/headscale",
+        "retrieved_at": "2026-11-30T16:50:14.840209Z",
+        "independent_source": "github-owner:juanfont",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:244694886#952b2e94be56c067",
+        "card_id": "github:244694886",
+        "quote": "Open-source, self-hosted alerting for metrics, logs, and databases. Includes a built-in AI agent and MCP server. Public repository topics: aiops, alerting, alertmanager, clickhouse, golang, logs, loki, mcp-server, metrics, monitoring, nightingale, observability, on-call, prometheus, self-hosted, sre, sre-agent, time-series, tsdb, victoriametrics",
+        "source": "github",
+        "url": "https://github.com/ccfos/nightingale",
+        "retrieved_at": "2026-11-30T16:50:14.840209Z",
+        "independent_source": "n9e.io",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:825470378#346795bb18d44206",
+        "card_id": "github:825470378",
+        "quote": "Lightweight server monitoring with historical data, docker stats, and alerts. Public repository topics: homelab, monitoring, self-hosted",
+        "source": "github",
+        "url": "https://github.com/henrygd/beszel",
+        "retrieved_at": "2026-11-30T16:50:14.840209Z",
+        "independent_source": "beszel.dev",
+        "synthetic": false
+      }
+    ],
+    "ranks": [
+      {
+        "evidence_id": "github:464415161#7fbf404c4108eac4",
+        "dense_cosine": 0.713775774991508,
+        "bm25": 16.10827643919521,
+        "fusion": 0.02699859747545582,
+        "reranked": 0.7915403996316271
+      },
+      {
+        "evidence_id": "github:334274271#a7243d93d62c426d",
+        "dense_cosine": 0.7542775427427724,
+        "bm25": 10.315961536339309,
+        "fusion": 0.02662057044079516,
+        "reranked": 0.7634397018893831
+      },
+      {
+        "evidence_id": "github:273871859#fb0f485d955995aa",
+        "dense_cosine": 0.7156256498688414,
+        "bm25": 12.562299957032529,
+        "fusion": 0.02603648424543947,
+        "reranked": 0.7578220233188613
+      },
+      {
+        "evidence_id": "github:244694886#952b2e94be56c067",
+        "dense_cosine": 0.7126626065972024,
+        "bm25": 11.617541507701853,
+        "fusion": 0.024451318309029312,
+        "reranked": 0.7279245737010638
+      },
+      {
+        "evidence_id": "github:825470378#346795bb18d44206",
+        "dense_cosine": 0.7772067345645561,
+        "bm25": 8.282450432530652,
+        "fusion": 0.025138041267073523,
+        "reranked": 0.7265215088901456
+      }
+    ],
+    "reranker": "rrf-dense-query-coverage@v1"
+  },
+  {
+    "question": "Workflow automation for connecting business applications",
+    "origin": "AI-generated smoke query, not human benchmark",
+    "seconds": 0.41992519999621436,
+    "snapshot": "e4761ed0e08cb52a7e3ba4434dd7a92a8062933a5383bbfe669c8b19e683846c",
+    "evidence": [
+      {
+        "evidence_id": "github:70780002#6a67729876ed90fa",
+        "card_id": "github:70780002",
+        "quote": "A compact and highly efficient workflow and Business Process Management (BPM) platform for developers, system admins and business users. Public repository topics: bpmn, java, workflow, workflow-engine",
+        "source": "github",
+        "url": "https://github.com/flowable/flowable-engine",
+        "retrieved_at": "2026-11-30T16:50:15.259875Z",
+        "independent_source": "flowable.org",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:151148482#40b22756cdeb6072",
+        "card_id": "github:151148482",
+        "quote": "The Workflow Engine for .NET Public repository topics: csharp, dotnet, elsa, workflows",
+        "source": "github",
+        "url": "https://github.com/elsa-workflows/elsa-core",
+        "retrieved_at": "2026-11-30T16:50:15.259875Z",
+        "independent_source": "elsaworkflows.io",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:73864802#6014344788d75975",
+        "card_id": "github:73864802",
+        "quote": "Lightweight workflow engine for .NET Standard Public repository topics: hacktoberfest, saga, saga-transactions, workflow, workflow-engine",
+        "source": "github",
+        "url": "https://github.com/danielgerlag/workflow-core",
+        "retrieved_at": "2026-11-30T16:50:15.259875Z",
+        "independent_source": "github-owner:danielgerlag",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:10955751#8f4c5b8fd1382631",
+        "card_id": "github:10955751",
+        "quote": "The advanced business logic framework for Ruby. Public repository topics: architecture",
+        "source": "github",
+        "url": "https://github.com/trailblazer/trailblazer",
+        "retrieved_at": "2026-11-30T16:50:15.259875Z",
+        "independent_source": "trailblazer.to",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:764723738#2703fe9586cd78e0",
+        "card_id": "github:764723738",
+        "quote": "Automate browser based workflows with AI Public repository topics: ai, api, automation, browser, browser-automation, computer, gpt, llm, playwright, powerautomate, puppeteer, python, rpa, selenium, vision, workflow",
+        "source": "github",
+        "url": "https://github.com/Skyvern-AI/skyvern",
+        "retrieved_at": "2026-11-30T16:50:15.259875Z",
+        "independent_source": "skyvern.com",
+        "synthetic": false
+      }
+    ],
+    "ranks": [
+      {
+        "evidence_id": "github:70780002#6a67729876ed90fa",
+        "dense_cosine": 0.7883053613101244,
+        "bm25": 14.19460013806669,
+        "fusion": 0.03278688524590164,
+        "reranked": 0.8864916083930373
+      },
+      {
+        "evidence_id": "github:151148482#40b22756cdeb6072",
+        "dense_cosine": 0.7658255322546701,
+        "bm25": 6.769262673115428,
+        "fusion": 0.026881720430107527,
+        "reranked": 0.7550164768807021
+      },
+      {
+        "evidence_id": "github:73864802#6014344788d75975",
+        "dense_cosine": 0.7179988108184868,
+        "bm25": 8.414150012616673,
+        "fusion": 0.02715098147128967,
+        "reranked": 0.7455959375034803
+      },
+      {
+        "evidence_id": "github:10955751#8f4c5b8fd1382631",
+        "dense_cosine": 0.7205876376619232,
+        "bm25": 7.3242670267985535,
+        "fusion": 0.026200135226504394,
+        "reranked": 0.7289720992769407
+      },
+      {
+        "evidence_id": "github:764723738#2703fe9586cd78e0",
+        "dense_cosine": 0.7005070684641435,
+        "bm25": 9.453913064520142,
+        "fusion": 0.025893752088205813,
+        "reranked": 0.7173411170867426
+      }
+    ],
+    "reranker": "rrf-dense-query-coverage@v1"
+  },
+  {
+    "question": "Book accommodation for travel",
+    "origin": "AI-generated smoke query, not human benchmark",
+    "seconds": 0.40711470000678673,
+    "snapshot": "e4761ed0e08cb52a7e3ba4434dd7a92a8062933a5383bbfe669c8b19e683846c",
+    "evidence": [
+      {
+        "evidence_id": "ycombinator:airbnb#68f468378e159461",
+        "card_id": "ycombinator:airbnb",
+        "quote": "Airbnb Book accommodations around the world. Winter 2009 Public Marketplace Travel San Francisco Company Jobs0 News http://airbnb.com Book accommodations around the world. Founded in August of 2008 and based in San Francisco, California, Airbnb is a trusted community marketplace for people to list, discover, and book unique accommodations around the world \u2014 online or from a mobile phone. Whether an apartment for a night, a castle for a week, or a villa for a month, Airbnb connects people to unique travel experiences, at any price point, in more than 33,000 cities and 192 countries. And with world-class customer service and a growing community of users, Airbnb is the easiest way for people to monetize their extra space and showcase it to an audience of millions. No global movement springs from individuals. It takes an entire team united behind something big. Together, we work hard, we laugh a lot, we brainstorm nonstop, we use hundreds of Post-Its a week, and we give the best high-fives in town. Headquartered in San Francisco, we have satellite offices in Dublin, London, Barcelona, Paris, Milan, Copenhagen, Berlin, Moscow, S\u00e3o Paolo, Sydney, and Singapore.",
+        "source": "ycombinator",
+        "url": "https://www.ycombinator.com/companies/airbnb",
+        "retrieved_at": "2026-11-30T16:50:15.663794Z",
+        "independent_source": "company:airbnb",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:8989842#f14d68c550c14a89",
+        "card_id": "github:8989842",
+        "quote": "\u300aThe Way to Go\u300b\u4e2d\u6587\u8bd1\u672c\uff0c\u4e2d\u6587\u6b63\u5f0f\u540d\u300aGo \u5165\u95e8\u6307\u5357\u300b Public repository topics: book, go, translation, tutorial",
+        "source": "github",
+        "url": "https://github.com/unknwon/the-way-to-go_ZH_CN",
+        "retrieved_at": "2026-11-30T16:50:15.663794Z",
+        "independent_source": "github-owner:unknwon",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:115857954#9a5e601a0146221c",
+        "card_id": "github:115857954",
+        "quote": ":books: \u300aGo\u8bed\u8a00\u9ad8\u7ea7\u7f16\u7a0b\u300b\u5f00\u6e90\u56fe\u4e66\uff0c\u6db5\u76d6CGO\u3001Go\u6c47\u7f16\u8bed\u8a00\u3001RPC\u5b9e\u73b0\u3001Protobuf\u63d2\u4ef6\u5b9e\u73b0\u3001Web\u6846\u67b6\u5b9e\u73b0\u3001\u5206\u5e03\u5f0f\u7cfb\u7edf\u7b49\u9ad8\u9636\u4e3b\u9898(\u5b8c\u7a3f) Public repository topics: asm, book, cgo, cloud, go, golang, programming-language, rpc, web",
+        "source": "github",
+        "url": "https://github.com/chai2010/advanced-go-programming-book",
+        "retrieved_at": "2026-11-30T16:50:15.663794Z",
+        "independent_source": "chai2010.cn",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "github:32736639#bdd20df5e1eec26d",
+        "card_id": "github:32736639",
+        "quote": "Code repository of all OpenGL chapters from the book and its accompanying website https://learnopengl.com",
+        "source": "github",
+        "url": "https://github.com/JoeyDeVries/LearnOpenGL",
+        "retrieved_at": "2026-11-30T16:50:15.663794Z",
+        "independent_source": "learnopengl.com",
+        "synthetic": false
+      },
+      {
+        "evidence_id": "hackernews:50699148#a32def8c4b522b0c",
+        "card_id": "hackernews:50699148",
+        "quote": "Show HN: 15,000 HN-recommended books, 100 AI insights per book",
+        "source": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=50699148",
+        "retrieved_at": "2026-11-30T16:50:15.663794Z",
+        "independent_source": "books.opendb.app",
+        "synthetic": false
+      }
+    ],
+    "ranks": [
+      {
+        "evidence_id": "ycombinator:airbnb#68f468378e159461",
+        "dense_cosine": 0.7122972882861085,
+        "bm25": 8.496209620583919,
+        "fusion": 0.03278688524590164,
+        "reranked": 0.8886891864858326
+      },
+      {
+        "evidence_id": "github:8989842#f14d68c550c14a89",
+        "dense_cosine": 0.5836082187968405,
+        "bm25": 6.097722604335778,
+        "fusion": 0.029857397504456328,
+        "reranked": 0.746472839970603
+      },
+      {
+        "evidence_id": "github:115857954#9a5e601a0146221c",
+        "dense_cosine": 0.5860838349236792,
+        "bm25": 5.410096256911138,
+        "fusion": 0.028371628371628373,
+        "reranked": 0.720025949677903
+      },
+      {
+        "evidence_id": "github:32736639#bdd20df5e1eec26d",
+        "dense_cosine": 0.5570398586930773,
+        "bm25": 6.002359683122457,
+        "fusion": 0.0239010989010989,
+        "reranked": 0.6295020674980331
+      },
+      {
+        "evidence_id": "hackernews:50699148#a32def8c4b522b0c",
+        "dense_cosine": 0.5509101533238763,
+        "bm25": 6.402902317730436,
+        "fusion": 0.023197115384615385,
+        "reranked": 0.6147802575356244
+      }
+    ],
+    "reranker": "rrf-dense-query-coverage@v1"
+  }
+]
