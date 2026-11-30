@@ -46,7 +46,7 @@ jobs:
           npm ci
           npm run lint
           npm run generate:check
-            npm run types
+          npm run types
           npm run build
           npm test
           npm audit --audit-level=critical
@@ -66,12 +66,58 @@ jobs:
     timeout-minutes: 3
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      has_human_queries: ${{ steps.retrieval-inputs.outputs.available }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - id: plan
         run: python scripts/image_matrix.py >> "$GITHUB_OUTPUT"
+      - id: retrieval-inputs
+        run: |
+          if test -f eval/retrieval/human-queries.jsonl; then
+            echo available=true >> "$GITHUB_OUTPUT"
+          else
+            echo available=false >> "$GITHUB_OUTPUT"
+          fi
+  retrieval:
+    needs: image-plan
+    if: github.base_ref == 'main' || github.event_name == 'workflow_dispatch' || needs.image-plan.outputs.has_human_queries == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require genuine queries and a measured baseline
+        run: |
+          test -f eval/retrieval/human-queries.jsonl || { echo 'FILL: twenty human queries required'; exit 1; }
+          test -f eval/retrieval/baseline.json || { echo 'FILL: measured human-query baseline required'; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - uses: actions/cache@v4
+        with:
+          path: data/models/ci-bge
+          key: bge-small-aa8f8b0-5c3a5c6c
+      - name: Prepare the pinned, verified retrieval artifact
+        run: python -m jobs.prepare_embedding --output data/models/ci-bge
+      - name: Rebuild and enforce the strict human-query baseline
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python -m jobs.retrieval_benchmark --model-dir data/models/ci-bge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrieval-results
+          path: outputs/retrieval-candidate.json
+          if-no-files-found: warn
   image-build:
     needs: image-plan
     runs-on: ubuntu-24.04
