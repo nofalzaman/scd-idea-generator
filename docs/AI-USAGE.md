@@ -19,3 +19,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-11-30: Nofal confirmed in chat that the local UI's appearance looked right. This is a manual appearance check, not a claim that all U1-U10 scenarios or the real-model evaluation have been manually completed.
 
 - Nofal: AI-assisted UI container, same-origin reverse proxy and restricted Kubernetes UI-to-gateway policy. User confirmed development preview appearance; full scenario execution and human code review remain separate.
+
+2026-11-30: Aoun: AI-assisted M6/M6i SQL-backed index, offline CPU ONNX embedding, URL/text deduplication, stable content-addressed citations, dense/BM25 RRF with feature reranking, filters and human-query evaluation harness. Native ingestion measured 2,963 real cards and 3,003 chunks across three source platforms, with a fixed 384-dimensional artifact digest. Batch size was reduced to 16 after observing excessive memory with the default batch. Three AI-generated smoke queries are explicitly not a human benchmark. The 20-row worksheet remains FILL; no human retrieval scores are claimed.
