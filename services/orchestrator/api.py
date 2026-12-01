@@ -1,16 +1,26 @@
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Any
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
+from pydantic import Field
 
+from services.orchestrator.real import ValidateWorkflow
 from shared.application import RunCreate
-from shared.contracts import Verdict, VerdictInput
+from shared.contracts import Contract, Verdict, VerdictInput
 from shared.runtime import Service, ServiceClient, Settings, health_routes, internal_auth
 
 logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[2]
+
+
+class ResumeRequest(Contract):
+    user_id: str
+    target_customer: str | None = Field(default=None, min_length=2, max_length=400)
+    estimated_hours: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    approved: bool | None = None
 
 
 class FixtureWorkflow:
@@ -104,18 +114,35 @@ class FixtureWorkflow:
 
 
 def create_app(
-    settings: Settings | None = None, store: Service | None = None, verdict: Service | None = None
+    settings: Settings | None = None,
+    store: Service | None = None,
+    verdict: Service | None = None,
+    kb: Service | None = None,
+    validators: Service | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env("orchestrator")
     store = store or ServiceClient(settings.urls["store"], settings.service_token)
     verdict = verdict or ServiceClient(settings.urls["verdict"], settings.service_token)
     workflow = FixtureWorkflow(store, verdict)
+    kb = kb or ServiceClient(settings.urls.get("kb", "http://kb:8000"), settings.service_token)
+    validators = validators or ServiceClient(
+        settings.urls.get("validators", "http://validators:8000"), settings.service_token, timeout=200
+    )
+    real = ValidateWorkflow(
+        store, verdict, kb, validators, token_budget=int(os.environ.get("RUN_TOKEN_BUDGET", "80000"))
+    )
     app = FastAPI(title="M3 Orchestrator")
 
     def ready() -> bool:
         try:
-            return (
-                settings.mode == "fixture"
+            return bool(
+                (
+                    settings.mode == "fixture"
+                    or (
+                        kb.call("GET", "/ready")["status"] == "ready"
+                        and validators.call("GET", "/ready")["status"] == "ready"
+                    )
+                )
                 and store.call("GET", "/ready")["status"] == "ready"
                 and verdict.call("GET", "/ready")["status"] == "ready"
             )
@@ -126,18 +153,41 @@ def create_app(
 
     @app.post("/validate", status_code=202, dependencies=[Depends(internal_auth(settings))])
     def validate(value: RunCreate, tasks: BackgroundTasks) -> dict[str, Any]:
-        if settings.mode != "fixture":
-            raise HTTPException(503, "Real evidence workflows are not configured; no fixture substituted")
+        if settings.mode != "fixture" and not ready():
+            raise HTTPException(503, "Real workflow dependencies are not ready; no fixture substituted")
         if value.kind != "validate":
             raise HTTPException(422, "Validate endpoint requires kind=validate")
         run = store.call("POST", "/runs", value.model_dump(mode="json"))
         if run["status"] == "QUEUED":
-            tasks.add_task(workflow.execute, run)
+            tasks.add_task(workflow.execute if settings.mode == "fixture" else real.execute, run)
         return {
             "run_id": run["run_id"],
             "idea_id": run["idea_id"],
             "status": run["status"],
-            "mode": "fixture",
+            "mode": "fixture" if settings.mode == "fixture" else "real",
         }
+
+    def resume(run_id: str, value: ResumeRequest, kind: str, tasks: BackgroundTasks) -> dict[str, Any]:
+        if settings.mode == "fixture":
+            raise HTTPException(409, "Fixture runs do not pause for real decisions")
+        run = store.call("GET", f"/runs/{run_id}", params={"user_id": value.user_id})
+        if run["status"] != "WAITING_" + kind.upper():
+            raise HTTPException(409, "This run is not waiting for that decision")
+        if kind == "approval" and value.approved is None:
+            raise HTTPException(422, "Approve or decline explicitly")
+        if kind == "clarification":
+            for field in run["pending"]["fields"]:
+                if getattr(value, field) is None:
+                    raise HTTPException(422, f"Answer the required field: {field}")
+        tasks.add_task(real.execute, run, value.model_dump(exclude_none=True))
+        return {"run_id": run_id, "status": run["status"], "mode": "real"}
+
+    @app.post("/runs/{run_id}/answer", status_code=202, dependencies=[Depends(internal_auth(settings))])
+    def answer(run_id: str, value: ResumeRequest, tasks: BackgroundTasks) -> dict[str, Any]:
+        return resume(run_id, value, "clarification", tasks)
+
+    @app.post("/runs/{run_id}/approve", status_code=202, dependencies=[Depends(internal_auth(settings))])
+    def approve(run_id: str, value: ResumeRequest, tasks: BackgroundTasks) -> dict[str, Any]:
+        return resume(run_id, value, "approval", tasks)
 
     return app

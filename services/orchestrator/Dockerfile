@@ -15,6 +15,7 @@ RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements/o
 COPY shared/ ./shared/
 COPY services/ ./services/
 COPY config/ ./config/
+COPY rubrics/ ./rubrics/
 COPY data/fixtures/ ./data/fixtures/
 USER 10001:10001
 EXPOSE 8000
