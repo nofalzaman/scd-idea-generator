@@ -123,6 +123,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
+      max-parallel: 4
       fail-fast: false
       matrix: ${{ fromJSON(needs.image-plan.outputs.matrix) }}
     steps:
@@ -136,6 +137,9 @@ jobs:
         run: docker build --file "$DOCKERFILE" --build-arg "VCS_REF=$GITHUB_SHA" --tag "scd/$MODULE:$GITHUB_SHA" .
       - name: Reject critical image vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          # Official upstream registries; fail closed if all database downloads fail.
+          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2,mirror.gcr.io/aquasec/trivy-db:2
         with:
           image-ref: scd/${{ matrix.module }}:${{ github.sha }}
           exit-code: "1"
@@ -163,8 +167,8 @@ jobs:
           persist-credentials: false
       - name: Fetch pinned official manifest validator and verify its checksum
         run: |
-          curl --fail --silent --show-error --location --output kubeconform-linux-amd64.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
-          curl --fail --silent --show-error --location --output CHECKSUMS https://github.com/yannh/kubeconform/releases/download/v0.8.0/CHECKSUMS
+          curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 15 --max-time 30 --output kubeconform-linux-amd64.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 15 --max-time 30 --output CHECKSUMS https://github.com/yannh/kubeconform/releases/download/v0.8.0/CHECKSUMS
           sha256sum --check --ignore-missing CHECKSUMS
           tar xzf kubeconform-linux-amd64.tar.gz kubeconform
       - name: Render exact SHA and validate all Kubernetes objects strictly

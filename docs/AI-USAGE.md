@@ -57,3 +57,9 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-12-01: Nofal: executed the adapter against actual local llama3.2:3b with one real public source and an artificial profile. It returned three attributed hypotheses in one attempt (271 input / 461 output reported tokens). The captured diagnostic is not a demand study or held-out quality benchmark. The complete Discover supervisor is not deployed.
 
 2026-12-01: Nofal: the actual local base-model critique diagnostic exhausted both attempts without a valid attributed judgement. Its failure is retained alongside the successful ideation diagnostic; no guard was relaxed and no claim was marked verified.
+
+2026-12-01: Nofal: AI-assisted separate M8/M12 services and module Dockerfiles. One bounded three-role round requires a pre-reserved allowance; attributed contradictions drop proposals, while unverified premises are withheld with missing-evidence reasons. Six new service-fixture tests passed. No integrated supervisor, cluster deployment, held-out semantic accuracy or complete Discover scenario is claimed.
+
+2026-12-01: Nofal: the first M8/M12 hosted scan run failed downloading the upstream Trivy database (mirror HTTP 429), while both module images built locally. Added the official GHCR/ECR/mirror fallback list and limited concurrent image jobs to four; CRITICAL findings and unavailable scans still fail the gate. Reference: https://trivy.dev/docs/dev/docs/configuration/db/ .
+
+2026-12-01: Nofal: the manifest validator release download failed with GitHub HTTP 618 before validation. Added bounded retries and connection/request timeouts to both official downloads; checksum verification and strict object validation remain mandatory. No failed check was overridden.
