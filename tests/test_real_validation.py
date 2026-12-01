@@ -315,3 +315,33 @@ def test_provider_schema_limits_each_agent_to_assigned_dimensions() -> None:
         assert schema["$defs"]["RawScore"]["properties"]["dimension"]["enum"] == [d.value for d in dimensions]
         assert schema["properties"]["scores"]["minItems"] == len(dimensions)
         assert "support" in schema["$defs"]["RawScore"]["required"]
+
+
+def test_effective_clarification_survives_completion_and_stale_resume(tmp_path: Path) -> None:
+    flow, run, store, kb, agents = system(tmp_path)
+    run["input"]["idea"]["target_customer"] = None
+    flow.execute(run)
+    paused = state(store, run)
+    flow.execute(paused, {"target_customer": "Student maintainers"})
+    assert state(store, run)["status"] == "SUCCEEDED"
+    assert state(store, run)["pending"] is None
+    flow.execute(paused, {"target_customer": "Forged stale answer"})
+    events = store.call("GET", f"/runs/{run['run_id']}/events", params={"user_id": run["user_id"]})
+    accepted = [e for e in events if e["kind"] == "clarification" and e["data"].get("accepted")]
+    assert len(accepted) == 1
+    assert accepted[0]["data"]["answers"] == {"target_customer": "Student maintainers"}
+    assert accepted[0]["data"]["effective_idea"]["target_customer"] == "Student maintainers"
+    assert agents.calls == 1
+
+
+def test_accepted_approval_is_recorded_once_before_scoring(tmp_path: Path) -> None:
+    flow, run, store, kb, agents = system(tmp_path, budget=1)
+    flow.execute(run)
+    paused = state(store, run)
+    flow.execute(paused, {"approved": True})
+    flow.execute(paused, {"approved": True})
+    events = store.call("GET", f"/runs/{run['run_id']}/events", params={"user_id": run["user_id"]})
+    accepted = [e for e in events if e["kind"] == "approval" and e["data"].get("approved")]
+    assert len(accepted) == 1 and agents.calls == 1
+    assert accepted[0]["data"]["reserved_tokens"] > accepted[0]["data"]["budget_tokens"] == 1
+    assert accepted[0]["sequence"] < next(e["sequence"] for e in events if e["kind"] == "spend")
