@@ -17,7 +17,7 @@ def load() -> dict[str, str]:
             "POSTGRES_PASSWORD": secrets.token_urlsafe(24),
             "REDIS_PASSWORD": secrets.token_urlsafe(24),
             "COMPOSE_PROJECT_NAME": "scd-idea-generator",
-            "WORKFLOW_MODE": "fixture",
+            "WORKFLOW_MODE": "real",
             "COOKIE_SECURE": "false",
         }
         path.write_text("\n".join(f"{key}={value}" for key, value in values.items()) + "\n", encoding="utf-8")
