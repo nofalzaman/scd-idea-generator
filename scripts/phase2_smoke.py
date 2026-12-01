@@ -4,6 +4,7 @@ import json
 import os
 import time
 from datetime import UTC, datetime, timedelta
+from typing import Any, cast
 
 import httpx
 
@@ -17,10 +18,10 @@ def main() -> None:
         timeout=60, trust_env=False, headers={"X-Service-Token": os.environ["SERVICE_TOKEN"]}
     ) as client:
 
-        def call(method: str, url: str, body: dict | None = None) -> dict:
+        def call(method: str, url: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
             response = client.request(method, url, json=body)
             response.raise_for_status()
-            return response.json()
+            return cast(dict[str, Any], response.json())
 
         snapshot = call("GET", "http://kb:8000/snapshot")
         assert snapshot["ready"] and snapshot["cards"] >= 1500 and len(snapshot["sources"]) >= 3
