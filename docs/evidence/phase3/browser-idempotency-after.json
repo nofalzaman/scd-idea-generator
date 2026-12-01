@@ -1,0 +1,15 @@
+{
+  "scope": "Actual deployed UI proxy / PostgreSQL; artificial account and diagnostic idea",
+  "first_http": 202,
+  "repeat_http": 202,
+  "same_run_on_retry": true,
+  "changed_input_http": 409,
+  "run_id": "run_e09d17bad26fb2090ff90249b5733257de8cb8f095305590825ae617",
+  "run_id_length": 60,
+  "idea_versions": 1,
+  "status": "SUCCEEDED",
+  "verdict": "NO-GO",
+  "synthetic": false,
+  "credentials": "Generated in memory and omitted from evidence",
+  "limitation": "Request/data-integrity smoke, not held-out model evaluation"
+}

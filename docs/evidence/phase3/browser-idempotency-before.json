@@ -1,0 +1,7 @@
+{
+  "scope": "Actual pre-fix UI-proxy request with browser idempotency header",
+  "http_status": 502,
+  "expected_defect": "Derived run ID 68 characters exceeds PostgreSQL varchar(60)",
+  "credentials": "Omitted",
+  "database_error": "StringDataRightTruncation: value too long for type character varying(60)"
+}
