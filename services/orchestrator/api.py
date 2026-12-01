@@ -7,6 +7,7 @@ from typing import Any
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from pydantic import Field
 
+from services.orchestrator.discover import DiscoverWorkflow
 from services.orchestrator.real import ValidateWorkflow
 from shared.application import RunCreate
 from shared.contracts import Contract, Verdict, VerdictInput
@@ -119,6 +120,7 @@ def create_app(
     verdict: Service | None = None,
     kb: Service | None = None,
     validators: Service | None = None,
+    ideation: Service | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env("orchestrator")
     store = store or ServiceClient(settings.urls["store"], settings.service_token)
@@ -131,6 +133,10 @@ def create_app(
     real = ValidateWorkflow(
         store, verdict, kb, validators, token_budget=int(os.environ.get("RUN_TOKEN_BUDGET", "80000"))
     )
+    ideation = ideation or ServiceClient(
+        settings.urls.get("ideation", "http://ideation:8000"), settings.service_token, timeout=600
+    )
+    discover_flow = DiscoverWorkflow(real, ideation)
     app = FastAPI(title="M3 Orchestrator")
 
     def ready() -> bool:
@@ -167,6 +173,19 @@ def create_app(
             "mode": "fixture" if settings.mode == "fixture" else "real",
         }
 
+    @app.post("/discover", status_code=202, dependencies=[Depends(internal_auth(settings))])
+    def discover(value: RunCreate, tasks: BackgroundTasks) -> dict[str, Any]:
+        if settings.mode == "fixture":
+            raise HTTPException(409, "Discover requires real evidence; no fixture substituted")
+        if value.kind != "discover":
+            raise HTTPException(422, "Discover endpoint requires kind=discover")
+        if not ready() or ideation.call("GET", "/ready")["status"] != "ready":
+            raise HTTPException(503, "Discover dependencies are not ready")
+        run = store.call("POST", "/runs", value.model_dump(mode="json"))
+        if run["status"] == "QUEUED":
+            tasks.add_task(discover_flow.execute, run)
+        return {"run_id": run["run_id"], "idea_id": run["idea_id"], "status": run["status"], "mode": "real"}
+
     def resume(run_id: str, value: ResumeRequest, kind: str, tasks: BackgroundTasks) -> dict[str, Any]:
         if settings.mode == "fixture":
             raise HTTPException(409, "Fixture runs do not pause for real decisions")
@@ -179,7 +198,8 @@ def create_app(
             for field in run["pending"]["fields"]:
                 if getattr(value, field) is None:
                     raise HTTPException(422, f"Answer the required field: {field}")
-        tasks.add_task(real.execute, run, value.model_dump(exclude_none=True))
+        executor = discover_flow if run["input"]["kind"] == "discover" else real
+        tasks.add_task(executor.execute, run, value.model_dump(exclude_none=True))
         return {"run_id": run_id, "status": run["status"], "mode": "real"}
 
     @app.post("/runs/{run_id}/answer", status_code=202, dependencies=[Depends(internal_auth(settings))])
