@@ -1,0 +1,440 @@
+{
+  "query_hash": "436635cae59cae31377230c9cd5d25b6cfc4c804c6bffebf55430743eec53b29",
+  "query_count": 20,
+  "authorship": "declared human",
+  "snapshot": {
+    "ready": true,
+    "snapshot": "8ee1bc347ae1895073585f6c61bdbaa40716573734a2b69098850117c3822255",
+    "cards": 2963,
+    "chunks": 3003,
+    "sources": {
+      "github": 2839,
+      "hackernews": 109,
+      "ycombinator": 15
+    },
+    "dropped": [],
+    "embedding": "bge-small-en-v1.5:5c3a5c6cd05440e40f541a03b4bf8a967a2fefaf042a411f6165a741edd87ff4",
+    "built_at": "2026-12-01T10:42:53.050215+00:00",
+    "synthetic": false,
+    "dimensions": 384,
+    "chunks_embedded": 0
+  },
+  "metrics": {
+    "recall_at_3": 0.525,
+    "recall_at_5": 0.6333333333333333,
+    "mrr": 0.6766666666666666,
+    "ndcg_at_5": 0.5996751459513202,
+    "covered": 0.8,
+    "latency_p50_seconds": 0.9107930500003931,
+    "latency_p95_seconds": 1.010492130000239
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "returned": [
+        "github:299354207",
+        "github:430330681",
+        "github:299354666",
+        "hackernews:50675831",
+        "github:720999514"
+      ],
+      "gold": [
+        "github:299354207",
+        "github:430330681",
+        "github:720999514"
+      ],
+      "recall_at_3": 0.6666666666666666,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 0.9469024295259745,
+      "covered": true,
+      "seconds": 0.929318600001352
+    },
+    {
+      "id": "q02",
+      "returned": [
+        "hackernews:50699208",
+        "hackernews:50637887",
+        "github:136510559",
+        "github:551376520",
+        "github:401025"
+      ],
+      "gold": [
+        "hackernews:50637887",
+        "hackernews:50699208"
+      ],
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "covered": true,
+      "seconds": 0.8665863999995054
+    },
+    {
+      "id": "q03",
+      "returned": [
+        "github:743230067",
+        "github:188660663",
+        "github:393571599",
+        "github:725089041",
+        "hackernews:50688754"
+      ],
+      "gold": [
+        "github:188660663",
+        "github:393571599",
+        "github:743230067"
+      ],
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "covered": true,
+      "seconds": 0.9579441000005318
+    },
+    {
+      "id": "q04",
+      "returned": [
+        "ycombinator:stripe",
+        "github:552877440",
+        "github:100711978",
+        "github:80657370",
+        "ycombinator:webflow"
+      ],
+      "gold": [
+        "ycombinator:stripe"
+      ],
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "covered": true,
+      "seconds": 0.9011344000009558
+    },
+    {
+      "id": "q05",
+      "returned": [
+        "github:275993885",
+        "github:119811010",
+        "github:247032621",
+        "github:331293626",
+        "github:63226588"
+      ],
+      "gold": [
+        "github:190729906",
+        "github:275993885",
+        "github:331293626",
+        "ycombinator:retool"
+      ],
+      "recall_at_3": 0.25,
+      "recall_at_5": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_5": 0.5585075862632192,
+      "covered": true,
+      "seconds": 1.0081465000002936
+    },
+    {
+      "id": "q06",
+      "returned": [
+        "github:1140828898",
+        "github:3429434",
+        "github:925270205",
+        "github:211588",
+        "hackernews:50618770"
+      ],
+      "gold": [
+        "github:235901813",
+        "github:280363952",
+        "ycombinator:posthog"
+      ],
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0,
+      "ndcg_at_5": 0.0,
+      "covered": false,
+      "seconds": 0.8705205999995087
+    },
+    {
+      "id": "q07",
+      "returned": [
+        "ycombinator:vanta",
+        "github:41571541",
+        "hackernews:50685265",
+        "hackernews:50646482",
+        "github:138547797"
+      ],
+      "gold": [
+        "ycombinator:vanta"
+      ],
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "covered": true,
+      "seconds": 0.878201599998647
+    },
+    {
+      "id": "q08",
+      "returned": [
+        "hackernews:50670914",
+        "github:136510559",
+        "hackernews:50699208",
+        "github:40684033",
+        "hackernews:50637887"
+      ],
+      "gold": [
+        "github:31288958",
+        "hackernews:50670914"
+      ],
+      "recall_at_3": 0.5,
+      "recall_at_5": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_5": 0.6131471927654584,
+      "covered": true,
+      "seconds": 0.9228158000005351
+    },
+    {
+      "id": "q09",
+      "returned": [
+        "hackernews:50639212",
+        "github:247198136",
+        "github:49673872",
+        "github:138312",
+        "hackernews:50665796"
+      ],
+      "gold": [
+        "github:247198136",
+        "hackernews:50639212"
+      ],
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "covered": true,
+      "seconds": 0.9075924999997369
+    },
+    {
+      "id": "q10",
+      "returned": [
+        "github:764723738",
+        "github:190729906",
+        "github:193215554",
+        "github:1168978399",
+        "github:560299175"
+      ],
+      "gold": [
+        "github:193215554",
+        "github:573661753",
+        "ycombinator:zapier"
+      ],
+      "recall_at_3": 0.3333333333333333,
+      "recall_at_5": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "ndcg_at_5": 0.23463936301137822,
+      "covered": true,
+      "seconds": 0.951546900001631
+    },
+    {
+      "id": "q11",
+      "returned": [
+        "github:22486533",
+        "github:2168780",
+        "github:984862298",
+        "github:234798675",
+        "github:107067951"
+      ],
+      "gold": [
+        "github:22486533"
+      ],
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "covered": true,
+      "seconds": 0.8602632000001904
+    },
+    {
+      "id": "q12",
+      "returned": [
+        "hackernews:50646120",
+        "hackernews:50675831",
+        "hackernews:50668111",
+        "github:551376520",
+        "ycombinator:airbnb"
+      ],
+      "gold": [
+        "ycombinator:airbnb"
+      ],
+      "recall_at_3": 0.0,
+      "recall_at_5": 1.0,
+      "mrr": 0.2,
+      "ndcg_at_5": 0.38685280723454163,
+      "covered": true,
+      "seconds": 0.8667772999997396
+    },
+    {
+      "id": "q13",
+      "returned": [
+        "github:130688011",
+        "github:268163609",
+        "github:60377070",
+        "github:546206616",
+        "github:55072677"
+      ],
+      "gold": [
+        "github:1110443421",
+        "github:208728772",
+        "github:268163609",
+        "github:55072677"
+      ],
+      "recall_at_3": 0.25,
+      "recall_at_5": 0.5,
+      "mrr": 0.5,
+      "ndcg_at_5": 0.3973220069685352,
+      "covered": true,
+      "seconds": 0.8815113000000565
+    },
+    {
+      "id": "q14",
+      "returned": [
+        "hackernews:50682432",
+        "hackernews:50678388",
+        "github:15819024",
+        "hackernews:50669673",
+        "hackernews:50659437"
+      ],
+      "gold": [
+        "hackernews:50678388",
+        "hackernews:50682432",
+        "hackernews:50682670"
+      ],
+      "recall_at_3": 0.6666666666666666,
+      "recall_at_5": 0.6666666666666666,
+      "mrr": 1.0,
+      "ndcg_at_5": 0.7653606369886217,
+      "covered": true,
+      "seconds": 0.916574099999707
+    },
+    {
+      "id": "q15",
+      "returned": [
+        "github:888092115",
+        "github:1322012299",
+        "github:126493684",
+        "github:765083837",
+        "github:712111618"
+      ],
+      "gold": [
+        "github:1322012299",
+        "github:712111618",
+        "github:826168160"
+      ],
+      "recall_at_3": 0.3333333333333333,
+      "recall_at_5": 0.6666666666666666,
+      "mrr": 0.5,
+      "ndcg_at_5": 0.4776237035032179,
+      "covered": true,
+      "seconds": 0.9028965999987122
+    },
+    {
+      "id": "q16",
+      "returned": [
+        "github:112717963",
+        "github:794067373",
+        "github:1404840859",
+        "github:23112526",
+        "github:41482296"
+      ],
+      "gold": [
+        "github:414585797"
+      ],
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0,
+      "ndcg_at_5": 0.0,
+      "covered": false,
+      "seconds": 1.0550590999991982
+    },
+    {
+      "id": "q17",
+      "returned": [
+        "github:1062458369",
+        "hackernews:50646120",
+        "github:808045485",
+        "github:731842419",
+        "github:12418999"
+      ],
+      "gold": [
+        "hackernews:50673018"
+      ],
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0,
+      "ndcg_at_5": 0.0,
+      "covered": false,
+      "seconds": 0.8516221999998379
+    },
+    {
+      "id": "q18",
+      "returned": [
+        "github:144849757",
+        "github:92313258",
+        "github:118654121",
+        "hackernews:50629936",
+        "github:43723161"
+      ],
+      "gold": [
+        "github:120896210",
+        "github:846195248"
+      ],
+      "recall_at_3": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0,
+      "ndcg_at_5": 0.0,
+      "covered": false,
+      "seconds": 0.9139936000010493
+    },
+    {
+      "id": "q19",
+      "returned": [
+        "github:189676777",
+        "github:856760782",
+        "github:551376520",
+        "github:78483432",
+        "github:952719663"
+      ],
+      "gold": [
+        "github:189676777"
+      ],
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_5": 1.0,
+      "covered": true,
+      "seconds": 0.952013000000079
+    },
+    {
+      "id": "q20",
+      "returned": [
+        "ycombinator:dropbox",
+        "github:24977535",
+        "github:17803236",
+        "github:956732",
+        "github:458663914"
+      ],
+      "gold": [
+        "github:22636263",
+        "ycombinator:dropbox"
+      ],
+      "recall_at_3": 0.5,
+      "recall_at_5": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_5": 0.6131471927654584,
+      "covered": true,
+      "seconds": 0.9387157000001025
+    }
+  ],
+  "measured_at": "2026-12-01T10:43:12.892311+00:00",
+  "source_sha256": "8689c83f0fca8e74aebc90b2be0da1ef6af9261a7106974098d69ea7656657e3",
+  "regression_pass": null,
+  "initial_baseline_recorded": true
+}
