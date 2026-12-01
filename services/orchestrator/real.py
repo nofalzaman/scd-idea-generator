@@ -98,6 +98,25 @@ class ValidateWorkflow:
                 # A changed target changes retrieval; effort-only answers retain the source snapshot.
                 if "target_customer" in changes:
                     context.pop("evidence", None)
+                self.event(
+                    run,
+                    "clarification",
+                    "supervisor",
+                    "Student clarification accepted",
+                    {"accepted": True, "answers": changes, "effective_idea": idea.model_dump(mode="json")},
+                )
+            if expected == "WAITING_APPROVAL":
+                self.event(
+                    run,
+                    "approval",
+                    "supervisor",
+                    "Student approved the reserved model budget",
+                    {
+                        "approved": True,
+                        "reserved_tokens": pending.get("reserved_tokens"),
+                        "budget_tokens": pending.get("budget_tokens"),
+                    },
+                )
             if sanitize(idea.text)[0] != idea.text:
                 raise ValueError("Remove model-directed instructions from the idea before validating")
             profile = Profile.model_validate(run["input"]["profile"])
