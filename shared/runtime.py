@@ -86,16 +86,21 @@ class Service(Protocol):
 
 
 class ServiceClient:
-    def __init__(self, url: str, token: str):
+    def __init__(self, url: str, token: str, timeout: float = 15):
         self.url = url
         self.token = token
+        self.timeout = timeout
 
     def call(
         self, method: str, path: str, body: dict[str, Any] | None = None, params: dict[str, Any] | None = None
     ) -> Any:
         try:
             with httpx.Client(
-                base_url=self.url, timeout=15, follow_redirects=False, headers={"X-Service-Token": self.token}
+                base_url=self.url,
+                timeout=self.timeout,
+                trust_env=False,
+                follow_redirects=False,
+                headers={"X-Service-Token": self.token},
             ) as client:
                 response = client.request(method, path, json=body, params=params)
             if response.status_code >= 400:
