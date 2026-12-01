@@ -1,4 +1,6 @@
+import hashlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -44,7 +46,7 @@ class Validators:
 
 def create_app(settings: Settings | None = None, scorer: Service | None = None) -> FastAPI:
     settings = settings or Settings.from_env("validators")
-    scorer = scorer or ServiceClient(settings.urls["scorer"], settings.service_token, timeout=190)
+    scorer = scorer or ServiceClient(settings.urls["scorer"], settings.service_token, timeout=205)
     agents = Validators(scorer)
     app = FastAPI(title="M9 parallel validation agents")
 
@@ -55,6 +57,13 @@ def create_app(settings: Settings | None = None, scorer: Service | None = None) 
             return False
 
     health_routes(app, "M9", ready)
+
+    @app.get("/metadata", dependencies=[Depends(internal_auth(settings))])
+    def metadata() -> dict[str, Any]:
+        return {
+            "scorer": scorer.call("GET", "/metadata"),
+            "validators_digest": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        }
 
     @app.post("/validate", dependencies=[Depends(internal_auth(settings))])
     def validate(value: ScoreRequest) -> dict[str, Any]:

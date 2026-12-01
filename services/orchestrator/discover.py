@@ -153,6 +153,7 @@ class DiscoverWorkflow:
                     flow.validators,
                     token_budget=max(0, flow.token_budget - context["spent_reservation"]),
                     hard_token_limit=remaining,
+                    cache=flow.cache,
                 )
                 if child["status"] == "QUEUED":
                     flow.event(
@@ -241,7 +242,9 @@ class DiscoverWorkflow:
                 run,
                 "result",
                 "supervisor",
-                "Discover completed with separately validated hypotheses",
+                "Discover completed with separately validated hypotheses"
+                if candidates
+                else "Discover completed: no verified hypotheses survived",
                 {
                     "validation_run_ids": [c.validation_run_id for c in candidates],
                     "missing": result_payload.missing,

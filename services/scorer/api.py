@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import threading
@@ -210,12 +211,61 @@ def create_app(settings: Settings | None = None, scorer: LocalScorer | None = No
 
     health_routes(app, "M10", ready)
 
+    def identity() -> dict[str, str]:
+        with httpx.Client(
+            base_url=scorer.url, timeout=5, trust_env=False, transport=scorer.transport
+        ) as client:
+            response = client.get("/api/tags")
+            response.raise_for_status()
+            model = next(m for m in response.json()["models"] if m["name"] == scorer.model)
+        if not isinstance(model.get("digest"), str) or len(model["digest"]) != 64:
+            raise ValueError("Model digest unavailable")
+        rubric_bytes = b"".join(
+            p.name.encode() + p.read_bytes() for p in sorted((ROOT / "rubrics").glob("*.json"))
+        )
+        source_files = [Path(__file__), ROOT / "shared/scoring.py", ROOT / "shared/guardrails.py"]
+        return {
+            "model_digest": model["digest"],
+            "model": scorer.model,
+            "prompt_version": PROMPT_VERSION,
+            "rubrics_digest": hashlib.sha256(rubric_bytes).hexdigest(),
+            "prompt_digest": hashlib.sha256(b"".join(p.read_bytes() for p in source_files)).hexdigest(),
+        }
+
+    @app.get("/metadata", dependencies=[Depends(internal_auth(settings))])
+    def metadata() -> dict[str, str]:
+        try:
+            return identity()
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, StopIteration):
+            raise HTTPException(503, "Scoring identity unavailable; cache must be bypassed") from None
+
+    def optional_identity() -> dict[str, str] | None:
+        try:
+            return identity()
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, StopIteration):
+            return None
+
     @app.post("/score", response_model=ScoreReply, dependencies=[Depends(internal_auth(settings))])
     def score(value: ScoreRequest) -> ScoreReply:
         if not slots.acquire(blocking=False):
             raise HTTPException(429, "Local scoring capacity reached; retry this run later")
         try:
-            return scorer.score(value)
+            before = optional_identity()
+            result = scorer.score(value)
+            after = optional_identity() if before is not None else None
+            if before is not None and after != before:
+                return ScoreReply(
+                    scores=abstain(value, "Model identity changed while scoring"),
+                    attempts=result.attempts,
+                    tokens_in=result.tokens_in,
+                    tokens_out=result.tokens_out,
+                    fallback="unavailable",
+                    error="Model identity changed; result not reusable",
+                )
+            if after:
+                for score in result.scores:
+                    score.features["scoring_identity"] = after
+            return result
         finally:
             slots.release()
 

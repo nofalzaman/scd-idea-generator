@@ -1,0 +1,40 @@
+{
+  "scope": "Actual UI-proxy/local-cluster revision diagnostic; AI-authored inputs, not held-out evaluation",
+  "base": {
+    "run_id": "run_b2e0cb244b55d9441f7d720ec186f97d7299ef9fd8687009f0386b6c",
+    "verdict": "NO-GO"
+  },
+  "cache_hit_stages": [
+    "retrieval",
+    "verdict"
+  ],
+  "cache_scope": "Retrieval/verdict verified live; valid-score reuse covered by fixtures, not claimed for this base-model run",
+  "whatif": {
+    "run_id": "run_296bf5b57ff713c0bffb7964d9eebc995530f973c62ca5215edfa96e",
+    "version": 2,
+    "verdict": "INSUFFICIENT_EVIDENCE",
+    "retry_same_run": true
+  },
+  "challenge": {
+    "run_id": "run_382f5acb7213bebae05221145916fad08a48094691d9569de080400c",
+    "version": 3,
+    "outcome": {
+      "status": "unverified",
+      "dimension": "demand_pain",
+      "objection": "This unsupported objection supplies no fact contradicting the cited source.",
+      "reason": "No supported numeric claim exists in this dimension; no score was reduced",
+      "evidence_ids": [
+        "ycombinator:zapier#94bd6bfddbf5d765"
+      ]
+    },
+    "scores_unchanged": true
+  },
+  "original_unchanged": true,
+  "history_versions": [
+    1,
+    2,
+    3
+  ],
+  "comparison_dimensions": 6,
+  "credentials": "Generated in memory and omitted"
+}

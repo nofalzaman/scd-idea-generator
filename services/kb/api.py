@@ -1,3 +1,4 @@
+import hashlib
 import os
 from datetime import date
 from pathlib import Path
@@ -79,7 +80,11 @@ def create_app(settings: Settings | None = None, index: Index | None = None) -> 
 
     @app.get("/snapshot", dependencies=[auth])
     def snapshot() -> dict[str, Any]:
-        return index.snapshot()
+        files = sorted(Path(__file__).parent.glob("*.py"))
+        return {
+            **index.snapshot(),
+            "retrieval_digest": hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest(),
+        }
 
     @app.get("/analysis-input", dependencies=[auth])
     def analysis_input() -> dict[str, Any]:

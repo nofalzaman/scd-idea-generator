@@ -7,11 +7,13 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from services.orchestrator.cache import Cache, identity, key, without_fetch_time
 from services.scorer.api import messages
 from services.tools.policy import sanitize
 from shared.contracts import DimensionScore, Evidence, IdeaInput, Profile, Verdict, VerdictInput
+from shared.revisions import ScoredEvaluation
 from shared.runtime import Service
-from shared.scoring import ROLES, ScoreRequest, abstain, validate_scores
+from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
 
 class ValidateWorkflow:
@@ -23,9 +25,85 @@ class ValidateWorkflow:
         validators: Service,
         token_budget: int = 80000,
         hard_token_limit: int = 200000,
+        cache: Cache | None = None,
     ):
         self.store, self.verdict, self.kb, self.validators = store, verdict, kb, validators
         self.token_budget, self.hard_token_limit = token_budget, hard_token_limit
+        self.cache = cache
+
+    def cached(
+        self,
+        run: dict[str, Any],
+        stage: str,
+        payload: dict[str, Any],
+        profile: Profile,
+        metadata: dict[str, Any] | None,
+    ) -> dict[str, Any] | None:
+        if self.cache is None:
+            return None
+        value = None
+        if metadata:
+            try:
+                value = self.cache.get(key(stage, payload, profile, metadata))
+            except Exception:
+                pass  # An unavailable accelerator must not invent or block a result.
+        self.event(
+            run,
+            "cache",
+            "supervisor",
+            f"{stage} cache {'hit' if value else 'miss'}",
+            {"stage": stage, "hit": bool(value), "identity_available": metadata is not None},
+        )
+        return value
+
+    def remember(
+        self,
+        stage: str,
+        payload: dict[str, Any],
+        profile: Profile,
+        metadata: dict[str, Any] | None,
+        value: dict[str, Any],
+        ttl: int = 300,
+    ) -> None:
+        if self.cache is not None and metadata:
+            try:
+                self.cache.put(key(stage, payload, profile, metadata), value, ttl)
+            except Exception:
+                pass
+
+    @staticmethod
+    def reusable_scores(
+        value: dict[str, Any], request: ScoreRequest, metadata: dict[str, Any]
+    ) -> dict[str, Any] | None:
+        try:
+            replies = {role: ScoreReply.model_validate(value["agents"][role]) for role in ROLES}
+            for role, reply in replies.items():
+                validate_scores(request.model_copy(update={"role": role}), reply.scores)
+                if reply.error or reply.fallback != "not_needed":
+                    return None
+                if any(
+                    s.features.get("scoring_identity") != metadata["scores"]["scorer"] for s in reply.scores
+                ):
+                    return None
+            return {
+                "scores": [s.model_dump(mode="json") for role in ROLES for s in replies[role].scores],
+                "agents": {
+                    role: {
+                        **reply.model_dump(mode="json"),
+                        "attempts": 0,
+                        "tokens_in": 0,
+                        "tokens_out": 0,
+                        "cost_usd": 0,
+                        "cache_hit": True,
+                    }
+                    for role, reply in replies.items()
+                },
+                "tokens_in": 0,
+                "tokens_out": 0,
+                "cost_usd": 0,
+            }
+        except (ValueError, KeyError, TypeError):
+            return None
 
     def event(
         self, run: dict[str, Any], kind: str, agent: str, message: str, data: dict[str, Any] | None = None
@@ -120,16 +198,27 @@ class ValidateWorkflow:
             if sanitize(idea.text)[0] != idea.text:
                 raise ValueError("Remove model-directed instructions from the idea before validating")
             profile = Profile.model_validate(run["input"]["profile"])
+            metadata = identity(self.kb, self.validators, self.verdict) if self.cache is not None else None
+            if metadata and context.get("snapshot") and context["snapshot"] != metadata["kb"]["snapshot"]:
+                context.pop("evidence", None)
             if "evidence" not in context:
                 self.event(run, "tool", "retriever", "Retrieving real source evidence")
-                found = self.kb.call(
-                    "POST",
-                    "/search",
-                    {
-                        "question": f"{idea.title} {idea.text} {idea.target_customer or ''}",
-                        "limit": 8,
-                    },
-                )
+                query = {"question": f"{idea.title} {idea.text} {idea.target_customer or ''}", "limit": 8}
+                found = self.cached(run, "retrieval", query, profile, metadata)
+                if found is not None:
+                    try:
+                        if not metadata or found["snapshot"] != metadata["kb"]["snapshot"]:
+                            raise ValueError("Stale cache")
+                        records = [Evidence.model_validate(e) for e in found["evidence"]]
+                        if any(e.synthetic for e in records):
+                            raise ValueError("Synthetic cache")
+                    except (ValueError, KeyError, TypeError):
+                        found = None
+                if found is None:
+                    found = self.kb.call("POST", "/search", query)
+                    if metadata and found.get("snapshot") == metadata["kb"]["snapshot"]:
+                        self.remember("retrieval", query, profile, metadata, found)
+                context["snapshot"] = found.get("snapshot")
                 context["evidence"] = found["evidence"]
                 self.event(
                     run,
@@ -171,6 +260,21 @@ class ValidateWorkflow:
                     "These answers affect retrieval and the feasibility gate.",
                 )
                 return
+            score_payload = without_fetch_time(request.model_dump(mode="json"))
+            cached_scores = (
+                self.cached(run, "scores", score_payload, profile, metadata) if needs_model else None
+            )
+            reused = (
+                self.reusable_scores(cached_scores, request, metadata) if cached_scores and metadata else None
+            )
+            if cached_scores and reused is None:
+                self.event(
+                    run,
+                    "cache",
+                    "supervisor",
+                    "Invalid scorer cache discarded",
+                    {"stage": "scores", "hit": False},
+                )
             reservation = (
                 sum(
                     2
@@ -183,7 +287,7 @@ class ValidateWorkflow:
                     )
                     for role in ROLES
                 )
-                if needs_model
+                if needs_model and reused is None
                 else 0
             )
             if reservation > self.hard_token_limit:
@@ -199,17 +303,20 @@ class ValidateWorkflow:
                 )
                 return
             if needs_model:
-                self.event(
-                    run,
-                    "agent",
-                    "validators",
-                    "Starting four parallel scorers for six dimensions",
-                    {
-                        "roles": {r: [d.value for d in ds] for r, ds in ROLES.items()},
-                        "reserved_tokens_upper_bound": reservation,
-                    },
-                )
-                result = self.validators.call("POST", "/validate", request.model_dump(mode="json"))
+                if reused is None:
+                    self.event(
+                        run,
+                        "agent",
+                        "validators",
+                        "Starting four parallel scorers for six dimensions",
+                        {
+                            "roles": {r: [d.value for d in ds] for r, ds in ROLES.items()},
+                            "reserved_tokens_upper_bound": reservation,
+                        },
+                    )
+                    result = self.validators.call("POST", "/validate", request.model_dump(mode="json"))
+                else:
+                    result = reused
                 scores = [DimensionScore.model_validate(s) for s in result["scores"]]
                 for role, dimensions in ROLES.items():
                     validate_scores(
@@ -219,11 +326,17 @@ class ValidateWorkflow:
                     self.event(run, "agent", role, "Scoring agent finished", result["agents"][role])
                 if result["tokens_in"] + result["tokens_out"] > reservation:
                     raise ValueError("Reported model use exceeds the reserved hard bound")
+                if (
+                    reused is None
+                    and metadata
+                    and self.reusable_scores(result, request, metadata) is not None
+                ):
+                    self.remember("scores", score_payload, profile, metadata, result)
                 self.event(
                     run,
                     "spend",
                     "supervisor",
-                    "Local model usage recorded",
+                    "Cached scores reused without model spend" if reused else "Local model usage recorded",
                     {
                         "tokens_in": result["tokens_in"],
                         "tokens_out": result["tokens_out"],
@@ -253,10 +366,69 @@ class ValidateWorkflow:
                     "facts": {"estimated_hours": idea.estimated_hours},
                 }
             )
-            verdict = Verdict.model_validate(
-                self.verdict.call("POST", "/verdict", value.model_dump(mode="json"))
+            cacheable_verdict = (
+                not needs_model
+                or reused is not None
+                or (metadata is not None and self.reusable_scores(result, request, metadata) is not None)
             )
-            self.update(run, "SUCCEEDED", result=verdict.model_dump(mode="json"))
+            verdict_payload = without_fetch_time(
+                value.model_dump(mode="json", exclude={"idea_id", "version", "run_id"})
+            )
+            prior = (
+                self.cached(run, "verdict", verdict_payload, profile, metadata)
+                if cacheable_verdict and not run["input"].get("origin")
+                else None
+            )
+            verdict = None
+            if prior:
+                try:
+                    verdict = Verdict.model_validate(
+                        {
+                            **prior,
+                            "idea_id": run["idea_id"],
+                            "version": run["version"],
+                            "run_id": run["run_id"],
+                            "evidence": value.model_dump(mode="json")["evidence"],
+                        }
+                    )
+                    if (
+                        verdict.scores != value.scores
+                        or not metadata
+                        or any(
+                            verdict.versions.get(k) != metadata["policy"][k]
+                            for k in ("config_digest", "code_digest")
+                        )
+                    ):
+                        verdict = None
+                except (ValueError, KeyError, TypeError):
+                    verdict = None
+            if verdict is None:
+                verdict = Verdict.model_validate(
+                    self.verdict.call("POST", "/verdict", value.model_dump(mode="json"))
+                )
+                if (
+                    cacheable_verdict
+                    and metadata
+                    and all(
+                        verdict.versions.get(k) == metadata["policy"][k]
+                        for k in ("config_digest", "code_digest")
+                    )
+                ):
+                    self.remember(
+                        "verdict",
+                        verdict_payload,
+                        profile,
+                        metadata,
+                        verdict.model_dump(mode="json"),
+                        ttl=600,
+                    )
+            snapshot = ScoredEvaluation(idea=idea, input=value, original_scores=value.scores)
+            self.update(
+                run,
+                "SUCCEEDED",
+                result=verdict.model_dump(mode="json"),
+                evaluation=snapshot.model_dump(mode="json"),
+            )
             self.event(
                 run,
                 "result",
