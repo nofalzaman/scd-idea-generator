@@ -1,0 +1,21 @@
+# M13 trace and replay foundation
+
+The service code is implemented and tested natively. It is not deployed or wired into live orchestrator/model calls yet. Existing run events and screenshots must not be presented as full M13 traces. Nofal still owns the Dockerfile, service/policy/persistence delivery and live instrumentation; M1 owner-authenticated proxy routes, dashboard and ingestion drift also remain follow-up work.
+
+M13 has internal authenticated POST /trace, GET /runs/{id}/trace and GET /metrics?user_id=... routes. Every trace read/write verifies the run owner against M2. Metrics verify the profile and restrict rows to the supplied owner; M1 must derive this identity from the authenticated session before exposing it. Direct browser access to this internal API is not an intended user flow.
+
+Trace records preserve measured tokens/cost/latency, model/prompt/rubric versions, input/output, retry/cache/fallback/approval/injection observations and an aware timestamp. Missing measurements remain null. Each owner/run/step key is immutable: identical delivery retries reuse the first timestamp; changed observations conflict. Parents must have a lower step ID. Pagination exposes next_after and never implies the first page is the entire run.
+
+The independent agentops_trace_v1 SQL table is created by M13 without changing the M2 Alembic schema. Production requires PostgreSQL via DATABASE_URL. Native fixtures use file-backed SQLite. No live database migration or trace collection was performed for this PR. Future trace-schema changes require explicit versioned migration; do not drop/recreate stored traces.
+
+Structured credential keys (including nested authorization, cookies, passwords and service/API tokens) are redacted before persistence. Redacted records cannot be replayed. Collectors must not capture authentication endpoints/headers, secrets in URLs, or raw provider error strings. This redactor is not a guarantee that arbitrary free text contains no secret. Raw traces may contain private student/source text; keep them private unless reviewed for publication. Size is bounded at 64 KiB per step and 10,000 possible step IDs per run. Do not silently truncate a model input and then claim an exact replay.
+
+Metrics report observation coverage, not just averages: missing costs do not become free calls, unknown latencies do not become zero, and absent cache lookup observations do not become misses. Latency is per-agent nearest-rank p95. Only tool/model call records contribute cost totals; collectors must not charge the same call in both a parent and a child. The current metrics endpoint reads at most 10,000 owner-scoped rows and explicitly marks truncation. It is not yet a production dashboard or load benchmark.
+
+## Offline replay
+
+RecordedService implements the normal service-call interface using a single owner/run bundle. It matches tool, method, path, body and params exactly, advances each call once, reproduces recorded errors, refuses unknown calls and rejects unused records. It constructs no HTTP/model client and has no live fallback. Parallel captures must use stable per-tool call ordering before this replay can reproduce them.
+
+`python -m services.agentops.replay --trace outputs/trace.jsonl --calls outputs/calls.json --tool kb --out outputs/replay.json`
+
+Each calls.json entry has method, path, body and params. Record input has the same four keys. Trace JSONL uses TraceRecord. The CLI replays recorded service calls, not an entire agent run or model computation; full orchestrator replay is still pending. Synthetic tests cover invalid scorer JSON, timeout, empty-source and poisoned-text recordings; an actual live trace/replay demonstration is still required. No human scoring labels are needed for this work.
