@@ -32,3 +32,25 @@ Missing calls and malformed/invalid outputs stay in JSON/schema/evidence and wit
 - Assemble at least 300 useful labelled training examples and a separate idea-disjoint test set with at least 60 genuine hand checks. Current format example does not count toward these totals.
 - Independently label/reconcile verdict cases, tune on separate development cases, retain before/after outputs and identify a real non-improvement case.
 - Train/import the actual adapter, run all three real model variants, then publish measured results. Training export, provider runners, Kubernetes evaluation Job and Jenkins scheduling remain separate implementation work.
+
+
+## What the students actually review
+
+This is different from the 20 retrieval questions already supplied. A scoring example is one idea + profile + cited evidence + one dimension + a rubric-based human score/reason. Ten held-out ideas times six dimensions gives 60 checked rows; it does not mean writing 60 questions or inventing 60 businesses. The proposed initial split is 30 checks by Aoun and 30 by Nofal. The model's training ideas must be different. Provider-produced training drafts do not count as human checks.
+
+The full review batch is not assembled yet. The repository currently contains only the complete format illustration in eval/scoring/format-example.json, with draft=null and human=null. Do not treat it as a completed 300-example dataset. You do not need to make up 60 labels from scratch now; review packets must include the idea, profile, exact sources and relevant rubric.
+
+Illustration only, NOT a claim that Nofal has reviewed this example: the source for FORMAT-ONLY-01 describes a list of free APIs, while the hypothesis proposes a student API shortlist. For demand_pain, that excerpt does not establish recurring customer pain. The appropriate illustrative human object is:
+
+```json
+{
+  "reviewer": "Nofal",
+  "score": null,
+  "evidence_ids": ["github:54346799#f3a0cf14262c273b"],
+  "reason": "The excerpt describes a list of free APIs but does not establish recurring pain or demand from university project teams."
+}
+```
+
+Read the source and rubric yourself before filling that object. Replace reviewer with the person who actually checked it. A numeric score is 0 through 5 (half points are allowed) and requires evidence. Null means evidence is insufficient; zero is a supported poor score, not a substitute for missing evidence. Leave human=null if no review has happened. The illustration's idea remains origin=ai_draft even after a real student reviews it: origin and review are different facts.
+
+The separate end-to-end verdict set concerns the entire idea and profile. Aoun and Nofal each record GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE independently, then reconcile disagreement with an explanation. That is separate from dimension scoring and is never model-training data.

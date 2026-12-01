@@ -58,3 +58,22 @@ The normal automatic allowance remains 80,000, real workflow mode is enabled and
 Manual screenshots still needed for the new interface: open http://127.0.0.1:18092 and refresh; (1) open a completed result, edit a concrete customer/effort field under what-if and show version 2; (2) submit a citation-backed objection and capture its actual outcome; (3) open history and capture two completed versions in the six-dimension comparison; (4) if displayed, capture an actual cache-hit activity event. Keep the experimental banner and honest missing-score labels. Do not claim an accepted challenge or positive verdict unless it actually occurs. The artificial diagnostic credentials are intentionally not saved; use your own account.
 
 Hosted Linux CI passed 204 Python tests and 15 UI tests at the runtime source commit, plus all required image scans, retrieval and manifest checks. A separate clean targeted review run passed 17 challenge/cache/model-identity tests. Fine-tuning, independent human labels, calibrated quality, full U1-U10 acceptance, AgenticOps and Jenkins release verification remain pending.
+
+
+## Exact browser capture steps — 2 December 2026
+
+Challenge outcome:
+1. Open http://127.0.0.1:18092, refresh, log in and open PR Ready's completed version from Your history (Open versions, then the completed version).
+2. Scroll to Explore a change. Keep the original. Below the new-version button, expand the small Challenge a scored claim disclosure.
+3. Select Demand & pain. Enter an objection such as: The cited product descriptions do not establish recurring demand from student teams. This is a diagnostic objection, not independent evaluation data.
+4. Read and tick a relevant saved source under Supporting saved sources. Without a tick the Ask the critic button is disabled. If no saved scoring inputs exist, revalidate the old run first.
+5. Click Ask the critic, respond to an approval request if one actually appears, and wait for completion.
+6. Scroll back to the version-actions section. Capture the new version and the Challenge unverified/defended/accepted message and reason. Current abstained demand scores normally yield unverified because no supported numeric claim exists. Keep that honest result. The collapsed input alone is not an outcome screenshot.
+
+Cache hit:
+1. Open the normal Validate an idea form, not the what-if form. Use PR Ready's original fields. For a quick hard-gate diagnostic, set estimated effort to 1000 hours (greater than the current 240-hour capacity). This is a test input, not a revised realistic estimate.
+2. Submit and wait for the first result. Copy every field exactly, including title, text, customer, niche and effort. Do not edit/save the profile or change the data/model.
+3. Press F5. This resets the browser's request key; clicking the identical button again without refreshing intentionally reuses the existing run and does not test caching.
+4. Re-enter the exact same fields in normal Validate and submit within five minutes. The 1000-hour hard gate can avoid model scoring; no positive verdict is implied.
+5. Scroll to Run activity above the verdict. Capture a row literally saying retrieval cache hit or verdict cache hit, with the cache tag and completed status. A cache miss, faster response or reopening history is not a hit screenshot.
+6. If only misses appear, verify inputs/profile are unchanged and repeat a new request promptly. Evidence/model changes, unavailable metadata/cache or expiry cause legitimate misses. Transient scorer failures are deliberately not cached as reusable verdicts, so the original 40-hour insufficient-evidence run may not produce a verdict hit.
