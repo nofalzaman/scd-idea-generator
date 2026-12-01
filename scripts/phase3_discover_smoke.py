@@ -121,7 +121,10 @@ def main() -> None:
         args.out.write_text(
             json.dumps(
                 {
-                    "scope": "Actual local cluster / UI proxy; AI-authored diagnostic inputs, not held-out evaluation",
+                    "scope": (
+                        "Actual local cluster / UI proxy; AI-authored diagnostic inputs, "
+                        "not held-out evaluation"
+                    ),
                     "model_stage": "Local base model; fine-tuning and semantic quality pending",
                     "runs": reports,
                     "credentials": "Generated only in memory and omitted",
