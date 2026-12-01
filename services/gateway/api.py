@@ -12,7 +12,14 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 
 from services.gateway.limits import Limiter
-from shared.application import TERMINAL, Credentials, RunSnapshot, StartRunReply
+from shared.application import (
+    TERMINAL,
+    ApprovalInput,
+    ClarificationInput,
+    Credentials,
+    RunSnapshot,
+    StartRunReply,
+)
 from shared.contracts import IdeaInput, Profile, ProfileInput
 from shared.runtime import Service, ServiceClient, Settings, health_routes
 
@@ -169,6 +176,21 @@ def create_app(
     @app.get("/runs/{run_id}", response_model=RunSnapshot)
     def run(run_id: str, current: Annotated[dict[str, str], Depends(user)]) -> Any:
         return store.call("GET", f"/runs/{run_id}", params={"user_id": current["id"]})
+
+    def decision(run_id: str, action: str, body: dict[str, Any], current: dict[str, str]) -> Any:
+        # Check ownership before forwarding any decision; never accept a browser-supplied owner.
+        store.call("GET", f"/runs/{run_id}", params={"user_id": current["id"]})
+        return orchestrator.call("POST", f"/runs/{run_id}/{action}", {**body, "user_id": current["id"]})
+
+    @app.post("/runs/{run_id}/answer", status_code=202)
+    def answer(
+        run_id: str, value: ClarificationInput, current: Annotated[dict[str, str], Depends(user)]
+    ) -> Any:
+        return decision(run_id, "answer", value.model_dump(exclude_none=True), current)
+
+    @app.post("/runs/{run_id}/approve", status_code=202)
+    def approve(run_id: str, value: ApprovalInput, current: Annotated[dict[str, str], Depends(user)]) -> Any:
+        return decision(run_id, "approve", value.model_dump(), current)
 
     @app.get("/runs/{run_id}/events")
     def events(
