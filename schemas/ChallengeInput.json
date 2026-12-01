@@ -1,0 +1,51 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "base_run_id": {
+      "maxLength": 100,
+      "pattern": "^run_[0-9a-f]{32,64}$",
+      "title": "Base Run Id",
+      "type": "string"
+    },
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
+    },
+    "evidence_ids": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Evidence Ids",
+      "type": "array"
+    },
+    "objection": {
+      "maxLength": 2000,
+      "minLength": 10,
+      "title": "Objection",
+      "type": "string"
+    }
+  },
+  "required": [
+    "dimension",
+    "objection",
+    "evidence_ids",
+    "base_run_id"
+  ],
+  "title": "ChallengeInput",
+  "type": "object"
+}

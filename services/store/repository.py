@@ -12,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 
 from services.store.database import Database
 from services.store.models import (
+    EvaluationRecord,
     EventRecord,
     IdeaRecord,
     IdeaVersion,
@@ -22,6 +23,7 @@ from services.store.models import (
 )
 from shared.application import TERMINAL, RunCreate, RunUpdate
 from shared.contracts import Profile, ProfileInput, RunEvent
+from shared.revisions import ScoredEvaluation
 
 
 def identifier(prefix: str) -> str:
@@ -113,11 +115,44 @@ class Repository:
                 # Older native SQLite stores may contain IDs PostgreSQL never accepted.
                 previous = db.get(RunRecord, legacy_id)
             if previous is not None:
-                if previous.user_id != value.user_id or previous.input != payload:
+                if (
+                    previous.user_id != value.user_id
+                    or RunCreate.model_validate(previous.input).model_dump(mode="json") != payload
+                ):
                     raise HTTPException(409, "Idempotency key reused with different input")
                 return self._run(previous)
             if db.get(User, value.user_id) is None:
                 raise HTTPException(404, "Account not found")
+            if value.origin:
+                base = db.get(RunRecord, value.origin.base_run_id)
+                if (
+                    base is None
+                    or base.user_id != value.user_id
+                    or base.idea_id != value.idea_id
+                    or base.status != "SUCCEEDED"
+                    or base.result is None
+                    or base.input["kind"] != "validate"
+                ):
+                    raise HTTPException(
+                        409, "Revision requires a completed, owned Validate run for this idea"
+                    )
+                if value.origin.action == "challenge":
+                    recorded = db.get(EvaluationRecord, base.id)
+                    if recorded is None:
+                        raise HTTPException(
+                            409, "Revalidate this older run before challenging its scoring inputs"
+                        )
+                    snapshot = ScoredEvaluation.model_validate(recorded.data)
+                    if (
+                        value.profile.model_dump(mode="json") != base.input["profile"]
+                        or value.idea != snapshot.idea
+                    ):
+                        raise HTTPException(422, "Challenge must preserve the original idea/profile snapshot")
+                    assert value.origin.challenge is not None
+                    if not set(value.origin.challenge.evidence_ids) <= {
+                        e.evidence_id for e in snapshot.input.evidence
+                    }:
+                        raise HTTPException(422, "Challenge references unknown evidence")
             if value.idea_id:
                 idea = db.scalar(
                     select(IdeaRecord)
@@ -189,6 +224,7 @@ class Repository:
         existing = self.run(user_id, run_id)
         result = value.result.model_dump(mode="json") if value.result else None
         discovery = value.discovery.model_dump(mode="json") if value.discovery else None
+        evaluation = value.evaluation.model_dump(mode="json") if value.evaluation else None
         if existing["status"] == value.status:
             if (
                 existing["result"] != result
@@ -197,6 +233,10 @@ class Repository:
                 or existing["error"] != value.error
             ):
                 raise HTTPException(409, "Repeated transition has different data")
+            with self.database.sessions() as db:
+                recorded = db.get(EvaluationRecord, run_id)
+                if (recorded.data if recorded else None) != evaluation:
+                    raise HTTPException(409, "Repeated transition has a different scoring snapshot")
             return existing
         if existing["status"] != value.expected_status or value.status not in transitions.get(
             value.expected_status, set()
@@ -214,6 +254,23 @@ class Repository:
             )
         if value.discovery and existing["input"]["kind"] != "discover":
             raise HTTPException(422, "Validate runs publish a verdict, not a discovery result")
+        if value.evaluation:
+            assert value.result is not None
+            scored = value.evaluation.input
+            if (
+                (scored.idea_id, scored.version, scored.run_id)
+                != (existing["idea_id"], existing["version"], run_id)
+                or scored.profile.model_dump(mode="json") != existing["input"]["profile"]
+                or scored.scores != value.result.scores
+                or scored.evidence != value.result.evidence
+            ):
+                raise HTTPException(422, "Scoring snapshot does not match the completed verdict")
+            original = existing["input"]["idea"]
+            if any(
+                getattr(value.evaluation.idea, field) != original[field]
+                for field in ("title", "text", "niche")
+            ):
+                raise HTTPException(422, "Effective idea may only add customer/effort clarifications")
         with self.database.sessions.begin() as db:
             if value.discovery:
                 for candidate in value.discovery.candidates:
@@ -248,6 +305,8 @@ class Repository:
             )
             if changed is None:
                 raise HTTPException(409, "Run changed concurrently")
+            if evaluation is not None:
+                db.add(EvaluationRecord(run_id=run_id, data=evaluation))
             if value.result:
                 db.execute(
                     update(IdeaVersion)
@@ -322,3 +381,11 @@ class Repository:
                     select(IdeaVersion).where(IdeaVersion.idea_id == idea_id).order_by(IdeaVersion.version)
                 )
             ]
+
+    def evaluation(self, user_id: str, run_id: str) -> dict[str, Any]:
+        self.run(user_id, run_id)
+        with self.database.sessions() as db:
+            record = db.get(EvaluationRecord, run_id)
+            if record is None:
+                raise HTTPException(409, "This run has no saved scoring snapshot; revalidate it first")
+            return record.data

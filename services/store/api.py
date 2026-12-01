@@ -67,6 +67,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def events(run_id: str, user_id: str, after: int = Query(default=0, ge=0)) -> list[dict[str, Any]]:
         return repository.events(user_id, run_id, after)
 
+    @router.get("/runs/{run_id}/evaluation")
+    def evaluation(run_id: str, user_id: str) -> dict[str, Any]:
+        return repository.evaluation(user_id, run_id)
+
     @router.get("/ideas")
     def ideas(user_id: str) -> list[dict[str, Any]]:
         return repository.ideas(user_id)

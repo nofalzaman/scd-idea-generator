@@ -1202,3 +1202,37 @@ details li {
     font-size: 14px;
   }
 }
+
+[aria-label="Compare ideas"] table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  margin-top: 24px;
+}
+[aria-label="Compare ideas"] caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+[aria-label="Compare ideas"] th,
+[aria-label="Compare ideas"] td {
+  text-align: left;
+  vertical-align: top;
+  padding: 14px 12px;
+  border-bottom: 1px solid #dce3d8;
+}
+[aria-label="Version actions"] fieldset {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #dce3d8;
+  border-radius: 12px;
+  margin: 18px 0;
+}
+[aria-label="Version actions"] input[type="checkbox"] {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin-right: 10px;
+  accent-color: #19634f;
+}

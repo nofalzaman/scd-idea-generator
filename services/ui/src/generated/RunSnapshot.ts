@@ -92,6 +92,23 @@ export type Id = string;
 export type IdeaId = string;
 export type IdeaId1 = string | null;
 export type Kind = "validate" | "discover";
+export type Action = "whatif" | "challenge";
+export type BaseRunId = string;
+export type Dimension = "demand_pain" | "competition" | "differentiation" | "feasibility" | "risk" | "learning";
+/**
+ * @minItems 1
+ * @maxItems 8
+ */
+export type EvidenceIds1 =
+  | [string]
+  | [string, string]
+  | [string, string, string]
+  | [string, string, string, string]
+  | [string, string, string, string, string]
+  | [string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string];
+export type Objection = string;
 export type Compute = "laptop" | "free_gpu" | "paid";
 export type Goal = "startup" | "portfolio" | "course_project";
 export type HoursPerWeek = number;
@@ -254,11 +271,10 @@ export type Missing1 = string[];
 export type RunId = string;
 export type Score = number | null;
 export type Confidence1 = number;
-export type Dimension = "demand_pain" | "competition" | "differentiation" | "feasibility" | "risk" | "learning";
 /**
  * @maxItems 50
  */
-export type EvidenceIds1 = string[];
+export type EvidenceIds2 = string[];
 export type Model = string;
 export type Reason2 = string;
 export type RubricVersion = string;
@@ -344,9 +360,20 @@ export interface RunCreate {
   idea: IdeaInput;
   idea_id?: IdeaId1;
   kind?: Kind;
+  origin?: RevisionOrigin | null;
   profile: Profile;
   request_id?: RequestId;
   user_id: UserId1;
+}
+export interface RevisionOrigin {
+  action: Action;
+  base_run_id: BaseRunId;
+  challenge?: ChallengePayload | null;
+}
+export interface ChallengePayload {
+  dimension: Dimension;
+  evidence_ids: EvidenceIds1;
+  objection: Objection;
 }
 export interface Profile {
   compute: Compute;
@@ -390,7 +417,7 @@ export interface GateResult {
 export interface DimensionScore {
   confidence: Confidence1;
   dimension: Dimension;
-  evidence_ids: EvidenceIds1;
+  evidence_ids: EvidenceIds2;
   features?: Features;
   model: Model;
   reason: Reason2;
