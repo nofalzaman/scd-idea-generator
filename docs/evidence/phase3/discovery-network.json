@@ -1,0 +1,35 @@
+{
+  "scope": "Actual minikube NetworkPolicy checks",
+  "results": {
+    "ideation": {
+      "scorer_health": {
+        "status": 200
+      },
+      "public_https": {
+        "error": "ConnectError"
+      },
+      "private_ollama": {
+        "error": "ConnectTimeout"
+      },
+      "public_tcp": "TimeoutError",
+      "private_ollama_tcp": "TimeoutError"
+    },
+    "critic": {
+      "scorer_health": {
+        "status": 200
+      },
+      "public_https": {
+        "error": "ConnectError"
+      },
+      "private_ollama": {
+        "error": "ConnectTimeout"
+      },
+      "public_tcp": "TimeoutError",
+      "private_ollama_tcp": "TimeoutError"
+    },
+    "tools_M5": {
+      "public_tcp": "CONNECTED",
+      "public_https_status": 200
+    }
+  }
+}

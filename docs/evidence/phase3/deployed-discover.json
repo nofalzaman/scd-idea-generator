@@ -1,0 +1,77 @@
+{
+  "scope": "Actual local cluster / UI proxy; AI-authored diagnostic inputs, not held-out evaluation",
+  "model_stage": "Local base model; fine-tuning and semantic quality pending",
+  "runs": [
+    {
+      "run_id": "run_3da200abf38fe7684f9b4d915611ed4ffdd25ce394f44d29a6e8eace",
+      "status": "DECLINED",
+      "same_run_on_retry": true,
+      "changed_input_http": 409,
+      "history_link": true,
+      "decisions": [
+        {
+          "action": "approve",
+          "approved": false
+        }
+      ],
+      "discovery": null,
+      "children": []
+    },
+    {
+      "run_id": "run_8da4e4d5ea4fcf5ce450d3438c7f7ee2e65e1ef89346485b7ae4469f",
+      "status": "SUCCEEDED",
+      "same_run_on_retry": true,
+      "changed_input_http": 409,
+      "history_link": true,
+      "decisions": [
+        {
+          "action": "approve",
+          "approved": true
+        }
+      ],
+      "discovery": {
+        "candidates": [],
+        "evidence": [
+          {
+            "evidence_id": "github:555988330#e88c56660c244dd0",
+            "card_id": "github:555988330",
+            "quote": "Fast, Declarative, Reproducible, and Composable Developer Environments using Nix Public repository topics: developer-tools, devenv, nix",
+            "source": "github",
+            "url": "https://github.com/cachix/devenv",
+            "retrieved_at": "2026-12-01T15:40:18.367137Z",
+            "independent_source": "devenv.sh",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:73864802#6014344788d75975",
+            "card_id": "github:73864802",
+            "quote": "Lightweight workflow engine for .NET Standard Public repository topics: hacktoberfest, saga, saga-transactions, workflow, workflow-engine",
+            "source": "github",
+            "url": "https://github.com/danielgerlag/workflow-core",
+            "retrieved_at": "2026-12-01T15:40:18.367422Z",
+            "independent_source": "github-owner:danielgerlag",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:70780002#6a67729876ed90fa",
+            "card_id": "github:70780002",
+            "quote": "A compact and highly efficient workflow and Business Process Management (BPM) platform for developers, system admins and business users. Public repository topics: bpmn, java, workflow, workflow-engine",
+            "source": "github",
+            "url": "https://github.com/flowable/flowable-engine",
+            "retrieved_at": "2026-12-01T15:40:18.367454Z",
+            "independent_source": "flowable.org",
+            "synthetic": false
+          }
+        ],
+        "dropped": [],
+        "debate_rounds": 1,
+        "missing": [
+          "gap-analyst could not verify candidate premises"
+        ],
+        "ranking": "Completed candidates ranked by deterministic verdict score; abstentions last"
+      },
+      "children": []
+    }
+  ],
+  "credentials": "Generated only in memory and omitted"
+}
