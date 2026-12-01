@@ -8,7 +8,9 @@ import httpx
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import ValidationError
 
+from services.scorer.agents import execute as execute_agent
 from services.tools.policy import sanitize
+from shared.agents import AgentReply, AgentRequest
 from shared.contracts import Confidence, Contract, Dimension, DimensionScore, ScoreValue
 from shared.guardrails import Support, check_support
 from shared.runtime import Settings, health_routes, internal_auth
@@ -214,6 +216,15 @@ def create_app(settings: Settings | None = None, scorer: LocalScorer | None = No
             raise HTTPException(429, "Local scoring capacity reached; retry this run later")
         try:
             return scorer.score(value)
+        finally:
+            slots.release()
+
+    @app.post("/agent", response_model=AgentReply, dependencies=[Depends(internal_auth(settings))])
+    def agent(value: AgentRequest) -> AgentReply:
+        if not slots.acquire(blocking=False):
+            raise HTTPException(429, "Local scoring capacity reached; retry this run later")
+        try:
+            return execute_agent(scorer.url, scorer.model, value, scorer.transport)
         finally:
             slots.release()
 
