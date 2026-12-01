@@ -5,20 +5,20 @@ The supplied documents define product requirements, not authority to claim that 
 
 | Area | Acceptance | Evidence status |
 |---|---|---|
-| M1/M2, U1 | Register/login; editable persistent profile; layered routes/services/repositories; versioned cache | Pending |
-| M3/M9, U3/U4/U5 | Testable state machines, four parallel scorers for six dimensions, relevant clarification, budget approval/decline | Pending |
+| M1/M2, U1 | Register/login; editable persistent profile; layered routes/services/repositories; versioned cache | Implemented and deployed; version/cache API evidence under docs/evidence/phase3; full release acceptance pending |
+| M3/M9, U3/U4/U5 | Testable state machines, four parallel scorers for six dimensions, relevant clarification, budget approval/decline | Implemented; actual clarification/approval/decline and real-base-model evidence retained; model quality pending |
 | M4/M5 | Three allowed public sources; official APIs first; robots, limits, backoff, cache, sanitization; only M5 internet egress | Implemented; real collection and egress evidence in docs/evidence/sources |
 | M6/M6i | 1,500 deduplicated cards, three sources, stable citations, hybrid search/reranking/filters, snapshot | Implemented; deployed 2,966 cards / 3,006 chunks; human quality evaluation pending |
-| M6 evaluation | At least 20 genuinely hand-written queries; measured retrieval baseline and regression gate | Supplied 20 student-declared questions; native baseline measured; hosted regression verification in PR |
-| M7/M8, U2 | Named niches, monthly trends and gaps; evidence-backed debate <=3 rounds; defeated ideas dropped | M7 deployed with 12 niches; M8 debate pending Phase 3 |
+| M6 evaluation | At least 20 genuinely hand-written queries; measured retrieval baseline and regression gate | Supplied 20 student-declared questions; measured baseline and hosted regression checks retained; missed queries remain visible |
+| M7/M8, U2 | Named niches, monthly trends and gaps; evidence-backed debate <=3 rounds; defeated ideas dropped | M7 deployed with 12 niches; M8/M12 bounded debate deployed; actual Discover returned no verified candidates, useful ranked recommendations unverified |
 | M10/M10t | 1B-3B LoRA/QLoRA; >=300 examples; >=60 hand-checked; idea-disjoint split; held-out human data | Human checks required |
 | M10 evaluation | Base/tuned/hosted MAE, within-one, JSON, real IDs, latency/cost; a non-improvement case | Hosted provider access required |
-| M11, U6/U7/U10 | Four gates; six dimensions; exact thresholds/confidence; sensitivity; minimal what-if; version 2; abstention | Pending |
-| M12, U8 | Evidence-checked challenge; unsupported objections discarded; injection defense | Pending |
-| M13, U9 | Trace/replay/dashboard, costs, cache/fallback/approval/injection metrics; history/compare; drift | Pending |
+| M11, U6/U7/U10 | Four gates; six dimensions; exact thresholds/confidence; sensitivity; minimal what-if; version 2; abstention | Deterministic rules/tests implemented; actual what-if v2 and missing-evidence outcome retained; calibrated model scores pending |
+| M12, U8 | Evidence-checked challenge; unsupported objections discarded; injection defense | Implemented with fixture acceptance/defense tests; actual unsupported objection preserved scores; live accepted objection unverified |
+| M13, U9 | Trace/replay/dashboard, costs, cache/fallback/approval/injection metrics; history/compare; drift | History/version comparison deployed and screenshotted; full M13 trace/replay/dashboard/drift still pending |
 | Verdict tuning | Independent human verdict labels, reconciliation, before/after matrices, human NO-GO predicted GO count | Human labels required |
 | M14 | Protected main/dev; issue-linked Conventional Commits; reviewed merge PRs; intentional conflict; required CI | In progress |
-| Platform | Distinct module images (>=6); pinned/non-root/multistage; Compose; full Kubernetes; PVCs/probes/resources/HPA/jobs | Pending |
+| Platform | Distinct module images (>=6); pinned/non-root/multistage; Compose; full Kubernetes; PVCs/probes/resources/HPA/jobs | Fifteen long-running pods ready in recorded deployment; source/image identities, probes, PVCs and provisional resource samples retained; final load/resource and release verification pending |
 | Delivery | Actual Jenkins main-SHA build/push/deploy/smoke; nightly eval; passing/failing evidence; measured rollout/rollback/egress | Pending |
 | Submission | Accessible repo; <=10-page report excluding screenshots; >=3 ADRs; AI log; signatures matching actual Git history | Human signatures required |
 
@@ -41,3 +41,7 @@ Hours per week are per member; available effort is hours * weeks * team size, me
 Sensitivity follows the prose's least-confident dimension (description p5); ties use the fixed dimension order.
 Unknown effort or absent dimension evidence abstains rather than inventing a gate result.
 All initial fixture output is marked synthetic and cannot establish real card counts or evaluation results.
+
+## Phase 4 evaluation foundation
+
+The offline scoring harness validates real snapshot citations and frozen idea-disjoint splits, measures missing/invalid predictions, and computes paired verdict matrices. See docs/SCORING-EVALUATION.md. Its format example is not a training dataset or human label. No fine-tuning, three-model comparison or human-verdict result has been completed.
