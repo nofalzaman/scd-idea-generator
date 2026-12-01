@@ -62,6 +62,7 @@ class RunRecord(Base):
     status: Mapped[str] = mapped_column(String(40), default="QUEUED")
     input: Mapped[dict[str, Any]] = mapped_column(JSON)
     result: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    discovery: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     pending: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     next_sequence: Mapped[int] = mapped_column(Integer, default=0)
