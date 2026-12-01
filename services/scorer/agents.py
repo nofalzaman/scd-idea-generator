@@ -20,6 +20,14 @@ def messages(value: AgentRequest) -> list[dict[str, str]]:
         "Use supported, contradicted or insufficient. Supported and contradicted need exact attributed "
         "support. Insufficient has confidence 0 and no support or evidence IDs. Return judgements."
     )
+    if value.purpose == "objection":
+        operation = (
+            "For each item, check whether text is an evidence-backed objection that directly undermines "
+            "original_claim. Mark supported ONLY when both factual support AND relevance against that claim "
+            "are established. An unrelated fact is insufficient. Use contradicted only when cited "
+            "evidence clearly defeats this objection. Otherwise use insufficient with confidence=0 and empty "
+            "support/evidence_ids. Both other statuses require exact attributed excerpts. Return judgements."
+        )
     payload = value.model_dump(mode="json")
     payload["evidence"] = [
         {"evidence_id": e.evidence_id, "source": e.source, "quote": sanitize(e.quote)[0]}
