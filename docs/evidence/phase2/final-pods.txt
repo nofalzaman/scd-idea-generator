@@ -1,0 +1,20 @@
+NAME                                        READY   STATUS      RESTARTS        AGE    IP               NODE                 NOMINATED NODE   READINESS GATES
+analyst-5c8657d448-w4h8q                    1/1     Running     0               67s    10.244.104.190   scd-idea-generator   <none>           <none>
+gateway-76f5b7b68c-rp6ht                    1/1     Running     0               100s   10.244.104.183   scd-idea-generator   <none>           <none>
+kb-5999bb7c7-w5vmn                          1/1     Running     0               93s    10.244.104.188   scd-idea-generator   <none>           <none>
+kb-refresh-29934630-7w7qj                   0/1     Error       0               106s   10.244.104.166   scd-idea-generator   <none>           <none>
+kb-refresh-29934630-pd8lj                   0/1     Error       0               119s   10.244.104.164   scd-idea-generator   <none>           <none>
+orchestrator-5846cf7649-pprgw               1/1     Running     0               100s   10.244.104.184   scd-idea-generator   <none>           <none>
+phase2-final-20261201-dprwd                 0/1     Completed   0               45s    10.244.104.130   scd-idea-generator   <none>           <none>
+phase2-final-20261201-gfx99                 0/1     Error       0               86s    10.244.104.189   scd-idea-generator   <none>           <none>
+phase2-ready-20261201-bqkbl                 0/1     Completed   0               43s    10.244.104.135   scd-idea-generator   <none>           <none>
+postgres-0                                  1/1     Running     1 (2m13s ago)   21h    10.244.104.171   scd-idea-generator   <none>           <none>
+public-scouts-verification-20261130-jj4m5   0/1     Completed   0               13h    <none>           scd-idea-generator   <none>           <none>
+public-source-scouts-29934610-fdstk         0/1     Error       0               105s   10.244.104.167   scd-idea-generator   <none>           <none>
+public-source-scouts-29934610-q6q5b         0/1     Error       0               119s   10.244.104.165   scd-idea-generator   <none>           <none>
+redis-0                                     1/1     Running     1 (2m13s ago)   21h    10.244.104.181   scd-idea-generator   <none>           <none>
+scouts-d446fb9f6-jchpv                      1/1     Running     0               65s    10.244.104.129   scd-idea-generator   <none>           <none>
+store-54dc794cdc-nd7lj                      1/1     Running     0               99s    10.244.104.185   scd-idea-generator   <none>           <none>
+tools-66967584d-8cx75                       1/1     Running     0               67s    10.244.104.191   scd-idea-generator   <none>           <none>
+ui-7959fb55cd-zhh6q                         1/1     Running     0               99s    10.244.104.186   scd-idea-generator   <none>           <none>
+verdict-858488c997-dkmqp                    1/1     Running     0               99s    10.244.104.187   scd-idea-generator   <none>           <none>

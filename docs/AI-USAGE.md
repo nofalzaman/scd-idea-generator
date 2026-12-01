@@ -33,3 +33,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-11-30: Aoun Phase 2 PDF conformance: publication-date and named-niche filters, snapshot-validated M7 assignments, version/month-aware activity classifications, strict no-drop retrieval gate and nonblocking index refresh. Real-snapshot niche filtering was exercised; human retrieval scores remain FILL until the worksheet arrives.
 
 2026-11-30: Nofal Phase 2 PDF conformance: known model-directed commands and role wrappers are removed, including from legacy cached payloads. All source text remains untrusted. Source failures are isolated across platforms; the committed corpus was automatically checked with the updated sanitizer, not human-reviewed or relabelled as human data.
+
+2026-12-01: Nofal: AI-assisted final Phase 2 deployment and real API smoke checks, strict missing-human-data release gate, reproducible operator smoke script and evidence. Deployed 2,966 cards / 3,006 chunks and twelve niches. Startup scheduled-job failures are disclosed; successful ready-state re-ingestion reused all embeddings. No human benchmark/sign-off is claimed.
