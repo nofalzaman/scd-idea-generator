@@ -3,6 +3,8 @@
 from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from services.agentops.records import TraceRecord, UserIdentifier
 from services.agentops.repository import TraceStore, metrics
@@ -16,6 +18,13 @@ def create_app(settings: Settings | None = None, store: Service | None = None) -
     traces = TraceStore(settings.database_url)
     app = FastAPI(title="M13 AgenticOps")
     app.state.traces = traces
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_: Any, error: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            {"detail": [{k: item[k] for k in ("loc", "msg", "type")} for item in error.errors()]},
+            status_code=422,
+        )
 
     def ready() -> bool:
         try:

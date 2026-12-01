@@ -85,6 +85,10 @@ def test_internal_api_requires_authentication_and_checks_the_owner(tmp_path):
         assert client.get("/ready").status_code == 200
         assert client.post("/trace", json=record().model_dump(mode="json")).status_code == 401
         headers = {"X-Service-Token": TOKEN}
+        invalid = record().model_dump(mode="json")
+        invalid.update(parent_step=1, input={"token": "private-value-must-not-echo"})
+        rejected = client.post("/trace", headers=headers, json=invalid)
+        assert rejected.status_code == 422 and "private-value-must-not-echo" not in rejected.text
         assert (
             client.post("/trace", headers=headers, json=record().model_dump(mode="json")).status_code == 200
         )
