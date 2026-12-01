@@ -305,7 +305,19 @@ class Repository:
             if idea is None:
                 raise HTTPException(404, "Idea not found")
             return [
-                {"idea_id": r.idea_id, "version": r.version, "input": r.input, "verdict": r.verdict}
+                {
+                    "idea_id": r.idea_id,
+                    "version": r.version,
+                    "input": r.input,
+                    "verdict": r.verdict,
+                    "run_id": db.scalar(
+                        select(RunRecord.id).where(
+                            RunRecord.idea_id == r.idea_id,
+                            RunRecord.version == r.version,
+                            RunRecord.user_id == user_id,
+                        )
+                    ),
+                }
                 for r in db.scalars(
                     select(IdeaVersion).where(IdeaVersion.idea_id == idea_id).order_by(IdeaVersion.version)
                 )

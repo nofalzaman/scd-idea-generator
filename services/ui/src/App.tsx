@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, apiBase } from "./api";
+import { DiscoverIntake, DiscoveryResults } from "./Discover";
 import { PendingDecision } from "./PendingDecision";
 import type { Profile } from "./generated/Profile";
 import type { ProfileInput } from "./generated/ProfileInput";
@@ -224,9 +225,9 @@ export default function App() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [view, setView] = useState<"profile" | "validate" | "history">(
-    "profile",
-  );
+  const [view, setView] = useState<
+    "profile" | "validate" | "discover" | "history"
+  >("profile");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [draft, setDraft] = useState<ProfileInput>(defaults);
   const [skillText, setSkillText] = useState(defaults.skills.join(", "));
@@ -239,6 +240,7 @@ export default function App() {
   const [effort, setEffort] = useState("");
   const [niche, setNiche] = useState("");
   const [mode, setMode] = useState("");
+  const [discoverReady, setDiscoverReady] = useState(false);
   const [run, setRun] = useState<RunSnapshot | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [events, setEvents] = useState<RunEvent[]>([]);
@@ -249,9 +251,12 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    api<{ mode: string }>("/capabilities")
+    api<{ mode: string; discover?: boolean }>("/capabilities")
       .then((value) => {
-        if (active) setMode(value.mode);
+        if (active) {
+          setMode(value.mode);
+          setDiscoverReady(value.discover === true);
+        }
       })
       .catch(() => {});
     api<User>("/auth/me")
@@ -441,10 +446,6 @@ export default function App() {
   }
   async function validate(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
-    setError("");
-    setVerdict(null);
-    setEvents([]);
     const body = {
       title,
       text,
@@ -452,15 +453,34 @@ export default function App() {
       ...(customer.trim() ? { target_customer: customer.trim() } : {}),
       ...(effort !== "" ? { estimated_hours: Number(effort) } : {}),
     };
-    const signature = JSON.stringify({ body, profile });
+    await startRun("validate", body);
+  }
+  async function discover(topic: string) {
+    await startRun("discover", {
+      title: topic,
+      text: `Find scoped student project hypotheses about ${topic}.`,
+      niche: "general",
+    });
+  }
+  async function startRun(kind: "validate" | "discover", body: unknown) {
+    const owner = currentUser.current;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    setVerdict(null);
+    setRun(null);
+    setEvents([]);
+    const signature = JSON.stringify({ kind, body, profile });
     if (requestIdentity.current.signature !== signature)
       requestIdentity.current = { signature, key: crypto.randomUUID() };
     try {
-      const started = await api<StartRunReply>("/validate", "POST", body, {
+      const started = await api<StartRunReply>(`/${kind}`, "POST", body, {
         "Idempotency-Key": requestIdentity.current.key,
       });
+      if (currentUser.current !== owner) return;
       setMode(started.mode);
       const current = await api<RunSnapshot>(`/runs/${started.run_id}`);
+      if (currentUser.current !== owner) return;
       setRun(current);
       if (current.result) setVerdict(current.result);
     } catch (e) {
@@ -481,10 +501,22 @@ export default function App() {
     setBusy(true);
     try {
       const versions = await api<
-        { verdict: Verdict | null; input: RunSnapshot["input"] }[]
+        {
+          verdict: Verdict | null;
+          input: RunSnapshot["input"];
+          run_id?: string;
+        }[]
       >(`/ideas/${idea.id}/versions`);
       const selected =
         [...versions].reverse().find((item) => item.verdict) ?? versions.at(-1);
+      if (selected?.input.kind === "discover" && selected.run_id) {
+        const saved = await api<RunSnapshot>(`/runs/${selected.run_id}`);
+        setRun(saved);
+        setVerdict(null);
+        setEvents([]);
+        setView("discover");
+        return;
+      }
       const result = selected?.verdict;
       if (selected) {
         setText(selected.input.idea.text);
@@ -646,10 +678,17 @@ export default function App() {
             <span>↗</span> Validate an idea
           </button>
           <button
-            disabled
-            title="Available when live source discovery is connected"
+            disabled={!discoverReady}
+            className={view === "discover" ? "active" : ""}
+            onClick={() => setView("discover")}
+            title={
+              discoverReady
+                ? "Explore evidence-backed project hypotheses"
+                : "Discovery is not ready yet"
+            }
           >
-            <span>⌖</span> Discover<span className="soon">NEXT</span>
+            <span>⌖</span> Discover
+            {!discoverReady && <span className="soon">NOT READY</span>}
           </button>
           <button
             className={view === "history" ? "active" : ""}
@@ -746,7 +785,9 @@ export default function App() {
                   ? "Build around your strengths."
                   : view === "history"
                     ? "Every idea has a history."
-                    : "Is this your next good idea?"}
+                    : view === "discover"
+                      ? "Find your next direction."
+                      : "Is this your next good idea?"}
               </h1>
               <p>
                 {view === "profile"
@@ -886,120 +927,131 @@ export default function App() {
               </div>
             </form>
           )}
-          {view === "validate" && (
+          {(view === "validate" || view === "discover") && (
             <>
-              <div className="validate-grid">
-                <form className="card idea-form" onSubmit={validate}>
-                  <span className="eyebrow">THE IDEA</span>
-                  <h2>What do you want to build?</h2>
-                  <label>
-                    Give it a working name
-                    <input
-                      required
-                      minLength={3}
-                      maxLength={240}
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      placeholder="A small, specific idea…"
-                    />
-                  </label>
-                  <label>
-                    The problem, the people, the approach
-                    <textarea
-                      required
-                      minLength={10}
-                      maxLength={12000}
-                      rows={5}
-                      value={text}
-                      onChange={(e) => setText(e.target.value)}
-                      placeholder="Who is it for? What is difficult today? How would your idea help?"
-                    />
-                  </label>
-                  <div className="form-grid">
+              {view === "discover" && (
+                <DiscoverIntake
+                  disabled={
+                    !profile || busy || Boolean(running) || !discoverReady
+                  }
+                  submit={discover}
+                />
+              )}
+              {view === "validate" && (
+                <div className="validate-grid">
+                  <form className="card idea-form" onSubmit={validate}>
+                    <span className="eyebrow">THE IDEA</span>
+                    <h2>What do you want to build?</h2>
                     <label>
-                      Target customer <span className="optional">optional</span>
+                      Give it a working name
                       <input
-                        maxLength={400}
-                        minLength={2}
-                        value={customer}
-                        onChange={(e) => setCustomer(e.target.value)}
-                        placeholder="Who would use this?"
+                        required
+                        minLength={3}
+                        maxLength={240}
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="A small, specific idea…"
                       />
                     </label>
                     <label>
-                      Estimated effort (person-hours){" "}
-                      <span className="optional">optional</span>
-                      <input
-                        type="number"
-                        min={0}
-                        step="any"
-                        value={effort}
-                        onChange={(e) => setEffort(e.target.value)}
-                        placeholder="Total across your team"
+                      The problem, the people, the approach
+                      <textarea
+                        required
+                        minLength={10}
+                        maxLength={12000}
+                        rows={5}
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                        placeholder="Who is it for? What is difficult today? How would your idea help?"
                       />
                     </label>
-                  </div>
-                  <label>
-                    Niche <span className="optional">optional</span>
-                    <input
-                      maxLength={120}
-                      value={niche}
-                      onChange={(e) => setNiche(e.target.value)}
-                      placeholder="e.g. developer tools"
-                    />
-                  </label>
-                  <div className="form-footer">
-                    <small>
-                      {profile
-                        ? `Using profile version ${profile.version}`
-                        : "Save your profile to begin."}
-                    </small>
+                    <div className="form-grid">
+                      <label>
+                        Target customer{" "}
+                        <span className="optional">optional</span>
+                        <input
+                          maxLength={400}
+                          minLength={2}
+                          value={customer}
+                          onChange={(e) => setCustomer(e.target.value)}
+                          placeholder="Who would use this?"
+                        />
+                      </label>
+                      <label>
+                        Estimated effort (person-hours){" "}
+                        <span className="optional">optional</span>
+                        <input
+                          type="number"
+                          min={0}
+                          step="any"
+                          value={effort}
+                          onChange={(e) => setEffort(e.target.value)}
+                          placeholder="Total across your team"
+                        />
+                      </label>
+                    </div>
+                    <label>
+                      Niche <span className="optional">optional</span>
+                      <input
+                        maxLength={120}
+                        value={niche}
+                        onChange={(e) => setNiche(e.target.value)}
+                        placeholder="e.g. developer tools"
+                      />
+                    </label>
+                    <div className="form-footer">
+                      <small>
+                        {profile
+                          ? `Using profile version ${profile.version}`
+                          : "Save your profile to begin."}
+                      </small>
+                      <button
+                        className="primary"
+                        disabled={!profile || busy || Boolean(running)}
+                      >
+                        {busy || running
+                          ? "Working on your idea…"
+                          : "Validate idea ↗"}
+                      </button>
+                    </div>
+                  </form>
+                  <aside className="context-card">
+                    <span className="eyebrow">YOUR LENS</span>
+                    <h3>
+                      {profile?.goal === "startup"
+                        ? "Startup potential"
+                        : profile?.goal === "course_project"
+                          ? "A course worth building"
+                          : "Portfolio with purpose"}
+                    </h3>
+                    <p>
+                      A verdict is about this idea
+                      <br />
+                      for <b>this builder</b>.
+                    </p>
+                    <dl>
+                      <div>
+                        <dt>Team</dt>
+                        <dd>{profile?.team_size ?? "—"} members</dd>
+                      </div>
+                      <div>
+                        <dt>Time</dt>
+                        <dd>{profile?.weeks_available ?? "—"} weeks</dd>
+                      </div>
+                      <div>
+                        <dt>Capacity</dt>
+                        <dd>{hours} person-hours</dd>
+                      </div>
+                    </dl>
                     <button
-                      className="primary"
-                      disabled={!profile || busy || Boolean(running)}
+                      className="text-button"
+                      onClick={() => setView("profile")}
                     >
-                      {busy || running
-                        ? "Working on your idea…"
-                        : "Validate idea ↗"}
+                      Edit your profile →
                     </button>
-                  </div>
-                </form>
-                <aside className="context-card">
-                  <span className="eyebrow">YOUR LENS</span>
-                  <h3>
-                    {profile?.goal === "startup"
-                      ? "Startup potential"
-                      : profile?.goal === "course_project"
-                        ? "A course worth building"
-                        : "Portfolio with purpose"}
-                  </h3>
-                  <p>
-                    A verdict is about this idea
-                    <br />
-                    for <b>this builder</b>.
-                  </p>
-                  <dl>
-                    <div>
-                      <dt>Team</dt>
-                      <dd>{profile?.team_size ?? "—"} members</dd>
-                    </div>
-                    <div>
-                      <dt>Time</dt>
-                      <dd>{profile?.weeks_available ?? "—"} weeks</dd>
-                    </div>
-                    <div>
-                      <dt>Capacity</dt>
-                      <dd>{hours} person-hours</dd>
-                    </div>
-                  </dl>
-                  <button
-                    className="text-button"
-                    onClick={() => setView("profile")}
-                  >
-                    Edit your profile →
-                  </button>
-                </aside>
-              </div>
+                  </aside>
+                </div>
+              )}
               {(run || events.length > 0) && (
                 <section className="card timeline">
                   <div className="section-top">
@@ -1052,7 +1104,17 @@ export default function App() {
                   send={sendDecision}
                 />
               )}
-              {verdict && <VerdictCard value={verdict} />}
+              {view === "validate" && verdict && (
+                <VerdictCard value={verdict} />
+              )}
+              {view === "discover" && run?.discovery && (
+                <DiscoveryResults
+                  value={run.discovery}
+                  renderVerdict={(value) => (
+                    <VerdictCard value={value as Verdict} />
+                  )}
+                />
+              )}
             </>
           )}
           {view === "history" && (
