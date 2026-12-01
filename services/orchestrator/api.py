@@ -131,7 +131,7 @@ def create_app(
     workflow = FixtureWorkflow(store, verdict)
     kb = kb or ServiceClient(settings.urls.get("kb", "http://kb:8000"), settings.service_token)
     validators = validators or ServiceClient(
-        settings.urls.get("validators", "http://validators:8000"), settings.service_token, timeout=200
+        settings.urls.get("validators", "http://validators:8000"), settings.service_token, timeout=225
     )
     real = ValidateWorkflow(
         store,

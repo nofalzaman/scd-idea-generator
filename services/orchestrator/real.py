@@ -366,12 +366,17 @@ class ValidateWorkflow:
                     "facts": {"estimated_hours": idea.estimated_hours},
                 }
             )
+            cacheable_verdict = (
+                not needs_model
+                or reused is not None
+                or (metadata is not None and self.reusable_scores(result, request, metadata) is not None)
+            )
             verdict_payload = without_fetch_time(
                 value.model_dump(mode="json", exclude={"idea_id", "version", "run_id"})
             )
             prior = (
                 self.cached(run, "verdict", verdict_payload, profile, metadata)
-                if not run["input"].get("origin")
+                if cacheable_verdict and not run["input"].get("origin")
                 else None
             )
             verdict = None
@@ -401,8 +406,13 @@ class ValidateWorkflow:
                 verdict = Verdict.model_validate(
                     self.verdict.call("POST", "/verdict", value.model_dump(mode="json"))
                 )
-                if metadata and all(
-                    verdict.versions.get(k) == metadata["policy"][k] for k in ("config_digest", "code_digest")
+                if (
+                    cacheable_verdict
+                    and metadata
+                    and all(
+                        verdict.versions.get(k) == metadata["policy"][k]
+                        for k in ("config_digest", "code_digest")
+                    )
                 ):
                     self.remember(
                         "verdict",

@@ -163,3 +163,27 @@ def test_invalid_score_cache_is_discarded_and_recomputed(tmp_path: Path) -> None
     second = another(store, base)
     flow.execute(second)
     assert state(store, second)["status"] == "SUCCEEDED" and flow.validators.calls == 2
+
+
+def test_transient_scorer_failures_are_not_remembered_as_verdicts(tmp_path: Path) -> None:
+    flow, base, store = setup(tmp_path)
+    original = flow.validators.call
+
+    def unavailable(method, path, body=None, params=None):
+        result = original(method, path, body, params)
+        if path == "/validate":
+            for score in result["scores"]:
+                score.update(score=None, confidence=0, evidence_ids=[])
+            for reply in result["agents"].values():
+                reply.update(error="Temporary fixture failure", fallback="unavailable")
+                for score in reply["scores"]:
+                    score.update(score=None, confidence=0, evidence_ids=[])
+        return result
+
+    flow.validators.call = unavailable
+    flow.execute(base)
+    second = another(store, base)
+    flow.execute(second)
+    assert state(store, second)["status"] == "SUCCEEDED" and flow.validators.calls == 2
+    assert flow.verdict.calls == 2
+    assert not any(":verdict:" in k or ":scores:" in k for k in flow.cache.entries)
