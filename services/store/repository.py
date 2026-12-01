@@ -102,14 +102,16 @@ class Repository:
         return self.profile(user_id)
 
     def create_run(self, value: RunCreate) -> dict[str, Any]:
-        run_id = (
-            identifier("run")
-            if not value.request_id
-            else "run_" + token_hash(value.user_id + ":" + value.request_id)
-        )
+        # PostgreSQL stores at most 60 characters: four prefix + 56 SHA hex characters.
+        # Keep full SHA-256 for session-token hashing; only the public run identifier is bounded.
+        legacy_id = "run_" + token_hash(value.user_id + ":" + value.request_id) if value.request_id else None
+        run_id = identifier("run") if legacy_id is None else legacy_id[:60]
         payload = value.model_dump(mode="json")
         with self.database.sessions.begin() as db:
             previous = db.get(RunRecord, run_id)
+            if previous is None and legacy_id:
+                # Older native SQLite stores may contain IDs PostgreSQL never accepted.
+                previous = db.get(RunRecord, legacy_id)
             if previous is not None:
                 if previous.user_id != value.user_id or previous.input != payload:
                     raise HTTPException(409, "Idempotency key reused with different input")

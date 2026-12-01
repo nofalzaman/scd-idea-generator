@@ -11,7 +11,7 @@ ARG VCS_REF
 LABEL org.opencontainers.image.revision=$VCS_REF
 USER root
 RUN apk del nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
-    && apk add --no-cache nginx=1.30.8-r0 \
+    && apk add --no-cache 'nginx>=1.30.8' \
     && apk upgrade --no-cache
 COPY services/ui/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /app/services/ui/dist/ /usr/share/nginx/html/
