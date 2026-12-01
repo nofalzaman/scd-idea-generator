@@ -13,6 +13,7 @@ resources:
 - k8s/sources.yaml
 - k8s/scoring.yaml
 - k8s/discovery.yaml
+- k8s/revisions.yaml
 configMapGenerator:
 - name: verdict-config
   files:

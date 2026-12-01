@@ -276,6 +276,11 @@ spec:
             secretKeyRef:
               name: idea-secrets
               key: SERVICE_TOKEN
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: idea-secrets
+              key: REDIS_URL
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
