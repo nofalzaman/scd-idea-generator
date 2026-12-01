@@ -1,0 +1,36 @@
+{
+  "scope": "Real local base-model critique with artificial profile; semantic accuracy requires human evaluation",
+  "claims": [
+    {
+      "claim_id": "proposal-0",
+      "text": "The quote from the public repository topics suggests the importance of APIs in development, and a tool that simplifies API management could be beneficial for students.",
+      "evidence_ids": [
+        "github:54346799#test"
+      ]
+    },
+    {
+      "claim_id": "proposal-1",
+      "text": "The interest in devtools suggests that students may be looking for ways to improve their coding skills, and an automated code review tool could be a valuable resource.",
+      "evidence_ids": [
+        "github:54346799#test"
+      ]
+    },
+    {
+      "claim_id": "proposal-2",
+      "text": "The interest in devtools suggests that students may be looking for ways to improve their coding efficiency, and a code snippet manager could be a valuable tool.",
+      "evidence_ids": [
+        "github:54346799#test"
+      ]
+    }
+  ],
+  "result": {
+    "hypotheses": [],
+    "judgements": [],
+    "model": "llama3.2:3b",
+    "prompt_version": "agents@v1",
+    "attempts": 2,
+    "tokens_in": 886,
+    "tokens_out": 829,
+    "error": "Local agent output invalid or unavailable; hosted fallback unavailable"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "scope": "Real local base-model diagnostic with artificial profile, not held-out evaluation",
+  "result": {
+    "hypotheses": [
+      {
+        "idea": {
+          "title": "API Gateway for Student Projects",
+          "text": "A small developer workflow tool that allows students to easily manage and integrate APIs for their projects.",
+          "niche": "general",
+          "target_customer": null,
+          "estimated_hours": null
+        },
+        "rationale": "The quote from the public repository topics suggests the importance of APIs in development, and a tool that simplifies API management could be beneficial for students.",
+        "evidence_ids": [
+          "github:54346799#test"
+        ],
+        "support": [
+          {
+            "evidence_id": "github:54346799#test",
+            "quote": "A collective list of free APIs"
+          }
+        ]
+      },
+      {
+        "idea": {
+          "title": "Automated Code Review Tool",
+          "text": "A small developer workflow tool that automates code review and feedback for students.",
+          "niche": "general",
+          "target_customer": null,
+          "estimated_hours": null
+        },
+        "rationale": "The interest in devtools suggests that students may be looking for ways to improve their coding skills, and an automated code review tool could be a valuable resource.",
+        "evidence_ids": [
+          "github:54346799#test"
+        ],
+        "support": [
+          {
+            "evidence_id": "github:54346799#test",
+            "quote": "Public repository topics: api, apis, dataset, development, free, list, lists, open-source, public, public-api, public-apis, resources, software"
+          }
+        ]
+      },
+      {
+        "idea": {
+          "title": "Code Snippet Manager",
+          "text": "A small developer workflow tool that allows students to organize and reuse code snippets.",
+          "niche": "general",
+          "target_customer": null,
+          "estimated_hours": null
+        },
+        "rationale": "The interest in devtools suggests that students may be looking for ways to improve their coding efficiency, and a code snippet manager could be a valuable tool.",
+        "evidence_ids": [
+          "github:54346799#test"
+        ],
+        "support": [
+          {
+            "evidence_id": "github:54346799#test",
+            "quote": "Public repository topics: api, apis, dataset, development, free, list, lists, open-source, public, public-api, public-apis, resources, software"
+          }
+        ]
+      }
+    ],
+    "judgements": [],
+    "model": "llama3.2:3b",
+    "prompt_version": "agents@v1",
+    "attempts": 1,
+    "tokens_in": 271,
+    "tokens_out": 461,
+    "error": null
+  }
+}
