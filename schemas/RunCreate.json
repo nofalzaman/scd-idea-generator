@@ -1,5 +1,47 @@
 {
   "$defs": {
+    "ChallengePayload": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "$ref": "#/$defs/Dimension"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "objection": {
+          "maxLength": 2000,
+          "minLength": 10,
+          "title": "Objection",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "objection",
+        "evidence_ids"
+      ],
+      "title": "ChallengePayload",
+      "type": "object"
+    },
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
     "Goal": {
       "enum": [
         "startup",
@@ -141,6 +183,42 @@
       ],
       "title": "Profile",
       "type": "object"
+    },
+    "RevisionOrigin": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "whatif",
+            "challenge"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "base_run_id": {
+          "maxLength": 100,
+          "pattern": "^run_[0-9a-f]{32,64}$",
+          "title": "Base Run Id",
+          "type": "string"
+        },
+        "challenge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ChallengePayload"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "action",
+        "base_run_id"
+      ],
+      "title": "RevisionOrigin",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -168,6 +246,17 @@
       ],
       "title": "Kind",
       "type": "string"
+    },
+    "origin": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RevisionOrigin"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "profile": {
       "$ref": "#/$defs/Profile"

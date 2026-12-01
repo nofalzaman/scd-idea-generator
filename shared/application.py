@@ -8,6 +8,7 @@ from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from shared.contracts import Contract, IdeaInput, Profile, Verdict
 from shared.discovery import DiscoveryResult
+from shared.revisions import RevisionOrigin, ScoredEvaluation
 
 Status = Literal[
     "QUEUED",
@@ -47,10 +48,13 @@ class RunCreate(Contract):
     idea: IdeaInput
     kind: Literal["validate", "discover"] = "validate"
     idea_id: str | None = None
+    origin: RevisionOrigin | None = None
     request_id: str | None = Field(default=None, min_length=8, max_length=100)
 
     @model_validator(mode="after")
     def profile_owner(self) -> "RunCreate":
+        if self.origin and (self.kind != "validate" or not self.idea_id):
+            raise ValueError("Revisions require a Validate idea/version")
         if self.user_id != self.profile.user_id:
             raise ValueError("Run and profile owners differ")
         return self
@@ -61,11 +65,14 @@ class RunUpdate(Contract):
     expected_status: Status
     result: Verdict | None = None
     discovery: DiscoveryResult | None = None
+    evaluation: ScoredEvaluation | None = None
     error: str | None = Field(default=None, max_length=1000)
     pending: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def valid_completion(self) -> "RunUpdate":
+        if self.evaluation is not None and (self.status != "SUCCEEDED" or self.result is None):
+            raise ValueError("Evaluation snapshots require a completed verdict")
         if self.result is not None and self.discovery is not None:
             raise ValueError("A run cannot contain both a verdict and a discovery result")
         if self.status == "SUCCEEDED" and self.result is None and self.discovery is None:

@@ -27,8 +27,12 @@ from shared.contracts import (
     VerdictInput,
 )
 from shared.discovery import DiscoveryResult
+from shared.revisions import ChallengeInput, ScoredEvaluation, WhatIfInput
 
 MODELS = (
+    ScoredEvaluation,
+    ChallengeInput,
+    WhatIfInput,
     DiscoveryResult,
     ApprovalInput,
     ClarificationInput,

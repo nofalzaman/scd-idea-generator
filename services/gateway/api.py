@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from typing import Annotated, Any
 
 import redis
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -21,6 +21,7 @@ from shared.application import (
     StartRunReply,
 )
 from shared.contracts import IdeaInput, Profile, ProfileInput
+from shared.revisions import ChallengeInput, WhatIfInput
 from shared.runtime import Service, ServiceClient, Settings, health_routes
 
 COOKIE = "idea_session"
@@ -229,6 +230,72 @@ def create_app(
         return StreamingResponse(
             stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
         )
+
+    @app.get("/runs/{run_id}/evaluation")
+    def evaluation(run_id: str, current: Annotated[dict[str, str], Depends(user)]) -> Any:
+        return store.call("GET", f"/runs/{run_id}/evaluation", params={"user_id": current["id"]})
+
+    def revise(
+        idea_id: str,
+        action: str,
+        value: WhatIfInput | ChallengeInput,
+        request: Request,
+        current: dict[str, str],
+    ) -> Any:
+        base = store.call("GET", f"/runs/{value.base_run_id}", params={"user_id": current["id"]})
+        if base["idea_id"] != idea_id or base["status"] != "SUCCEEDED" or not base["result"]:
+            raise HTTPException(409, "Select a completed Validate version of this idea")
+        origin: dict[str, Any] = {"action": action, "base_run_id": value.base_run_id}
+        if isinstance(value, WhatIfInput):
+            idea = value.idea.model_dump(mode="json")
+            profile = store.call("GET", f"/profiles/{current['id']}")
+        else:
+            recorded = store.call(
+                "GET", f"/runs/{value.base_run_id}/evaluation", params={"user_id": current["id"]}
+            )
+            idea = recorded["idea"]
+            profile = base["input"]["profile"]
+            origin["challenge"] = value.model_dump(mode="json", exclude={"base_run_id"})
+        return orchestrator.call(
+            "POST",
+            "/validate",
+            {
+                "user_id": current["id"],
+                "profile": profile,
+                "idea": idea,
+                "kind": "validate",
+                "idea_id": idea_id,
+                "origin": origin,
+                "request_id": request.headers.get("idempotency-key"),
+            },
+        )
+
+    @app.post("/ideas/{idea_id}/whatif", status_code=202, response_model=StartRunReply)
+    def whatif(
+        idea_id: str, value: WhatIfInput, request: Request, current: Annotated[dict[str, str], Depends(user)]
+    ) -> Any:
+        return revise(idea_id, "whatif", value, request, current)
+
+    @app.post("/ideas/{idea_id}/challenge", status_code=202, response_model=StartRunReply)
+    def challenge(
+        idea_id: str,
+        value: ChallengeInput,
+        request: Request,
+        current: Annotated[dict[str, str], Depends(user)],
+    ) -> Any:
+        return revise(idea_id, "challenge", value, request, current)
+
+    @app.get("/compare")
+    def compare(
+        left: Annotated[str, Query(pattern=r"^run_[0-9a-f]{32,64}$")],
+        right: Annotated[str, Query(pattern=r"^run_[0-9a-f]{32,64}$")],
+        current: Annotated[dict[str, str], Depends(user)],
+    ) -> Any:
+        # Bind both reads to the authenticated owner before returning either result.
+        return {
+            "left": store.call("GET", f"/runs/{left}", params={"user_id": current["id"]}),
+            "right": store.call("GET", f"/runs/{right}", params={"user_id": current["id"]}),
+        }
 
     @app.get("/ideas")
     def ideas(current: Annotated[dict[str, str], Depends(user)]) -> Any:

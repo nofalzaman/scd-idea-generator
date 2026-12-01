@@ -88,3 +88,9 @@ class Conversation(Base):
     __tablename__ = "conversations"
     idea_id: Mapped[str] = mapped_column(ForeignKey("ideas.id"), primary_key=True)
     turns: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+
+
+class EvaluationRecord(Base):
+    __tablename__ = "run_evaluations"
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.id"), primary_key=True)
+    data: Mapped[dict[str, Any]] = mapped_column(JSON)
