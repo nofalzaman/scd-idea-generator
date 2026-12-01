@@ -8,7 +8,7 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
@@ -51,7 +51,7 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
@@ -88,13 +88,14 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
       ORCHESTRATOR_URL: http://orchestrator:8000
       VERDICT_URL: http://verdict:8000
       SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      RUN_TOKEN_BUDGET: ${RUN_TOKEN_BUDGET:-80000}
     read_only: true
     tmpfs:
     - /tmp
@@ -117,6 +118,8 @@ services:
         condition: service_healthy
       verdict:
         condition: service_healthy
+      validators:
+        condition: service_healthy
   verdict:
     image: scd/verdict:${IMAGE_TAG:?Set the full commit SHA}
     build:
@@ -126,7 +129,7 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
@@ -223,7 +226,7 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
@@ -260,7 +263,7 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
@@ -299,7 +302,7 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
@@ -337,7 +340,7 @@ services:
         VCS_REF: ${IMAGE_TAG}
     environment:
       ENVIRONMENT: production
-      WORKFLOW_MODE: fixture
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
       COOKIE_SECURE: 'false'
       GATEWAY_URL: http://gateway:8000
       STORE_URL: http://store:8000
@@ -387,6 +390,72 @@ services:
     depends_on:
       kb:
         condition: service_healthy
+  scorer:
+    image: scd/scorer:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/scorer/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      SCORING_MODEL: ${SCORING_MODEL:-llama3.2:3b}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on: {}
+    mem_limit: 384m
+    cpus: '1'
+    extra_hosts:
+    - host.docker.internal:host-gateway
+  validators:
+    image: scd/validators:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/validators/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      scorer:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: '1'
 volumes:
   postgres-data: {}
   redis-data: {}
