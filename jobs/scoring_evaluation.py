@@ -9,7 +9,17 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, model_validator
 
-from shared.contracts import Contract, Decision, Dimension, DimensionScore, Evidence, IdeaInput, Profile
+from services.kb.index import chunks
+from shared.contracts import (
+    Contract,
+    Decision,
+    Dimension,
+    DimensionScore,
+    Evidence,
+    IdeaCard,
+    IdeaInput,
+    Profile,
+)
 
 Finite = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
@@ -316,6 +326,26 @@ def verify_held_out(rows: list[Example], train: list[Example], test: list[Exampl
             raise ValueError("Evaluation inputs must match the frozen test split")
 
 
+def verify_corpus(rows: list[Example], cards: list[IdeaCard]) -> None:
+    """Supplied IDs alone do not prove that a citation exists in the corpus."""
+    by_id = {c.id: c for c in cards}
+    if len(by_id) != len(cards):
+        raise ValueError("Duplicate corpus card IDs")
+    for row in rows:
+        for evidence in row.evidence:
+            card = by_id.get(evidence.card_id)
+            if card is None or card.synthetic:
+                raise ValueError("Evidence card is absent from the real corpus snapshot")
+            known = {f"{card.id}#{hashlib.sha256(q.encode()).hexdigest()[:16]}": q for q in chunks(card.text)}
+            if (
+                known.get(evidence.evidence_id) != evidence.quote
+                or evidence.url != card.url
+                or evidence.source != card.source
+                or evidence.independent_source != card.independent_source
+            ):
+                raise ValueError("Evidence ID, excerpt or attribution differs from the corpus snapshot")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -323,11 +353,13 @@ def main() -> None:
     split.add_argument("--examples", type=Path, required=True)
     split.add_argument("--reserved-verdicts", type=Path, required=True)
     split.add_argument("--out", type=Path, required=True)
+    split.add_argument("--corpus", type=Path, default=Path("data/snapshots/public-cards.jsonl"))
     score = sub.add_parser("compare")
     score.add_argument("--examples", type=Path, required=True)
     score.add_argument("--predictions", type=Path, required=True)
     score.add_argument("--models", nargs="+", required=True)
     score.add_argument("--split", type=Path, required=True)
+    score.add_argument("--corpus", type=Path, default=Path("data/snapshots/public-cards.jsonl"))
     score.add_argument("--out", type=Path, required=True)
     verdict = sub.add_parser("verdicts")
     verdict.add_argument("--cases", type=Path, required=True)
@@ -347,10 +379,18 @@ def main() -> None:
         }
         report = verdict_comparison(cases, outcomes)
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(report, indent=2))
+        args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report, indent=2))
         return
     rows = read_examples(args.examples)
+    corpus_bytes = args.corpus.read_bytes()
+    cards = [
+        IdeaCard.model_validate_json(line)
+        for line in corpus_bytes.decode("utf-8").splitlines()
+        if line.strip()
+    ]
+    verify_corpus(rows, cards)
+    corpus_sha = hashlib.sha256(corpus_bytes).hexdigest()
     if args.command == "split":
         reserved = [
             VerdictCase.model_validate_json(line)
@@ -362,7 +402,9 @@ def main() -> None:
         train, test = partition(rows, reserved)
         args.out.mkdir(parents=True, exist_ok=False)
         for name, subset in (("train", train), ("test", test)):
-            (args.out / f"{name}.jsonl").write_text("".join(r.model_dump_json() + "\n" for r in subset))
+            (args.out / f"{name}.jsonl").write_text(
+                "".join(r.model_dump_json() + "\n" for r in subset), encoding="utf-8"
+            )
         (args.out / "manifest.json").write_text(
             json.dumps(
                 {
@@ -370,6 +412,7 @@ def main() -> None:
                     "test_fraction": 0.2,
                     "examples_sha256": hashlib.sha256(args.examples.read_bytes()).hexdigest(),
                     "reserved_sha256": hashlib.sha256(args.reserved_verdicts.read_bytes()).hexdigest(),
+                    "corpus_sha256": corpus_sha,
                     "train_example_ids": [r.example_id for r in train],
                     "test_example_ids": [r.example_id for r in test],
                 },
@@ -377,8 +420,11 @@ def main() -> None:
             )
         )
         report = readiness(train, test)
-        (args.out / "readiness.json").write_text(json.dumps(report, indent=2))
+        (args.out / "readiness.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     else:
+        manifest = strict_json((args.split / "manifest.json").read_text(encoding="utf-8"))
+        if manifest["corpus_sha256"] != corpus_sha:
+            raise ValueError("Comparison must use the same frozen corpus snapshot as the split")
         verify_held_out(
             rows, read_examples(args.split / "train.jsonl"), read_examples(args.split / "test.jsonl")
         )
@@ -390,8 +436,9 @@ def main() -> None:
         report = compare_scores(rows, predictions, args.models)
         report["examples_sha256"] = hashlib.sha256(args.examples.read_bytes()).hexdigest()
         report["predictions_sha256"] = hashlib.sha256(args.predictions.read_bytes()).hexdigest()
+        report["corpus_sha256"] = corpus_sha
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(report, indent=2))
+        args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 

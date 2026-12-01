@@ -1,6 +1,8 @@
 """Synthetic labels in these unit tests are not human evaluation evidence."""
 
 import json
+import sys
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -10,13 +12,15 @@ from jobs.scoring_evaluation import (
     Prediction,
     VerdictCase,
     compare_scores,
+    main,
     partition,
     readiness,
     strict_json,
     verdict_comparison,
+    verify_corpus,
     verify_held_out,
 )
-from shared.contracts import Decision, Dimension
+from shared.contracts import Decision, Dimension, IdeaCard
 
 
 def example(identifier="one", idea_id="idea-a", text="A test idea for repository review assistance."):
@@ -188,3 +192,94 @@ def test_held_out_provenance_allows_review_updates_but_never_training_or_changed
 def test_nonstandard_or_ambiguous_json_is_invalid(raw):
     with pytest.raises(ValueError):
         strict_json(raw)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("evidence_id", "invented#chunk"),
+        ("quote", "Changed text"),
+        ("source", "other"),
+        ("independent_source", "other"),
+    ],
+)
+def test_ids_and_excerpts_must_match_real_snapshot_not_just_the_example(field, value):
+    row = Example.model_validate_json(Path("eval/scoring/format-example.json").read_text(encoding="utf-8"))
+    card = IdeaCard.model_validate_json(
+        Path("data/snapshots/public-cards.jsonl").read_text(encoding="utf-8").splitlines()[0]
+    )
+    verify_corpus([row], [card])
+    setattr(row.evidence[0], field, value)
+    with pytest.raises(ValueError, match="corpus snapshot"):
+        verify_corpus([row], [card])
+
+
+def test_cli_split_and_compare_bind_corpus_and_keep_missing_predictions(tmp_path, monkeypatch, capsys):
+    original = Example.model_validate_json(
+        Path("eval/scoring/format-example.json").read_text(encoding="utf-8")
+    )
+    rows = []
+    for i in range(3):
+        row = original.model_copy(deep=True)
+        row.example_id = f"test-{i}"
+        row.idea_id = f"idea-{i}"
+        row.idea.text = f"A unique synthetic unit-test idea number {i} with changed scope."
+        row.human = example().human.model_copy(update={"evidence_ids": [row.evidence[0].evidence_id]})
+        rows.append(row)
+    inputs = tmp_path / "examples.jsonl"
+    inputs.write_text("".join(r.model_dump_json() + "\n" for r in rows))
+    reserved = tmp_path / "reserved.jsonl"
+    reserved.write_text(VerdictCase(idea_id="reserved", idea=original.idea).model_dump_json() + "\n")
+    corpus = tmp_path / "corpus.jsonl"
+    corpus.write_text(
+        Path("data/snapshots/public-cards.jsonl").read_text(encoding="utf-8").splitlines()[0] + "\n"
+    )
+    split = tmp_path / "split"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "eval",
+            "split",
+            "--examples",
+            str(inputs),
+            "--reserved-verdicts",
+            str(reserved),
+            "--out",
+            str(split),
+            "--corpus",
+            str(corpus),
+        ],
+    )
+    main()
+    assert not json.loads((split / "readiness.json").read_text(encoding="utf-8"))["ready"]
+    prediction_file = tmp_path / "predictions.jsonl"
+    prediction_file.write_text("")
+    report = tmp_path / "report.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "eval",
+            "compare",
+            "--examples",
+            str(split / "test.jsonl"),
+            "--split",
+            str(split),
+            "--corpus",
+            str(corpus),
+            "--predictions",
+            str(prediction_file),
+            "--models",
+            "unavailable",
+            "--out",
+            str(report),
+        ],
+    )
+    main()
+    result = json.loads(report.read_text(encoding="utf-8"))
+    assert result["models"]["unavailable"]["missing"] == 1
+    assert result["models"]["unavailable"]["mae_on_valid_numeric_pairs"] is None
+    corpus.write_text(corpus.read_text(encoding="utf-8") + "\n")
+    with pytest.raises(ValueError, match="same frozen corpus"):
+        main()
