@@ -22,6 +22,7 @@ def completed(tmp_path: Path):
     fixture.update(
         idea_id=run["idea_id"], version=run["version"], run_id=run["run_id"], profile=run["input"]["profile"]
     )
+    fixture["facts"]["estimated_hours"] = run["input"]["idea"]["estimated_hours"]
     scored = VerdictInput.model_validate(fixture)
     verdict = flow.verdict.call("POST", "/verdict", scored.model_dump(mode="json"))
     snapshot = {

@@ -27,19 +27,26 @@ def create_app(settings: Settings | None = None, config: EngineConfig | None = N
             "rubrics": engine.config.rubrics_version,
             "weights": engine.config.weights_version,
             "config_digest": hashlib.sha256(encoded.encode()).hexdigest(),
+            "code_digest": hashlib.sha256(Path(__file__).with_name("engine.py").read_bytes()).hexdigest(),
         }
+
+    def evaluated(value: VerdictInput) -> Verdict:
+        result = engine.evaluate(value)
+        ids = metadata()
+        result.versions.update({k: ids[k] for k in ("config_digest", "code_digest")})
+        return result
 
     @app.post("/challenge", dependencies=[Depends(internal_auth(settings))])
     def challenge(value: ChallengeEvaluation) -> dict[str, Any]:
         adjusted = apply_challenges(value.baseline, [o.model_dump(mode="json") for o in value.objections])
         return {
             "input": adjusted.model_dump(mode="json"),
-            "verdict": engine.evaluate(adjusted).model_dump(mode="json"),
+            "verdict": evaluated(adjusted).model_dump(mode="json"),
         }
 
     @app.post("/verdict", response_model=Verdict, dependencies=[Depends(internal_auth(settings))])
     def verdict(value: VerdictInput) -> Verdict:
-        return engine.evaluate(value)
+        return evaluated(value)
 
     @app.post("/whatif", dependencies=[Depends(internal_auth(settings))])
     def whatif(value: VerdictInput) -> list[dict[str, Any]]:

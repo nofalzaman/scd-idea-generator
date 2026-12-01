@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, apiBase } from "./api";
+import { CompareIdeas, RevisionActions } from "./Revisions";
+import type { SavedVersion } from "./Revisions";
 import { DiscoverIntake, DiscoveryResults } from "./Discover";
 import { PendingDecision } from "./PendingDecision";
 import type { Profile } from "./generated/Profile";
@@ -245,6 +247,7 @@ export default function App() {
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [history, setHistory] = useState<Idea[]>([]);
+  const [versionChoices, setVersionChoices] = useState<SavedVersion[]>([]);
   const requestIdentity = useRef({ signature: "", key: "" });
   const currentUser = useRef<string | null>(null);
   currentUser.current = user?.id ?? null;
@@ -286,6 +289,7 @@ export default function App() {
       setVerdict(null);
       setEvents([]);
       setHistory([]);
+      setVersionChoices([]);
       setNotice("");
       requestIdentity.current = { signature: "", key: "" };
       return;
@@ -401,6 +405,19 @@ export default function App() {
     };
   }, [run?.run_id, run?.status]);
 
+  useEffect(() => {
+    if (!run || run.status !== "SUCCEEDED" || !user) return;
+    let active = true;
+    void api<SavedVersion[]>(`/ideas/${run.idea_id}/versions`)
+      .then((value) => {
+        if (active) setVersionChoices(value);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [run?.run_id, run?.status, user?.id]);
+
   async function authenticate(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
@@ -470,6 +487,7 @@ export default function App() {
     setVerdict(null);
     setRun(null);
     setEvents([]);
+    setVersionChoices([]);
     const signature = JSON.stringify({ kind, body, profile });
     if (requestIdentity.current.signature !== signature)
       requestIdentity.current = { signature, key: crypto.randomUUID() };
@@ -489,6 +507,44 @@ export default function App() {
       setBusy(false);
     }
   }
+  async function openSavedRun(runId: string) {
+    const owner = user?.id;
+    if (currentUser.current !== owner) return;
+    const saved = await api<RunSnapshot>(`/runs/${runId}`);
+    if (currentUser.current !== owner) return;
+    setRun(saved);
+    setVerdict(saved.result);
+    setEvents([]);
+    setView(saved.input.kind === "discover" ? "discover" : "validate");
+    setTitle(saved.input.idea.title);
+    setText(saved.input.idea.text);
+    setCustomer(saved.input.idea.target_customer ?? "");
+    setEffort(
+      saved.input.idea.estimated_hours == null
+        ? ""
+        : String(saved.input.idea.estimated_hours),
+    );
+    try {
+      const choices = await api<SavedVersion[]>(
+        `/ideas/${saved.idea_id}/versions`,
+      );
+      if (currentUser.current === owner) setVersionChoices(choices);
+    } catch {
+      /* The saved run still remains available. */
+    }
+  }
+  function savedVerdict(value: Verdict) {
+    return (
+      <>
+        <VerdictCard value={value} />
+        <RevisionActions
+          key={value.run_id}
+          verdict={value}
+          started={openSavedRun}
+        />
+      </>
+    );
+  }
   async function sendDecision(action: "answer" | "approve", value: unknown) {
     if (!run || !user) return;
     const owner = user.id;
@@ -507,6 +563,7 @@ export default function App() {
           run_id?: string;
         }[]
       >(`/ideas/${idea.id}/versions`);
+      setVersionChoices(versions as SavedVersion[]);
       const selected =
         [...versions].reverse().find((item) => item.verdict) ?? versions.at(-1);
       if (selected?.input.kind === "discover" && selected.run_id) {
@@ -736,7 +793,9 @@ export default function App() {
               ? "Your profile"
               : view === "history"
                 ? "History"
-                : "Validate"}
+                : view === "discover"
+                  ? "Discover"
+                  : "Validate"}
           </span>
           <span className="private-pill">◌ Private to you</span>
         </header>
@@ -929,6 +988,26 @@ export default function App() {
           )}
           {(view === "validate" || view === "discover") && (
             <>
+              {versionChoices.length > 0 && (
+                <section className="card" aria-label="Saved versions">
+                  <h3>Saved versions</h3>
+                  {versionChoices.map((v) => (
+                    <button
+                      key={v.version}
+                      className="text-button"
+                      disabled={!v.run_id || Boolean(running)}
+                      onClick={() => {
+                        if (v.run_id)
+                          void openSavedRun(v.run_id).catch((e) =>
+                            setError(errorMessage(e)),
+                          );
+                      }}
+                    >
+                      Version {v.version} · {v.verdict?.verdict ?? "No verdict"}
+                    </button>
+                  ))}
+                </section>
+              )}
               {view === "discover" && (
                 <DiscoverIntake
                   disabled={
@@ -1104,64 +1183,63 @@ export default function App() {
                   send={sendDecision}
                 />
               )}
-              {view === "validate" && verdict && (
-                <VerdictCard value={verdict} />
-              )}
+              {view === "validate" && verdict && savedVerdict(verdict)}
               {view === "discover" && run?.discovery && (
                 <DiscoveryResults
                   value={run.discovery}
-                  renderVerdict={(value) => (
-                    <VerdictCard value={value as Verdict} />
-                  )}
+                  renderVerdict={(value) => savedVerdict(value as Verdict)}
                 />
               )}
             </>
           )}
           {view === "history" && (
-            <section className="card">
-              <div className="section-top">
-                <h2>Your ideas</h2>
-                <span className="version">{history.length} saved</span>
-              </div>
-              {history.length === 0 ? (
-                <div className="empty">
-                  <span>↗</span>
-                  <h3>Your next idea starts here.</h3>
-                  <p>
-                    Validate an idea to keep its decisions and versions in this
-                    workspace.
-                  </p>
-                  <button
-                    className="primary"
-                    onClick={() => setView("validate")}
-                  >
-                    Validate an idea
-                  </button>
+            <>
+              <CompareIdeas ideas={history} />
+              <section className="card">
+                <div className="section-top">
+                  <h2>Your ideas</h2>
+                  <span className="version">{history.length} saved</span>
                 </div>
-              ) : (
-                <div className="history-list">
-                  {history.map((idea) => (
+                {history.length === 0 ? (
+                  <div className="empty">
+                    <span>↗</span>
+                    <h3>Your next idea starts here.</h3>
+                    <p>
+                      Validate an idea to keep its decisions and versions in
+                      this workspace.
+                    </p>
                     <button
-                      key={idea.id}
-                      onClick={() => {
-                        void openIdea(idea);
-                      }}
+                      className="primary"
+                      onClick={() => setView("validate")}
                     >
-                      <span className="idea-icon">↗</span>
-                      <span>
-                        <b>{idea.title}</b>
-                        <small>
-                          {idea.source === "own"
-                            ? "Your idea"
-                            : "Discovered idea"}
-                        </small>
-                      </span>
-                      <span>Open versions →</span>
+                      Validate an idea
                     </button>
-                  ))}
-                </div>
-              )}
-            </section>
+                  </div>
+                ) : (
+                  <div className="history-list">
+                    {history.map((idea) => (
+                      <button
+                        key={idea.id}
+                        onClick={() => {
+                          void openIdea(idea);
+                        }}
+                      >
+                        <span className="idea-icon">↗</span>
+                        <span>
+                          <b>{idea.title}</b>
+                          <small>
+                            {idea.source === "own"
+                              ? "Your idea"
+                              : "Discovered idea"}
+                          </small>
+                        </span>
+                        <span>Open versions →</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </>
           )}
         </main>
         <footer className="page-footer">

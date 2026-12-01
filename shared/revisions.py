@@ -67,6 +67,8 @@ class ScoredEvaluation(Contract):
 
     @model_validator(mode="after")
     def original_references(self) -> "ScoredEvaluation":
+        if self.idea.estimated_hours != self.input.facts.estimated_hours:
+            raise ValueError("Effective effort must match the evaluated gate fact")
         VerdictInput.model_validate({**self.input.model_dump(), "scores": self.original_scores})
         known = {e.evidence_id for e in self.input.evidence}
         if any(not set(o.evidence_ids) <= known for o in self.accepted_objections):
