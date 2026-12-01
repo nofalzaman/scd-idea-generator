@@ -151,6 +151,11 @@ def test_run_ownership_idempotency_and_monotonic_events(
     response = gateway.post("/validate", json=body, headers={"Idempotency-Key": "native-request-1"})
     assert response.status_code == 202, response.text
     run_id = response.json()["run_id"]
+    # SQLite ignores VARCHAR lengths; PostgreSQL rejects an overlong browser retry ID.
+    from services.store.models import RunRecord
+
+    assert len(run_id) <= RunRecord.__table__.c.id.type.length
+    assert len(run_id) == 60
     repeated = gateway.post("/validate", json=body, headers={"Idempotency-Key": "native-request-1"})
     assert repeated.json()["run_id"] == run_id
     assert (
@@ -286,3 +291,29 @@ def test_rotating_cookies_cannot_bypass_auth_rate_limit_and_password_is_not_echo
         ).status_code
         == 429
     )
+
+
+def test_old_native_retry_id_is_reused_without_creating_another_version(
+    stack: tuple[TestClient, TestClient, Settings],
+) -> None:
+    from services.store.models import RunRecord
+    from services.store.repository import token_hash
+
+    gateway, backend, _ = stack
+    owner = register(gateway)
+    profile = save_profile(gateway)
+    service = NativeService(backend)
+    body = {
+        "user_id": owner,
+        "profile": profile,
+        "idea": {"title": "Legacy native run", "text": "A transport test for existing native data."},
+        "request_id": "legacy-native-key",
+    }
+    created = service.call("POST", "/runs", body)
+    old_id = "run_" + token_hash(owner + ":legacy-native-key")
+    assert len(token_hash("session-token")) == 64
+    with backend.app.state.database.sessions.begin() as db:
+        db.execute(update(RunRecord).where(RunRecord.id == created["run_id"]).values(id=old_id))
+    repeated = service.call("POST", "/runs", body)
+    assert repeated["run_id"] == old_id and repeated["idea_id"] == created["idea_id"]
+    assert len(service.call("GET", f"/ideas/{created['idea_id']}/versions", params={"user_id": owner})) == 1
