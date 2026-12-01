@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, apiBase } from "./api";
+import { PendingDecision } from "./PendingDecision";
 import type { Profile } from "./generated/Profile";
 import type { ProfileInput } from "./generated/ProfileInput";
 import type { Verdict } from "./generated/Verdict";
@@ -234,6 +235,8 @@ export default function App() {
   );
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
+  const [customer, setCustomer] = useState("");
+  const [effort, setEffort] = useState("");
   const [niche, setNiche] = useState("");
   const [mode, setMode] = useState("");
   const [run, setRun] = useState<RunSnapshot | null>(null);
@@ -241,6 +244,8 @@ export default function App() {
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [history, setHistory] = useState<Idea[]>([]);
   const requestIdentity = useRef({ signature: "", key: "" });
+  const currentUser = useRef<string | null>(null);
+  currentUser.current = user?.id ?? null;
 
   useEffect(() => {
     let active = true;
@@ -269,6 +274,8 @@ export default function App() {
       setInterestText(defaults.interests.join(", "));
       setTitle("");
       setText("");
+      setCustomer("");
+      setEffort("");
       setNiche("");
       setRun(null);
       setVerdict(null);
@@ -438,7 +445,13 @@ export default function App() {
     setError("");
     setVerdict(null);
     setEvents([]);
-    const body = { title, text, niche: niche || "general" };
+    const body = {
+      title,
+      text,
+      niche: niche || "general",
+      ...(customer.trim() ? { target_customer: customer.trim() } : {}),
+      ...(effort !== "" ? { estimated_hours: Number(effort) } : {}),
+    };
     const signature = JSON.stringify({ body, profile });
     if (requestIdentity.current.signature !== signature)
       requestIdentity.current = { signature, key: crypto.randomUUID() };
@@ -456,6 +469,14 @@ export default function App() {
       setBusy(false);
     }
   }
+  async function sendDecision(action: "answer" | "approve", value: unknown) {
+    if (!run || !user) return;
+    const owner = user.id;
+    const id = run.run_id;
+    await api(`/runs/${id}/${action}`, "POST", value);
+    const state = await api<RunSnapshot>(`/runs/${id}`);
+    if (currentUser.current === owner) setRun(state);
+  }
   async function openIdea(idea: Idea) {
     setBusy(true);
     try {
@@ -467,6 +488,12 @@ export default function App() {
       const result = selected?.verdict;
       if (selected) {
         setText(selected.input.idea.text);
+        setCustomer(selected.input.idea.target_customer ?? "");
+        setEffort(
+          selected.input.idea.estimated_hours == null
+            ? ""
+            : String(selected.input.idea.estimated_hours),
+        );
         setNiche(selected.input.idea.niche ?? "");
       }
       setVerdict(result ?? null);
@@ -880,6 +907,30 @@ export default function App() {
                       placeholder="Who is it for? What is difficult today? How would your idea help?"
                     />
                   </label>
+                  <div className="form-grid">
+                    <label>
+                      Target customer <span className="optional">optional</span>
+                      <input
+                        maxLength={400}
+                        minLength={2}
+                        value={customer}
+                        onChange={(e) => setCustomer(e.target.value)}
+                        placeholder="Who would use this?"
+                      />
+                    </label>
+                    <label>
+                      Estimated effort (person-hours){" "}
+                      <span className="optional">optional</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={effort}
+                        onChange={(e) => setEffort(e.target.value)}
+                        placeholder="Total across your team"
+                      />
+                    </label>
+                  </div>
                   <label>
                     Niche <span className="optional">optional</span>
                     <input
@@ -985,6 +1036,13 @@ export default function App() {
                           .toFixed(4)}`}
                   </div>
                 </section>
+              )}
+              {run && (
+                <PendingDecision
+                  key={`${run.run_id}:${run.status}`}
+                  run={run}
+                  send={sendDecision}
+                />
               )}
               {verdict && <VerdictCard value={verdict} />}
             </>

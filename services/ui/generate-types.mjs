@@ -2,6 +2,8 @@ import { compile } from "json-schema-to-typescript";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 
 const names = [
+  "ApprovalInput",
+  "ClarificationInput",
   "ProfileInput",
   "Profile",
   "Verdict",

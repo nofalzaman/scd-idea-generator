@@ -98,3 +98,18 @@ class StartRunReply(Contract):
     idea_id: str | None = None
     status: Status
     mode: Literal["fixture", "real"]
+
+
+class ClarificationInput(Contract):
+    target_customer: str | None = Field(default=None, min_length=2, max_length=400)
+    estimated_hours: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def has_answer(self) -> "ClarificationInput":
+        if self.target_customer is None and self.estimated_hours is None:
+            raise ValueError("Supply at least one answer")
+        return self
+
+
+class ApprovalInput(Contract):
+    approved: bool = Field(strict=True)
