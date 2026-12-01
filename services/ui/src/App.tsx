@@ -708,6 +708,14 @@ export default function App() {
               <span>Uses sample evidence, not market research.</span>
             </div>
           )}
+          {mode === "real" && (
+            <div className="demo-banner">
+              <b>Live evidence preview</b>
+              <span>
+                Scores are experimental. Review the cited sources before acting.
+              </span>
+            </div>
+          )}
           {error && (
             <div className="error" role="alert">
               {error}
