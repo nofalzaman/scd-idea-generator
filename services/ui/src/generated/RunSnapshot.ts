@@ -4,7 +4,9 @@ export type CreatedAt = string;
 export type Error = string | null;
 export type Id = string;
 export type IdeaId = string;
+export type EstimatedHours = number | null;
 export type Niche = string;
+export type TargetCustomer = string | null;
 export type Text = string;
 export type Title = string;
 export type IdeaId1 = string | null;
@@ -236,7 +238,9 @@ export interface RunCreate {
   user_id: UserId1;
 }
 export interface IdeaInput {
+  estimated_hours?: EstimatedHours;
   niche?: Niche;
+  target_customer?: TargetCustomer;
   text: Text;
   title: Title;
 }

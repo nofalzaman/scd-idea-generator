@@ -50,3 +50,5 @@ SSE reconnect support. Run state transitions use compare-and-set; original profi
 
 The gateway delegates Validate/Discover to M3; the actual agent workflows, UI and cluster deployment are separate
 workstreams. Recorded workflow tests are labelled fixtures. No real model or retrieval quality is claimed here.
+
+Phase 3 intake adds optional target_customer and estimated_hours to IdeaInput. These are student declarations, not discovered market facts. Missing values can trigger a persisted clarification when the evidence gate is otherwise satisfied. Six initial AI-assisted score rubrics are versioned under rubrics/; they do not represent human-calibrated or fine-tuned scoring.
