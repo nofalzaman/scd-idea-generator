@@ -64,3 +64,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 
 2026-12-01: Nofal: AI-assisted persisted Discover parent/child state machine, aggregate model reservations and linked event propagation. Six new native tests cover resumed children, decisions, missing evidence, forged references and budget limits. Fixture decisions test state transitions only. No cluster Discover acceptance or real GO quality claim is made.
 2026-12-01: Nofal: the manifest validator release download failed with GitHub HTTP 618 before validation. Added bounded retries and connection/request timeouts to both official downloads; checksum verification and strict object validation remain mandatory. No failed check was overridden.
+
+2026-12-01: Nofal: AI-assisted M8/M12 cluster and Compose wiring, authenticated backend readiness capability and least-privilege internal routes. Four native capability/policy tests and client-side manifest rendering passed. Actual database backup, compatible-reader rollout, migration and deployed acceptance are pending; no deployment is inferred from YAML.
