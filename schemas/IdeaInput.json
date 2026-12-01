@@ -1,11 +1,38 @@
 {
   "additionalProperties": false,
   "properties": {
+    "estimated_hours": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Estimated Hours"
+    },
     "niche": {
       "default": "general",
       "maxLength": 120,
       "title": "Niche",
       "type": "string"
+    },
+    "target_customer": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "minLength": 2,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Customer"
     },
     "text": {
       "maxLength": 12000,

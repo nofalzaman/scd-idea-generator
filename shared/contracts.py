@@ -111,6 +111,8 @@ class IdeaInput(Contract):
     title: Annotated[str, Field(min_length=3, max_length=240)]
     text: Annotated[str, Field(min_length=10, max_length=12000)]
     niche: Annotated[str, Field(max_length=120)] = "general"
+    target_customer: Annotated[str, Field(min_length=2, max_length=400)] | None = None
+    estimated_hours: NonNegative | None = None
 
 
 class GateFacts(Contract):

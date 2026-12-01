@@ -1,0 +1,15 @@
+{
+  "dimension": "feasibility",
+  "version": "feasibility@v1",
+  "higher_is_better": true,
+  "anchors": {
+    "0": "Known effort/resources cannot fit the student profile.",
+    "1": "Major effort or skills mismatch.",
+    "2": "Possible only with substantial scope reduction.",
+    "3": "Fits stated hours, skills and compute with limited margin.",
+    "4": "Fits with good margin and manageable skill gaps.",
+    "5": "Clearly fits hours, skills and compute with substantial margin."
+  },
+  "evidence_rule": "Cite only supplied evidence IDs. Every numeric score needs supporting evidence; otherwise return score=null and confidence=0. Distinguish descriptions from observed demand. Never infer absence of competitors or risks from missing records. Profile and a student estimate can inform feasibility/learning but do not replace external citations.",
+  "origin": "AI-assisted initial rubric; human calibration and held-out evaluation pending Phase 4."
+}
