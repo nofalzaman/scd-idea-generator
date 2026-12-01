@@ -97,8 +97,14 @@ def create_app(
     health_routes(app, "M1", ready)
 
     @app.get("/capabilities")
-    def capabilities() -> dict[str, str]:
-        return {"mode": settings.mode}
+    def capabilities() -> dict[str, Any]:
+        discover = False
+        if settings.mode == "real":
+            try:
+                discover = orchestrator.call("GET", "/capabilities").get("discover") is True
+            except HTTPException:
+                pass  # A rolling upgrade or unavailable backend must not enable a dead action.
+        return {"mode": settings.mode, "discover": discover}
 
     def user(request: Request) -> dict[str, str]:
         token = request.cookies.get(COOKIE)
