@@ -1,0 +1,44 @@
+{
+  "example_id": "FORMAT-ONLY-01",
+  "idea_id": "FORMAT-ONLY-IDEA",
+  "idea": {
+    "title": "API shortlist for student projects",
+    "text": "Build a searchable shortlist of public APIs for student project teams. This is an AI-authored hypothesis; the source does not establish customer demand.",
+    "niche": "general",
+    "target_customer": "University project teams",
+    "estimated_hours": 60.0
+  },
+  "profile": {
+    "skills": [
+      "python",
+      "typescript"
+    ],
+    "hours_per_week": 10.0,
+    "weeks_available": 12,
+    "team_size": 2,
+    "compute": "laptop",
+    "goal": "portfolio",
+    "interests": [
+      "developer tools"
+    ],
+    "user_id": "evaluation-example",
+    "version": 1
+  },
+  "dimension": "demand_pain",
+  "rubric_version": "demand_pain@v1",
+  "evidence": [
+    {
+      "evidence_id": "github:54346799#f3a0cf14262c273b",
+      "card_id": "github:54346799",
+      "quote": "A collective list of free APIs Public repository topics: api, apis, dataset, development, free, list, lists, open-source, public, public-api, public-apis, resources, software",
+      "source": "github",
+      "url": "https://github.com/public-apis/public-apis",
+      "retrieved_at": "2026-11-30T16:29:10.916742Z",
+      "independent_source": "apilayer.com",
+      "synthetic": false
+    }
+  ],
+  "origin": "ai_draft",
+  "draft": null,
+  "human": null
+}
