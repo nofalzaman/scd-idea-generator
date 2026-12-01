@@ -26,8 +26,10 @@ from shared.contracts import (
     Verdict,
     VerdictInput,
 )
+from shared.discovery import DiscoveryResult
 
 MODELS = (
+    DiscoveryResult,
     ApprovalInput,
     ClarificationInput,
     Credentials,
