@@ -853,7 +853,9 @@ export default function App() {
                   ? "Tell us what you bring, and what you have room for."
                   : view === "history"
                     ? "Revisit your ideas and the evidence behind each version."
-                    : "Put your idea to the test, with your time and goals in view."}
+                    : view === "discover"
+                      ? "Explore a direction with your skills, time and cited evidence in view."
+                      : "Put your idea to the test, with your time and goals in view."}
               </p>
             </div>
             {profile && (
