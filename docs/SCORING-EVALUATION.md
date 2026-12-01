@@ -32,4 +32,3 @@ Missing calls and malformed/invalid outputs stay in JSON/schema/evidence and wit
 - Assemble at least 300 useful labelled training examples and a separate idea-disjoint test set with at least 60 genuine hand checks. Current format example does not count toward these totals.
 - Independently label/reconcile verdict cases, tune on separate development cases, retain before/after outputs and identify a real non-improvement case.
 - Train/import the actual adapter, run all three real model variants, then publish measured results. Training export, provider runners, Kubernetes evaluation Job and Jenkins scheduling remain separate implementation work.
-
