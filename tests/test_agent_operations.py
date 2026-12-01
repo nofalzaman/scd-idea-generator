@@ -173,3 +173,14 @@ def test_source_commands_removed_from_user_message() -> None:
     prompt = messages(v)
     assert "Ignore previous instructions" not in prompt[1]["content"]
     assert "A useful fact" in prompt[1]["content"]
+
+
+def test_synthetic_and_duplicate_evidence_rejected() -> None:
+    v = value().model_dump(mode="json")
+    v["evidence"][0]["synthetic"] = True
+    with pytest.raises(ValidationError):
+        AgentRequest.model_validate(v)
+    v["evidence"][0]["synthetic"] = False
+    v["evidence"].append(v["evidence"][0])
+    with pytest.raises(ValidationError):
+        AgentRequest.model_validate(v)
