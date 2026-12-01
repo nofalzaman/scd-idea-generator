@@ -280,6 +280,12 @@ def test_cli_split_and_compare_bind_corpus_and_keep_missing_predictions(tmp_path
     result = json.loads(report.read_text(encoding="utf-8"))
     assert result["models"]["unavailable"]["missing"] == 1
     assert result["models"]["unavailable"]["mae_on_valid_numeric_pairs"] is None
+    frozen = split / "test.jsonl"
+    original_bytes = frozen.read_bytes()
+    frozen.write_bytes(original_bytes + b"\n")
+    with pytest.raises(ValueError, match="Frozen split files changed"):
+        main()
+    frozen.write_bytes(original_bytes)
     corpus.write_text(corpus.read_text(encoding="utf-8") + "\n")
     with pytest.raises(ValueError, match="same frozen corpus"):
         main()

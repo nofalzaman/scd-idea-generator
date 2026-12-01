@@ -413,6 +413,8 @@ def main() -> None:
                     "examples_sha256": hashlib.sha256(args.examples.read_bytes()).hexdigest(),
                     "reserved_sha256": hashlib.sha256(args.reserved_verdicts.read_bytes()).hexdigest(),
                     "corpus_sha256": corpus_sha,
+                    "train_sha256": hashlib.sha256((args.out / "train.jsonl").read_bytes()).hexdigest(),
+                    "test_sha256": hashlib.sha256((args.out / "test.jsonl").read_bytes()).hexdigest(),
                     "train_example_ids": [r.example_id for r in train],
                     "test_example_ids": [r.example_id for r in test],
                 },
@@ -425,6 +427,12 @@ def main() -> None:
         manifest = strict_json((args.split / "manifest.json").read_text(encoding="utf-8"))
         if manifest["corpus_sha256"] != corpus_sha:
             raise ValueError("Comparison must use the same frozen corpus snapshot as the split")
+        for name in ("train", "test"):
+            digest = hashlib.sha256((args.split / f"{name}.jsonl").read_bytes()).hexdigest()
+            if digest != manifest[f"{name}_sha256"]:
+                raise ValueError(
+                    "Frozen split files changed; add human reviews in a separate evaluation file"
+                )
         verify_held_out(
             rows, read_examples(args.split / "train.jsonl"), read_examples(args.split / "test.jsonl")
         )
