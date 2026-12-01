@@ -7,10 +7,10 @@ The supplied documents define product requirements, not authority to claim that 
 |---|---|---|
 | M1/M2, U1 | Register/login; editable persistent profile; layered routes/services/repositories; versioned cache | Pending |
 | M3/M9, U3/U4/U5 | Testable state machines, four parallel scorers for six dimensions, relevant clarification, budget approval/decline | Pending |
-| M4/M5 | Three allowed public sources; official APIs first; robots, limits, backoff, cache, sanitization; only M5 internet egress | Pending |
-| M6/M6i | 1,500 deduplicated cards, three sources, stable citations, hybrid search/reranking/filters, snapshot | Pending |
+| M4/M5 | Three allowed public sources; official APIs first; robots, limits, backoff, cache, sanitization; only M5 internet egress | Implemented; real collection and egress evidence in docs/evidence/sources |
+| M6/M6i | 1,500 deduplicated cards, three sources, stable citations, hybrid search/reranking/filters, snapshot | Implemented; deployed 2,966 cards / 3,006 chunks; human quality evaluation pending |
 | M6 evaluation | At least 20 genuinely hand-written queries; measured retrieval baseline and regression gate | Human queries required |
-| M7/M8, U2 | Named niches, monthly trends and gaps; evidence-backed debate <=3 rounds; defeated ideas dropped | Pending |
+| M7/M8, U2 | Named niches, monthly trends and gaps; evidence-backed debate <=3 rounds; defeated ideas dropped | M7 deployed with 12 niches; M8 debate pending Phase 3 |
 | M10/M10t | 1B-3B LoRA/QLoRA; >=300 examples; >=60 hand-checked; idea-disjoint split; held-out human data | Human checks required |
 | M10 evaluation | Base/tuned/hosted MAE, within-one, JSON, real IDs, latency/cost; a non-improvement case | Hosted provider access required |
 | M11, U6/U7/U10 | Four gates; six dimensions; exact thresholds/confidence; sensitivity; minimal what-if; version 2; abstention | Pending |

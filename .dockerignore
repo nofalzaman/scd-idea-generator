@@ -23,3 +23,7 @@ data/**
 kubeconfig*
 **/.env
 **/.env.*
+
+!data/snapshots/
+!data/snapshots/public-cards.jsonl
+!data/snapshots/public-cards.manifest.json

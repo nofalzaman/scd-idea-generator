@@ -1,0 +1,4 @@
+-r common.txt
+fastembed==0.9.1
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9

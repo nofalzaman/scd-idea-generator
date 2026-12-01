@@ -1,0 +1,8 @@
+{
+  "image_source_sha": "914e2a052dedcb0c79b055a5bd93f6b3757763ee",
+  "docker_network": "none",
+  "read_only": true,
+  "dimensions": 384,
+  "embedding": "bge-small-en-v1.5:5c3a5c6cd05440e40f541a03b4bf8a967a2fefaf042a411f6165a741edd87ff4",
+  "scope": "Actual offline model smoke; not a human-query quality benchmark"
+}
