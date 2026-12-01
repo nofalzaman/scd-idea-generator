@@ -61,3 +61,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-12-01: Nofal: AI-assisted separate M8/M12 services and module Dockerfiles. One bounded three-role round requires a pre-reserved allowance; attributed contradictions drop proposals, while unverified premises are withheld with missing-evidence reasons. Six new service-fixture tests passed. No integrated supervisor, cluster deployment, held-out semantic accuracy or complete Discover scenario is claimed.
 
 2026-12-01: Nofal: the first M8/M12 hosted scan run failed downloading the upstream Trivy database (mirror HTTP 429), while both module images built locally. Added the official GHCR/ECR/mirror fallback list and limited concurrent image jobs to four; CRITICAL findings and unavailable scans still fail the gate. Reference: https://trivy.dev/docs/dev/docs/configuration/db/ .
+
+2026-12-01: Nofal: the manifest validator release download failed with GitHub HTTP 618 before validation. Added bounded retries and connection/request timeouts to both official downloads; checksum verification and strict object validation remain mandatory. No failed check was overridden.

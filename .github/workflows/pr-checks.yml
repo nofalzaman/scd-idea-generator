@@ -167,8 +167,8 @@ jobs:
           persist-credentials: false
       - name: Fetch pinned official manifest validator and verify its checksum
         run: |
-          curl --fail --silent --show-error --location --output kubeconform-linux-amd64.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
-          curl --fail --silent --show-error --location --output CHECKSUMS https://github.com/yannh/kubeconform/releases/download/v0.8.0/CHECKSUMS
+          curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 15 --max-time 30 --output kubeconform-linux-amd64.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 15 --max-time 30 --output CHECKSUMS https://github.com/yannh/kubeconform/releases/download/v0.8.0/CHECKSUMS
           sha256sum --check --ignore-missing CHECKSUMS
           tar xzf kubeconform-linux-amd64.tar.gz kubeconform
       - name: Render exact SHA and validate all Kubernetes objects strictly
