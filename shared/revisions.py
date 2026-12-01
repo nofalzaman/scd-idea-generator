@@ -74,3 +74,8 @@ class ScoredEvaluation(Contract):
         if len({o.id for o in self.accepted_objections}) != len(self.accepted_objections):
             raise ValueError("Accepted objection IDs must be unique")
         return self
+
+
+class ChallengeEvaluation(Contract):
+    baseline: VerdictInput
+    objections: list[AcceptedObjection] = Field(max_length=30)
