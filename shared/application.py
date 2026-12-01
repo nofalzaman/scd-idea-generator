@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from shared.contracts import Contract, IdeaInput, Profile, Verdict
+from shared.discovery import DiscoveryResult
 
 Status = Literal[
     "QUEUED",
@@ -59,13 +60,18 @@ class RunUpdate(Contract):
     status: Status
     expected_status: Status
     result: Verdict | None = None
+    discovery: DiscoveryResult | None = None
     error: str | None = Field(default=None, max_length=1000)
     pending: dict[str, Any] | None = None
 
     @model_validator(mode="after")
     def valid_completion(self) -> "RunUpdate":
-        if self.status == "SUCCEEDED" and self.result is None:
-            raise ValueError("Succeeded runs require a validated verdict")
+        if self.result is not None and self.discovery is not None:
+            raise ValueError("A run cannot contain both a verdict and a discovery result")
+        if self.status == "SUCCEEDED" and self.result is None and self.discovery is None:
+            raise ValueError("Succeeded runs require a validated verdict or discovery result")
+        if self.status != "SUCCEEDED" and (self.result is not None or self.discovery is not None):
+            raise ValueError("Only succeeded runs can publish a final result")
         if self.status.startswith("WAITING_") and not self.pending:
             raise ValueError("Paused runs must specify the pending decision")
         return self
@@ -88,6 +94,7 @@ class RunSnapshot(Contract):
     status: Status
     input: RunCreate
     result: Verdict | None
+    discovery: DiscoveryResult | None = None
     error: str | None
     pending: dict[str, Any] | None
     created_at: datetime

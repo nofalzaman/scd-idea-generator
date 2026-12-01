@@ -166,6 +166,7 @@ class Repository:
             "status": record.status,
             "input": record.input,
             "result": record.result,
+            "discovery": record.discovery,
             "error": record.error,
             "pending": record.pending,
             "created_at": record.created_at.replace(tzinfo=UTC).isoformat(),
@@ -187,9 +188,11 @@ class Repository:
         }
         existing = self.run(user_id, run_id)
         result = value.result.model_dump(mode="json") if value.result else None
+        discovery = value.discovery.model_dump(mode="json") if value.discovery else None
         if existing["status"] == value.status:
             if (
                 existing["result"] != result
+                or existing["discovery"] != discovery
                 or existing["pending"] != value.pending
                 or existing["error"] != value.error
             ):
@@ -205,7 +208,28 @@ class Repository:
             run_id,
         ):
             raise HTTPException(422, "Verdict does not belong to this run/version")
+        if value.result and existing["input"]["kind"] != "validate":
+            raise HTTPException(
+                422, "Discover parents publish candidate lists, not a fabricated parent verdict"
+            )
+        if value.discovery and existing["input"]["kind"] != "discover":
+            raise HTTPException(422, "Validate runs publish a verdict, not a discovery result")
         with self.database.sessions.begin() as db:
+            if value.discovery:
+                for candidate in value.discovery.candidates:
+                    child = db.get(RunRecord, candidate.validation_run_id)
+                    if (
+                        child is None
+                        or child.user_id != user_id
+                        or child.id == run_id
+                        or child.input["kind"] != "validate"
+                        or child.status not in TERMINAL
+                        or child.input["profile"] != existing["input"]["profile"]
+                        or child.input["idea"] != candidate.idea.model_dump(mode="json")
+                    ):
+                        raise HTTPException(
+                            422, "Candidate validation must match this owner, idea and profile"
+                        )
             changed = db.scalar(
                 update(RunRecord)
                 .where(
@@ -213,7 +237,13 @@ class Repository:
                     RunRecord.user_id == user_id,
                     RunRecord.status == value.expected_status,
                 )
-                .values(status=value.status, result=result, pending=value.pending, error=value.error)
+                .values(
+                    status=value.status,
+                    result=result,
+                    discovery=discovery,
+                    pending=value.pending,
+                    error=value.error,
+                )
                 .returning(RunRecord.id)
             )
             if changed is None:
