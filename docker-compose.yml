@@ -120,6 +120,8 @@ services:
         condition: service_healthy
       validators:
         condition: service_healthy
+      ideation:
+        condition: service_healthy
   verdict:
     image: scd/verdict:${IMAGE_TAG:?Set the full commit SHA}
     build:
@@ -429,6 +431,72 @@ services:
     build:
       context: .
       dockerfile: services/validators/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      scorer:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: '1'
+  ideation:
+    image: scd/ideation:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/ideation/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      scorer:
+        condition: service_healthy
+      critic:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: '1'
+  critic:
+    image: scd/critic:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/critic/Dockerfile
       args:
         VCS_REF: ${IMAGE_TAG}
     environment:

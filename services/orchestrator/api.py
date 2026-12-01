@@ -157,6 +157,16 @@ def create_app(
 
     health_routes(app, "M3", ready)
 
+    @app.get("/capabilities", dependencies=[Depends(internal_auth(settings))])
+    def capabilities() -> dict[str, bool]:
+        try:
+            available = (
+                settings.mode == "real" and ready() and ideation.call("GET", "/ready")["status"] == "ready"
+            )
+        except HTTPException:
+            available = False
+        return {"discover": bool(available)}
+
     @app.post("/validate", status_code=202, dependencies=[Depends(internal_auth(settings))])
     def validate(value: RunCreate, tasks: BackgroundTasks) -> dict[str, Any]:
         if settings.mode != "fixture" and not ready():

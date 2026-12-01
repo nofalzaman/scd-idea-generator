@@ -1,0 +1,8 @@
+{
+  "scope": "Rolling upgrade checkpoint: new gateway and migrated store, old supervisor",
+  "ready_http": 200,
+  "capabilities": {
+    "mode": "real",
+    "discover": false
+  }
+}
