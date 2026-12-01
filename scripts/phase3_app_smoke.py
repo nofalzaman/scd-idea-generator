@@ -54,6 +54,7 @@ def main() -> None:
         for approved in (False, True):
             response = client.post(
                 "/validate",
+                headers={"Idempotency-Key": secrets.token_hex(16)},
                 json={
                     "title": "open source workflow automation n8n Activepieces Zapier",
                     "text": "A workflow helper connecting existing developer tools.",
