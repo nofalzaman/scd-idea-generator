@@ -1,3 +1,4 @@
+import { TraceDashboard } from "./TraceDashboard";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { api, apiBase } from "./api";
@@ -1196,6 +1197,7 @@ export default function App() {
           )}
           {view === "history" && (
             <>
+              <TraceDashboard key={user?.id} />
               <CompareIdeas ideas={history} />
               <section className="card">
                 <div className="section-top">
