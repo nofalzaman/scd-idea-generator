@@ -54,3 +54,9 @@ Illustration only, NOT a claim that Nofal has reviewed this example: the source 
 Read the source and rubric yourself before filling that object. Replace reviewer with the person who actually checked it. A numeric score is 0 through 5 (half points are allowed) and requires evidence. Null means evidence is insufficient; zero is a supported poor score, not a substitute for missing evidence. Leave human=null if no review has happened. The illustration's idea remains origin=ai_draft even after a real student reviews it: origin and review are different facts.
 
 The separate end-to-end verdict set concerns the entire idea and profile. Aoun and Nofal each record GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE independently, then reconcile disagreement with an explanation. That is separate from dimension scoring and is never model-training data.
+
+## Held-out review packet
+
+The 60 rows in [held-out-review-drafts.jsonl](../eval/scoring/held-out-review-drafts.jsonl) cover ten AI-drafted ideas and six dimensions per idea. Nofal can review HR01–HR05 and Aoun HR06–HR10. Each row includes three corpus excerpts selected by keyword and checked against the snapshot. Read the excerpts and the dimension rubric before filling the human object. Leave the score null if those excerpts cannot support a numeric label.
+
+Reserve every HR idea and its wording from training and tuning. Keep this packet as the original and make a separate reviewed copy under outputs/. When assembling the formal dataset, keep all HR ideas in the held-out partition and verify the final split before training. The packet is separate from the whole-idea verdict cases, which remain to be prepared.
