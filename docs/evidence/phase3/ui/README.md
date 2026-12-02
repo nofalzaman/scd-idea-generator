@@ -18,3 +18,8 @@ The API diagnostic in ../deployed-discover.json separately checks retry, approva
 - [Concrete edit](whatif-input.png): the saved 40-hour estimate and the new-version action. This shows the input view, not a challenge outcome or cache-hit event.
 
 These are student-supplied screenshots, preserved without editing. They do not show a submitted challenge or a cache hit. Those manual captures are still pending. The API diagnostic separately records those workflow paths.
+
+## Challenge and cache screenshots
+
+- [Challenge outcome](challenge-outcome.png) shows an unverified PR Ready challenge. The dimension had no supported numeric claim and the score was preserved.
+- [Retrieval cache hit](cache-hit.png) shows a live retrieval cache hit and a separate scoring cache miss while Validate was running.
