@@ -1,0 +1,43 @@
+{
+  "scope": "Actual local model attempt capture diagnostic",
+  "base": {
+    "run_id": "run_28f8a0ee6da7c868cc74e98183a214983fa1cfdf131a734826edf19a",
+    "verdict": "NO-GO"
+  },
+  "cache_hit_stages": [
+    "retrieval",
+    "verdict"
+  ],
+  "cache_scope": "Retrieval/verdict verified live; valid-score reuse covered by fixtures, not claimed for this base-model run",
+  "whatif": {
+    "run_id": "run_3699c24384211bc0633f61fc26e8c45ba35ae2599bbad3a9dfc9fadf",
+    "version": 2,
+    "verdict": "INSUFFICIENT_EVIDENCE",
+    "retry_same_run": true
+  },
+  "challenge": {
+    "run_id": "run_95bc4d05ce5f58f1ebbdfcafc92c344a875c374827a3018886c0c6ba",
+    "version": 3,
+    "outcome": {
+      "status": "unverified",
+      "dimension": "demand_pain",
+      "objection": "This unsupported objection supplies no fact contradicting the cited source.",
+      "reason": "No supported numeric claim exists in this dimension; no score was reduced",
+      "evidence_ids": [
+        "ycombinator:zapier#94bd6bfddbf5d765"
+      ]
+    },
+    "scores_unchanged": true
+  },
+  "original_unchanged": true,
+  "history_versions": [
+    1,
+    2,
+    3
+  ],
+  "comparison_dimensions": 6,
+  "credentials": "Generated in memory and omitted",
+  "stored_llm_calls": 8,
+  "calls_with_prompt": 8,
+  "calls_with_raw_response": 8
+}
