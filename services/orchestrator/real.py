@@ -185,6 +185,11 @@ class ValidateWorkflow:
                         "input": {"method": "POST", "path": path, "body": body, "params": None},
                         "output": output,
                     }
+                    if isinstance(output, dict):
+                        for field in ("tokens_in", "tokens_out"):
+                            measured = output.get(field)
+                            if type(measured) is int and measured >= 0:
+                                record[field] = measured
                     self.trace_sink.call("POST", "/trace", record)
                 except HTTPException as failure:
                     logger.warning(
@@ -385,7 +390,9 @@ class ValidateWorkflow:
                             "reserved_tokens_upper_bound": reservation,
                         },
                     )
-                    result = self.validators.call("POST", "/validate", request.model_dump(mode="json"))
+                    result = self.recorded_call(
+                        run, self.validators, "validators", "/validate", request.model_dump(mode="json")
+                    )
                 else:
                     result = reused
                 scores = [DimensionScore.model_validate(s) for s in result["scores"]]

@@ -126,7 +126,7 @@ class ChallengeWorkflow:
                     {"evidence_ids": objection.evidence_ids},
                 )
                 reply = AgentReply.model_validate(
-                    self.critic.call("POST", "/check", value.model_dump(mode="json"))
+                    flow.recorded_call(run, self.critic, "critic", "/check", value.model_dump(mode="json"))
                 )
                 if reply.tokens_in + reply.tokens_out > reservation:
                     raise ValueError("Critic exceeded reserved model use")
