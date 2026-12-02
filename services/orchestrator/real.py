@@ -146,6 +146,51 @@ class ValidateWorkflow:
         except HTTPException as error:
             logger.warning("Trace sink unavailable for run %s (%s)", run["run_id"], error.status_code)
 
+    def recorded_call(
+        self, run: dict[str, Any], service: Service, tool: str, path: str, body: dict[str, Any]
+    ) -> Any:
+        started = time.perf_counter()
+        error = None
+        output = None
+        try:
+            output = service.call("POST", path, body)
+            return output
+        except HTTPException as failure:
+            error = "timeout" if failure.status_code == 504 else "unavailable"
+            raise
+        finally:
+            elapsed = (time.perf_counter() - started) * 1000
+            if self.trace_sink is not None:
+                try:
+                    saved = self.store.call(
+                        "POST",
+                        f"/runs/{run['run_id']}/events",
+                        {
+                            "kind": "tool",
+                            "agent": tool,
+                            "message": "Service call completed",
+                            "data": {"latency_ms": elapsed, "error": error},
+                        },
+                        {"user_id": run["user_id"]},
+                    )
+                    record = {
+                        "user_id": run["user_id"],
+                        "run_id": run["run_id"],
+                        "step_id": saved["sequence"],
+                        "agent": tool,
+                        "tool": tool,
+                        "kind": "tool_call",
+                        "latency_ms": elapsed,
+                        "error": error,
+                        "input": {"method": "POST", "path": path, "body": body, "params": None},
+                        "output": output,
+                    }
+                    self.trace_sink.call("POST", "/trace", record)
+                except HTTPException as failure:
+                    logger.warning(
+                        "Call trace unavailable for run %s (%s)", run["run_id"], failure.status_code
+                    )
+
     def update(self, run: dict[str, Any], status: str, expected: str = "RUNNING", **fields: Any) -> Any:
         return self.store.call(
             "PUT",
@@ -241,7 +286,7 @@ class ValidateWorkflow:
                     except (ValueError, KeyError, TypeError):
                         found = None
                 if found is None:
-                    found = self.kb.call("POST", "/search", query)
+                    found = self.recorded_call(run, self.kb, "kb", "/search", query)
                     if metadata and found.get("snapshot") == metadata["kb"]["snapshot"]:
                         self.remember("retrieval", query, profile, metadata, found)
                 context["snapshot"] = found.get("snapshot")
@@ -430,7 +475,9 @@ class ValidateWorkflow:
                     verdict = None
             if verdict is None:
                 verdict = Verdict.model_validate(
-                    self.verdict.call("POST", "/verdict", value.model_dump(mode="json"))
+                    self.recorded_call(
+                        run, self.verdict, "verdict", "/verdict", value.model_dump(mode="json")
+                    )
                 )
                 if (
                     cacheable_verdict
