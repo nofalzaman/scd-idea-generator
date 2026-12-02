@@ -173,6 +173,49 @@ class ValidateWorkflow:
                         },
                         {"user_id": run["user_id"]},
                     )
+                    trace_output = output
+                    if tool == "validators" and isinstance(output, dict):
+                        agents = output.get("agents", {})
+                        for role, reply in agents.items():
+                            for attempt in reply.get("call_history", []):
+                                step = self.store.call(
+                                    "POST",
+                                    f"/runs/{run['run_id']}/events",
+                                    {"kind": "agent", "agent": role, "message": "Model attempt recorded"},
+                                    {"user_id": run["user_id"]},
+                                )
+                                self.trace_sink.call(
+                                    "POST",
+                                    "/trace",
+                                    {
+                                        "user_id": run["user_id"],
+                                        "run_id": run["run_id"],
+                                        "step_id": step["sequence"],
+                                        "parent_step": saved["sequence"],
+                                        "agent": role,
+                                        "tool": "ollama",
+                                        "kind": "llm_call",
+                                        "input": {
+                                            k: attempt[k]
+                                            for k in ("messages", "parameters", "response_format")
+                                        },
+                                        "output": {
+                                            "raw_response": attempt["raw_response"],
+                                            "validation_error": attempt["error"],
+                                        },
+                                        "model": attempt["model"],
+                                        "versions": {"prompt": attempt["prompt_version"]},
+                                        "latency_ms": attempt["latency_ms"],
+                                        "retries": attempt["attempt"] - 1,
+                                    },
+                                )
+                        trace_output = {
+                            **output,
+                            "agents": {
+                                role: {k: v for k, v in reply.items() if k != "call_history"}
+                                for role, reply in agents.items()
+                            },
+                        }
                     record = {
                         "user_id": run["user_id"],
                         "run_id": run["run_id"],
@@ -183,7 +226,7 @@ class ValidateWorkflow:
                         "latency_ms": elapsed,
                         "error": error,
                         "input": {"method": "POST", "path": path, "body": body, "params": None},
-                        "output": output,
+                        "output": trace_output,
                     }
                     if isinstance(output, dict):
                         for field in ("tokens_in", "tokens_out"):

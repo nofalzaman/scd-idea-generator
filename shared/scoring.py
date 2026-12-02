@@ -39,6 +39,7 @@ class ScoreReply(Contract):
     fallback: Literal["not_needed", "unavailable"] = "not_needed"
     error: str | None = None
     validation_errors: list[str] = Field(default_factory=list, max_length=2)
+    call_history: list[dict[str, Any]] = Field(default_factory=list, max_length=2)
 
 
 def abstain(value: ScoreRequest, reason: str, model: str = "unavailable") -> list[DimensionScore]:

@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -84,7 +85,29 @@ class LocalScorer:
         prompt = messages(value)
         tokens_in = tokens_out = 0
         failures = []
+        history: list[dict[str, Any]] = []
+
+        def observation(
+            error: str | None, attempt: int, raw: dict[str, Any], started: float
+        ) -> dict[str, Any]:
+            return {
+                "attempt": attempt + 1,
+                "model": self.model,
+                "prompt_version": PROMPT_VERSION,
+                "messages": prompt,
+                "response_format": self.schema(value),
+                "parameters": {"temperature": 0, "seed": 42, "num_predict": 700, "num_ctx": 8192},
+                "raw_response": raw["message"].get("content")
+                if isinstance(raw.get("message"), dict)
+                else None,
+                "latency_ms": (time.perf_counter() - started) * 1000,
+                "error": error,
+            }
+
         for attempt in range(2):
+            started = time.perf_counter()
+            raw: dict[str, Any] = {}
+
             try:
                 with httpx.Client(
                     base_url=self.url, timeout=90, trust_env=False, transport=self.transport
@@ -100,7 +123,10 @@ class LocalScorer:
                         },
                     )
                 response.raise_for_status()
-                raw = response.json()
+                payload = response.json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Invalid provider envelope")
+                raw = payload
                 tokens_in += max(0, int(raw.get("prompt_eval_count", 0)))
                 tokens_out += max(0, int(raw.get("eval_count", 0)))
                 document = json.loads(raw["message"]["content"])
@@ -141,8 +167,13 @@ class LocalScorer:
                     )
                     scores.append(score)
                 validate_scores(value, scores)
+                history.append(observation(None, attempt, raw, started))
                 return ScoreReply(
-                    scores=scores, attempts=attempt + 1, tokens_in=tokens_in, tokens_out=tokens_out
+                    scores=scores,
+                    attempts=attempt + 1,
+                    tokens_in=tokens_in,
+                    tokens_out=tokens_out,
+                    call_history=history,
                 )
             except (httpx.HTTPError, ValueError, KeyError, TypeError, ValidationError) as error:
                 # Retry at most once; never feed invalid model text back as instructions.
@@ -164,6 +195,7 @@ class LocalScorer:
                     code = "provider_error"
                 elif isinstance(error, json.JSONDecodeError):
                     code = "invalid_json"
+                history.append(observation(code, attempt, raw, started))
                 failures.append(code)
                 continue
         return ScoreReply(
@@ -176,6 +208,7 @@ class LocalScorer:
             fallback="unavailable",
             error="No valid evidence-backed model output; no hosted provider configured",
             validation_errors=failures,
+            call_history=history,
         )
 
     @staticmethod

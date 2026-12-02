@@ -139,6 +139,26 @@ def test_second_valid_output_is_accepted_without_replaying_invalid_text() -> Non
     assert "bad private response" not in json.dumps(calls[1])
 
 
+def test_attempt_history_retains_invalid_output_and_exact_prompt() -> None:
+    value = request()
+
+    def reply(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, json={"message": {"content": "{invalid"}, "prompt_eval_count": 10, "eval_count": 2}
+        )
+
+    result = LocalScorer("http://fixture", "fixture-base", httpx.MockTransport(reply)).score(value)
+    assert len(result.call_history) == 2
+    assert [r["attempt"] for r in result.call_history] == [1, 2]
+    assert all(
+        r["raw_response"] == "{invalid"
+        and r["error"] == "invalid_json"
+        and r["messages"] == messages(value)
+        and r["latency_ms"] >= 0
+        for r in result.call_history
+    )
+
+
 def test_empty_evidence_skips_provider_entirely() -> None:
     value = request().model_copy(update={"evidence": []})
     calls = []
