@@ -1,5 +1,6 @@
 """Persisted Validate checkpoints; external facts are never replaced with fixtures."""
 
+import logging
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -15,6 +16,8 @@ from shared.revisions import ScoredEvaluation
 from shared.runtime import Service
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
+logger = logging.getLogger(__name__)
+
 
 class ValidateWorkflow:
     def __init__(
@@ -26,10 +29,12 @@ class ValidateWorkflow:
         token_budget: int = 80000,
         hard_token_limit: int = 200000,
         cache: Cache | None = None,
+        trace_sink: Service | None = None,
     ):
         self.store, self.verdict, self.kb, self.validators = store, verdict, kb, validators
         self.token_budget, self.hard_token_limit = token_budget, hard_token_limit
         self.cache = cache
+        self.trace_sink = trace_sink
 
     def cached(
         self,
@@ -108,7 +113,7 @@ class ValidateWorkflow:
     def event(
         self, run: dict[str, Any], kind: str, agent: str, message: str, data: dict[str, Any] | None = None
     ) -> None:
-        self.store.call(
+        saved = self.store.call(
             "POST",
             f"/runs/{run['run_id']}/events",
             {
@@ -119,6 +124,27 @@ class ValidateWorkflow:
             },
             {"user_id": run["user_id"]},
         )
+
+        if self.trace_sink is None:
+            return
+        details = data or {}
+        record = {
+            "user_id": run["user_id"],
+            "run_id": run["run_id"],
+            "step_id": saved["sequence"],
+            "agent": agent,
+            "kind": "decision",
+            "output": {"event_kind": kind},
+        }
+        if kind == "cache" and isinstance(details.get("hit"), bool):
+            record["cache_hit"] = details["hit"]
+            stage = details.get("stage")
+            if stage in ("retrieval", "scores", "verdict"):
+                record["output"]["stage"] = stage
+        try:
+            self.trace_sink.call("POST", "/trace", record)
+        except HTTPException as error:
+            logger.warning("Trace sink unavailable for run %s (%s)", run["run_id"], error.status_code)
 
     def update(self, run: dict[str, Any], status: str, expected: str = "RUNNING", **fields: Any) -> Any:
         return self.store.call(

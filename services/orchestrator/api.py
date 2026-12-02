@@ -133,6 +133,8 @@ def create_app(
     validators = validators or ServiceClient(
         settings.urls.get("validators", "http://validators:8000"), settings.service_token, timeout=225
     )
+    trace_url = os.environ.get("AGENTOPS_URL")
+    trace_sink = ServiceClient(trace_url, settings.service_token, timeout=0.75) if trace_url else None
     real = ValidateWorkflow(
         store,
         verdict,
@@ -140,6 +142,7 @@ def create_app(
         validators,
         token_budget=int(os.environ.get("RUN_TOKEN_BUDGET", "80000")),
         cache=RedisCache(settings.redis_url) if settings.redis_url else None,
+        trace_sink=trace_sink,
     )
     ideation = ideation or ServiceClient(
         settings.urls.get("ideation", "http://ideation:8000"), settings.service_token, timeout=600
