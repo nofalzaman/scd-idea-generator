@@ -1,0 +1,8 @@
+{
+  "status": "SUCCEEDED",
+  "trace_records": 5,
+  "metrics_records": 5,
+  "foreign_owner_denied": true,
+  "anonymous_denied": true,
+  "scope": "Actual local UI-proxy diagnostic with artificial account"
+}

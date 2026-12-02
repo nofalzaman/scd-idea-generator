@@ -21,18 +21,24 @@ from shared.application import (
     StartRunReply,
 )
 from shared.contracts import IdeaInput, Profile, ProfileInput
-from shared.revisions import ChallengeInput, WhatIfInput
+from shared.revisions import ChallengeInput, RunIdentifier, WhatIfInput
 from shared.runtime import Service, ServiceClient, Settings, health_routes
 
 COOKIE = "idea_session"
 
 
 def create_app(
-    settings: Settings | None = None, store: Service | None = None, orchestrator: Service | None = None
+    settings: Settings | None = None,
+    store: Service | None = None,
+    orchestrator: Service | None = None,
+    agentops: Service | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env("gateway")
     store = store or ServiceClient(settings.urls["store"], settings.service_token)
     orchestrator = orchestrator or ServiceClient(settings.urls["orchestrator"], settings.service_token)
+    agentops = agentops or ServiceClient(
+        settings.urls.get("agentops", "http://agentops:8000"), settings.service_token
+    )
     app = FastAPI(title="Idea Generator: public gateway")
     limiter = Limiter(settings.redis_url)
     app.state.limiter = limiter
@@ -230,6 +236,21 @@ def create_app(
         return StreamingResponse(
             stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
         )
+
+    @app.get("/runs/{run_id}/trace")
+    def trace(
+        run_id: RunIdentifier,
+        current: Annotated[dict[str, str], Depends(user)],
+        after: int = Query(default=0, ge=0),
+    ) -> Any:
+        store.call("GET", f"/runs/{run_id}", params={"user_id": current["id"]})
+        return agentops.call(
+            "GET", f"/runs/{run_id}/trace", params={"user_id": current["id"], "after": after}
+        )
+
+    @app.get("/metrics")
+    def agent_metrics(current: Annotated[dict[str, str], Depends(user)]) -> Any:
+        return agentops.call("GET", "/metrics", params={"user_id": current["id"]})
 
     @app.get("/runs/{run_id}/evaluation")
     def evaluation(run_id: str, current: Annotated[dict[str, str], Depends(user)]) -> Any:

@@ -154,6 +154,7 @@ class DiscoverWorkflow:
                     token_budget=max(0, flow.token_budget - context["spent_reservation"]),
                     hard_token_limit=remaining,
                     cache=flow.cache,
+                    trace_sink=flow.trace_sink,
                 )
                 if child["status"] == "QUEUED":
                     flow.event(
