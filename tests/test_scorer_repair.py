@@ -64,11 +64,12 @@ def test_gemini_forwards_server_repair_turn(monkeypatch):
             "POST",
             "http://fixture",
             json={
+                "format": {"type": "object"},
                 "messages": [
                     {"role": "system", "content": "System rules"},
                     {"role": "user", "content": "Original untrusted evidence"},
                     {"role": "user", "content": "Fixed server feedback"},
-                ]
+                ],
             },
         )
     )

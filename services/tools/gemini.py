@@ -54,6 +54,7 @@ class GeminiTransport(httpx.BaseTransport):
                 "temperature": 0,
                 "maxOutputTokens": 700,
                 "responseMimeType": "application/json",
+                "responseJsonSchema": value["format"],
             },
         }
         try:
