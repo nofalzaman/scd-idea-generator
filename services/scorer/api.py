@@ -214,7 +214,10 @@ class LocalScorer:
                     code = "provider_error"
                 elif isinstance(error, json.JSONDecodeError):
                     code = "invalid_json"
-                history.append(observation(code, attempt, raw, started))
+                observed = observation(code, attempt, raw, started)
+                if isinstance(error, httpx.HTTPStatusError):
+                    observed["provider_status"] = error.response.status_code
+                history.append(observed)
                 failures.append(code)
                 if isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 429:
                     break

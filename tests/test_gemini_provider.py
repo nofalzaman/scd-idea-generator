@@ -53,6 +53,7 @@ def test_gemini_adapter_validates_outputs_and_hides_provider_errors(monkeypatch,
         assert result.error is None and result.tokens_in == 20
     else:
         assert result.error and all(s.score is None for s in result.scores)
+        assert result.call_history[0]["provider_status"] == 429
 
 
 def test_scorer_fallback_combines_usage_without_local_identity_on_hosted_scores(monkeypatch):
