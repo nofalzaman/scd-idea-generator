@@ -1,0 +1,112 @@
+{
+  "scope": "Human-checked held-out examples only; absent/invalid outputs remain in rate denominators",
+  "models": {
+    "scd-qwen-base:experiment-v1": {
+      "expected": 60,
+      "missing": 0,
+      "valid_json_rate": 0.6666666666666666,
+      "valid_schema_rate": 0.6666666666666666,
+      "valid_evidence_response_rate": 0.6666666666666666,
+      "real_evidence_id_share": 1.0,
+      "numeric_human_labels": 13,
+      "scored_numeric_pairs": 2,
+      "numeric_coverage": 0.15384615384615385,
+      "mae_on_valid_numeric_pairs": 0.0,
+      "within_one_all_numeric_labels": 0.15384615384615385,
+      "abstentions": 30,
+      "human_abstentions": 47,
+      "correct_abstention_rate": 0.5319148936170213,
+      "mean_latency_ms_observed": 3674.9514183344822,
+      "total_cost_usd_observed": null,
+      "cost_measurements": 0,
+      "cost_per_expected_score_usd": null,
+      "complete": true
+    },
+    "scd-qwen-tuned:experiment-v1": {
+      "expected": 60,
+      "missing": 0,
+      "valid_json_rate": 0.9,
+      "valid_schema_rate": 0.9,
+      "valid_evidence_response_rate": 0.9,
+      "real_evidence_id_share": 1.0,
+      "numeric_human_labels": 13,
+      "scored_numeric_pairs": 8,
+      "numeric_coverage": 0.6153846153846154,
+      "mae_on_valid_numeric_pairs": 1.0,
+      "within_one_all_numeric_labels": 0.46153846153846156,
+      "abstentions": 18,
+      "human_abstentions": 47,
+      "correct_abstention_rate": 0.3829787234042553,
+      "mean_latency_ms_observed": 2387.5506516662426,
+      "total_cost_usd_observed": null,
+      "cost_measurements": 0,
+      "cost_per_expected_score_usd": null,
+      "complete": true
+    },
+    "gemini-3.5-flash-lite": {
+      "expected": 60,
+      "missing": 0,
+      "valid_json_rate": 1.0,
+      "valid_schema_rate": 1.0,
+      "valid_evidence_response_rate": 1.0,
+      "real_evidence_id_share": 1.0,
+      "numeric_human_labels": 13,
+      "scored_numeric_pairs": 0,
+      "numeric_coverage": 0.0,
+      "mae_on_valid_numeric_pairs": null,
+      "within_one_all_numeric_labels": 0.0,
+      "abstentions": 54,
+      "human_abstentions": 47,
+      "correct_abstention_rate": 0.8723404255319149,
+      "mean_latency_ms_observed": 2053.0485783330128,
+      "total_cost_usd_observed": null,
+      "cost_measurements": 0,
+      "cost_per_expected_score_usd": null,
+      "complete": true
+    }
+  },
+  "evaluation_scope": "Same 60 reserved inputs, after prompt/rubric calibration. Not an untouched final test.",
+  "release_ready": false,
+  "limitations": [
+    "Incomplete training score-level coverage",
+    "No independent whole-idea verdict labels or reconciliation yet",
+    "Tuned abstention correctness regressed",
+    "Costs unverified",
+    "Some outputs fail exact support or confidence expectations despite schema-guided decoding"
+  ],
+  "non_improvement_cases": [
+    {
+      "example_id": "HR01-demand_pain",
+      "idea_id": "HR01",
+      "dimension": "demand_pain",
+      "human_score": null,
+      "human_reason": "The excerpts are descriptions of existing tools or posts, not complaints or requests from introductory programming students, so no recurring problem is shown.",
+      "base_score": null,
+      "tuned_score": 3.0,
+      "tuned_reason": "The provided evidence mentions an official Python library for the OpenAI API repository topics including 'openai' and 'python', indicating a recurring problem of searching exercises.",
+      "interpretation": "Tuning changed a human-correct abstention into a numeric score; non-improvement case."
+    },
+    {
+      "example_id": "HR02-demand_pain",
+      "idea_id": "HR02",
+      "dimension": "demand_pain",
+      "human_score": null,
+      "human_reason": "The excerpts are descriptions of existing tools or posts, not complaints or requests from student frontend component-library teams, so no recurring problem is shown.",
+      "base_score": null,
+      "tuned_score": 2.0,
+      "tuned_reason": "The provided evidence mentions Lexical as an extensible text editor framework with accessibility features but does not provide independent accounts of recurring pain or severe problems.",
+      "interpretation": "Tuning changed a human-correct abstention into a numeric score; non-improvement case."
+    },
+    {
+      "example_id": "HR02-competition",
+      "idea_id": "HR02",
+      "dimension": "competition",
+      "human_score": null,
+      "human_reason": "The excerpts describe adjacent tools, not direct competitors for this idea, and there is no coverage showing the competitor landscape. Adjacency or absence cannot be scored.",
+      "base_score": null,
+      "tuned_score": 2.0,
+      "tuned_reason": "The provided evidence mentions Lexical as an extensible text editor framework with accessibility features but does not provide direct competitors for the specific student frontend component libraries.",
+      "interpretation": "Tuning changed a human-correct abstention into a numeric score; non-improvement case."
+    }
+  ]
+}

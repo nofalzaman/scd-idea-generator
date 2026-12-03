@@ -1,0 +1,11 @@
+{
+  "model": "scd-qwen-base:experiment-v1",
+  "model_digest": "030d30545bfdaefb89bdfd76f0ea9cac780e510db11846dbe1a57649f24d6c07",
+  "gguf_sha256": "fe0eefad2a01e1cf1726e2b05d582a2b3fac55471334e7a7cbe71106fc8abd0a",
+  "quantization": "Q8_0",
+  "converter_repository": "https://github.com/ggml-org/llama.cpp",
+  "converter_revision": "8c9895f1b54f712dcb8b06c4b0d80415952fa8a2",
+  "modelfile_sha256": "e53346013bd14d8aab9e8ce701582c1db9e8a637be4f453454e33b2efac639a3",
+  "release_ready": false,
+  "scope": "Isolated local experiment; default student-facing model unchanged"
+}

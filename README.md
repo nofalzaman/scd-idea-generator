@@ -22,8 +22,8 @@ py -3.12 -m venv .venv
 ```
 
 Deployment target: a local Kubernetes namespace `idea-validator` with an enforcing CNI. Compose is for
-development. Service and image commands are added as each implementation is verified; this initial
-bootstrap is not a running product or a completed assignment.
+development. The integrated dev branch has a running local deployment; final release acceptance and
+the reviewed dev-to-main promotion remain pending.
 
 ## Implementation and evidence
 
@@ -37,13 +37,19 @@ workflows, controlled source access, models and all Docker/Kubernetes/Jenkins wo
 Use issue-linked Conventional Commits and merge PRs into `dev`; promote to `main` only through the
 reviewed release PR. Cross-account automated reviews are labelled AI-assisted, with human sign-off separate.
 
-Never commit secrets, downloaded model weights, private source data or generated test results as measured evidence.
+Never commit secrets, downloaded model weights or private source data. Never present synthetic fixtures as measured evidence.
 Synthetic fixtures are labelled. Human-written queries, hand-checked labels and signatures must come from the students.
 
 ## Student interface
 
-The initial UI supports account sessions, editable profiles, Validate, cited verdict cards, retained event activity and owned history. During phase one, the deployed workflow is explicitly synthetic; it is not market research. See [local platform commands](docs/LOCAL-PLATFORM.md).
+The UI supports account sessions, editable profiles, Validate and Discover, approval/clarification decisions, cited verdict cards, challenge, applied what-if versions, six-dimension comparisons and owned history. Actual missing-evidence and cache/challenge screenshots are retained. See [local platform commands](docs/LOCAL-PLATFORM.md).
 
 With the gateway forwarded to localhost:18090, run `npm ci` and `npm run dev` in `services/ui`, then open the printed local URL. The browser uses the runtime `/api` base through its proxy; no model/source key or internal service address goes into the client. `npm run lint`, `npm run generate:check`, `npm run build` and `npm test` validate the UI.
 
-Discover, approvals, challenge, applied what-if version 2, comparisons and real model-backed evidence remain in their workstreams. Source data and human/model evaluation results are not substituted with the fixture.
+## Current evaluation and release status
+
+The public corpus contains more than 1,500 deduplicated cards from three sources, and retrieval is checked against 20 student-supplied questions. Nofal completed a real two-epoch Qwen2.5-1.5B QLoRA experiment with 300 AI-labelled dimension examples, keeping all 60 reviewed scoring rows separate. Both base and tuned models were imported into Ollama; an isolated M10 container served the tuned model and could not reach public HTTPS.
+
+[The actual three-model results](docs/LOCAL-FINETUNING.md) are mixed: tuning improved output validity and numeric coverage but worsened correct abstention. Training score-level coverage is incomplete. The experiment is **not release-ready**, and the student-facing default model has not been replaced. Useful Discover recommendations and some full acceptance scenarios remain unverified.
+
+[Jenkins delivery](docs/JENKINS-DELIVERY.md) has a passing 15-image preview and an actual non-main deployment rejection. Main-SHA registry publication, release deployment/smoke and the final report/signatures remain pending. The [separate whole-idea verdict packet](docs/VERDICT-REVIEW.md) needs Aoun and Nofal's independent decisions and reconciliation before verdict tuning/matrices. These human decisions are distinct from the completed 60 dimension reviews.

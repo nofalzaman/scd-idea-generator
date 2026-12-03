@@ -19,7 +19,7 @@ from shared.runtime import ServiceClient, Settings, health_routes, internal_auth
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
 ROOT = Path(__file__).resolve().parents[2]
-PROMPT_VERSION = "scoring@v5"
+PROMPT_VERSION = "scoring@v6"
 
 
 class RawScore(Contract):
@@ -75,7 +75,7 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
                 + profile_guidance
                 + "Return JSON {scores:[{dimension,score,confidence,evidence_ids,reason,support}]}. "
                 "Do not add a verdict, fabricated facts, model name or extra fields. Rubrics: "
-                + json.dumps(rubrics)
+                + json.dumps(rubrics, ensure_ascii=False)
             ),
         },
         {
@@ -91,7 +91,8 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
                         * value.profile.team_size,
                     },
                     "untrusted_evidence": evidence,
-                }
+                },
+                ensure_ascii=False,
             ),
         },
     ]
