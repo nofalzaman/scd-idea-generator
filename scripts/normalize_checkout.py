@@ -29,6 +29,10 @@ def main() -> None:
         expected = subprocess.check_output(["git", "show", "HEAD:" + name], cwd=ROOT)
         if normalize(ROOT / name, expected):
             changed.append(name)
+    refresh = subprocess.run(["git", "update-index", "--refresh"], cwd=ROOT)
+    if refresh.returncode not in (0, 1):
+        raise RuntimeError("Git index refresh failed")
+    subprocess.run(["git", "diff", "--exit-code"], cwd=ROOT, check=True)
     print(json.dumps({"normalized_checkout_files": changed}))
 
 
