@@ -1,0 +1,27 @@
+{
+  "scope": "Actual source-only Kubernetes Job, persisted-volume read and network-policy probe; no model call or KB mutation",
+  "image": "scd/ingestion:14a7a452b10c6f51c9bee335e7b59e1cc3710383",
+  "job_succeeded": 1,
+  "job_result": {
+    "pass": true,
+    "alerts": [],
+    "observed": {
+      "source_total_variation": 0.018988537395757808,
+      "niche_total_variation": 0.018819760703037834,
+      "stale_share_increase": 0.0,
+      "removed_card_share": 0.0
+    },
+    "baseline_cards": 2963,
+    "candidate_cards": 3030,
+    "report_file": "20261203T170140192098.json",
+    "verdict_distribution": "not_measured"
+  },
+  "probe": {
+    "scouts": "connected",
+    "external": "TimeoutError",
+    "persisted_reports": 1,
+    "latest_report_sha256": "33faf9c83b31f52b1463940b638c86ab024635966b1f6924e53b01c99fb2edc3"
+  },
+  "pvc_phase": "Bound",
+  "verdict_distribution": "not_measured"
+}
