@@ -5,7 +5,8 @@
     "source_total_variation": 0.15,
     "niche_total_variation": 0.2,
     "stale_share_increase": 0.1,
-    "removed_card_share": 0.1
+    "removed_card_share": 0.1,
+    "verdict_total_variation": 0.15
   },
   "as_of": "2026-12-03T00:00:00+00:00",
   "baseline": {
@@ -18528,6 +18529,10 @@
   "alerts": [],
   "pass": true,
   "scope": "Source-snapshot drift indicators only; not retrieval accuracy or market trends. Freshness measures fetch age, not publication age. Niche tags have equal per-card weight.",
+  "verdict_distribution": {
+    "status": "not_measured",
+    "reason": "Paired fixed-case verdict outputs not supplied"
+  },
   "input_sha256": {
     "baseline": "8689c83f0fca8e74aebc90b2be0da1ef6af9261a7106974098d69ea7656657e3",
     "candidate": "13bae9adb312595f3ed7cee94f7d30edba16a903e63025cf36f6ce7023ebb335"
