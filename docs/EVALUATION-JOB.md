@@ -1,0 +1,19 @@
+# Restricted Kubernetes model evaluation
+
+The evaluation module has its own non-root, multistage, SHA-labelled image at jobs/evaluation/Dockerfile. It runs the installed Qwen base and tuned models sequentially on the frozen 60 reviewed inputs and compares each with its actual experimental baseline. Human score labels are used locally for metrics and are never included in model requests. No hosted API key is mounted and no Gemini request is made.
+
+The CronJob template is suspended by default. A named Job can be launched after verification; each execution creates a new output directory on the evaluation-reports PVC and refuses to overwrite one. A provider/identity/input failure is retained as failed, and no absent model result is invented. The report always keeps release_ready=false: no-regression against a limited experimental baseline is not release acceptance. Full whole-idea verdict evaluation still requires independent human labels and reconciliation.
+
+NetworkPolicy allows only private laptop Ollama TCP 11434; namespace DNS is permitted separately. There is no ingress rule, service-account token, public internet route or registry/API credential in the Pod. The container has a read-only root filesystem, a bounded temporary volume and a writable report PVC. Resource settings are initial bounds, not claimed measured load-test sizing.
+
+From this repository, build the evaluation image using the exact clean commit SHA, load it into the scd-idea-generator minikube profile, then replace COMMIT_SHA in k8s/evaluation.yaml before applying it to idea-validator. Preview with --dry-run=server first. Use a new Job name for every run:
+
+```powershell
+kubectl --context scd-idea-generator -n idea-validator create job --from=cronjob/model-evaluation model-eval-YOUR_UNIQUE_RUN
+kubectl --context scd-idea-generator -n idea-validator get job model-eval-YOUR_UNIQUE_RUN
+kubectl --context scd-idea-generator -n idea-validator logs job/model-eval-YOUR_UNIQUE_RUN --tail=90
+```
+
+Do not unsuspend automatic runs until the intended experiment is reviewed. The Jenkins nightly job separately runs real local models with a unique build-number output path, followed by the human-query retrieval baseline. Actual native Jenkins run 1 passed 283 tests, both local model regression checks and retrieval Recall@5=0.63333; its evidence is docs/evidence/jenkins/nightly-1.json. Its source is retained by the evidence/local-model-experiment-20261204 tag. The nightly job now tracks dev.
+
+Manual screenshots: open local Jenkins → scd-nightly → 1 and capture successful stages and the regression report keeping release_ready=false visible. For the cluster Job capture the actual Complete status, followed by its final model regression summary. A pending/running Job is not completion evidence.
