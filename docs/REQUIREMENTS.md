@@ -44,4 +44,4 @@ All initial fixture output is marked synthetic and cannot establish real card co
 
 ## Phase 4 evaluation foundation
 
-The offline scoring harness validates real snapshot citations and frozen idea-disjoint splits, measures missing/invalid predictions, and computes paired verdict matrices. See docs/SCORING-EVALUATION.md. Its format example is not a training dataset or human label. No fine-tuning, three-model comparison or human-verdict result has been completed.
+The offline scoring harness validates real snapshot citations and frozen idea-disjoint splits, measures missing/invalid predictions, and computes paired verdict matrices. See docs/SCORING-EVALUATION.md. Its format example is not a training dataset or human label. Actual fine-tuning, import, isolated serving and a post-calibration three-model comparison are now recorded in docs/LOCAL-FINETUNING.md. Human whole-idea verdict results remain pending.

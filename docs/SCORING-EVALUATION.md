@@ -80,6 +80,13 @@ All rows retain origin=ai_draft, draft=null and human=null. There are zero train
 
 All 300 original candidate rows now have validated Gemini AI draft labels in eval/scoring/training-labelled.jsonl. The accepted v4 labels were frozen; only missing rows used v5 repair/schema changes. The manifest maps each row to its teacher implementation identity and records source journal hashes. The combined attempt ledger is 300 including the single schema diagnostic, below the authorized 400 cap. Cost remains unknown. No human review is invented: all training rows retain human=null and origin=ai_draft.
 
-The 200 role conversations are exported as train-chat.jsonl (180 conversations, 45 ideas) and validation-chat.jsonl (20 conversations, five ideas). This is an inner idea-disjoint validation split of the training collection; the separate 60 human-held-out rows never enter either file. Student prompts use scoring@v5; targets preserve validated teacher scores, confidence and exact support.
+The 200 role conversations are exported as train-chat.jsonl (180 conversations, 45 ideas) and validation-chat.jsonl (20 conversations, five ideas). This is an inner idea-disjoint validation split of the training collection; the separate 60 human-held-out rows never enter either file. Student prompts use scoring@v6 (Unicode preserved without ASCII expansion); targets preserve validated teacher scores, confidence and exact support.
 
 Readiness remains false because numeric score-level coverage is incomplete outside feasibility. Complete teacher labelling is not complete data quality or model training. The source descriptions often justify abstention; do not rebalance by inventing high scores. Any experimental training must retain this limitation and cannot be promoted as release-ready.
+
+
+## Completed local experiment and post-calibration comparison
+
+The two-epoch Qwen2.5-1.5B QLoRA experiment, verified-base merge, matching Q8 Ollama imports and actual isolated M10 serving are recorded in docs/LOCAL-FINETUNING.md. The same 60 reviewed rows were evaluated with Qwen base, tuned Qwen and Gemini v6. Tuning raised final validated rows from 40/60 to 54/60 and numeric coverage from 2/13 to 8/13, but reduced correct human abstention from 53.19% to 38.30%. Explicit non-improvement cases are preserved; Gemini again scored none of the 13 numeric labels. Costs remain unverified.
+
+These are post-calibration results and do not erase the original Gemini v3 report. Incomplete training score coverage, semantic support/confidence calibration, independent whole-idea verdict labels and release acceptance remain blockers. See docs/VERDICT-REVIEW.md for the new 12-case human packet; the completed 60 dimension checks are not requested again.
