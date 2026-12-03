@@ -16,7 +16,7 @@ def feasibility():
 def test_profile_inference_is_role_scoped_and_uses_derived_person_hours():
     value = feasibility()
     prompt = messages(value)
-    assert PROMPT_VERSION == "scoring@v4"
+    assert PROMPT_VERSION == "scoring@v5"
     assert "A source need not evaluate this exact proposed project" in prompt[0]["content"]
     assert "confidence must be at most 0.7" in prompt[0]["content"]
     assert "A source need not evaluate" not in messages(request())[0]["content"]

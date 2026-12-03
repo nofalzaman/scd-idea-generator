@@ -43,7 +43,13 @@ class GeminiTransport(httpx.BaseTransport):
         messages = value["messages"]
         payload = {
             "systemInstruction": {"parts": [{"text": messages[0]["content"]}]},
-            "contents": [{"role": "user", "parts": [{"text": messages[1]["content"]}]}],
+            "contents": [
+                {
+                    "role": "model" if message["role"] == "assistant" else "user",
+                    "parts": [{"text": message["content"]}],
+                }
+                for message in messages[1:]
+            ],
             "generationConfig": {
                 "temperature": 0,
                 "maxOutputTokens": 700,
