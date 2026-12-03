@@ -54,3 +54,12 @@ Illustration only, NOT a claim that Nofal has reviewed this example: the source 
 Read the source and rubric yourself before filling that object. Replace reviewer with the person who actually checked it. A numeric score is 0 through 5 (half points are allowed) and requires evidence. Null means evidence is insufficient; zero is a supported poor score, not a substitute for missing evidence. Leave human=null if no review has happened. The illustration's idea remains origin=ai_draft even after a real student reviews it: origin and review are different facts.
 
 The separate end-to-end verdict set concerns the entire idea and profile. Aoun and Nofal each record GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE independently, then reconcile disagreement with an explanation. That is separate from dimension scoring and is never model-training data.
+
+## Imported student reviews
+
+The reviewed packet is now in eval/scoring/human-held-out.jsonl. It contains 60 student-declared checks, 30 by each reviewer, with 13 numeric labels and 47 abstentions. The original ideas, profiles and excerpts were preserved. The import log records the input hash and three authorized corrections: explicit 240-person-hour capacity for HR01 feasibility and the missing Plotly evidence ID for both HR05 feasibility and learning. Scores and reviewer names were preserved.
+
+Prepare future training data with:
+python -m jobs.prepare_scoring_data --training outputs/training-labelled.jsonl --out outputs/scoring-bundle-v1
+
+This command reserves all human-held-out ideas, rejects matching idea IDs and normalized wording aliases in training, validates citations, and writes frozen split hashes accepted by the comparison harness. Keep the separate whole-idea verdict cases excluded from training as well. The training dataset and hosted-provider execution remain pending. Numeric score comparisons currently have 13 human-labelled numeric rows; report abstention performance on the other 47.

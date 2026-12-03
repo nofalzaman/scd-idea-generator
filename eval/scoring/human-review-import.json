@@ -1,0 +1,51 @@
+{
+  "source_sha256": "83422127c34cb58344cd3866d5e99d1a0b360b74d1b5db5ee8841aac7d6ce535",
+  "reviewed_sha256": "23aa514939eae989828f4c7580c0c65dc2aad24d8abc8f463045734b754e062d",
+  "rows": 60,
+  "reviewers": {
+    "Nofal": 30,
+    "Aoun": 30
+  },
+  "numeric_labels": 13,
+  "abstentions": 47,
+  "changes": [
+    {
+      "example_id": "HR01-feasibility",
+      "before": "Estimated 60 hours against about 120 hours per person at 10 h/week over 12 weeks (more with a team of 2), in Python/TypeScript the profile already has. The cheatsheet excerpt shows existing Python reference content to build an index from. Good margin, so 4; not 5 because exercise sourcing and licensing are not covered.",
+      "after": "Estimated 60 person-hours against 240 available person-hours (10 hours per week × 12 weeks × 2 members), with Python/TypeScript skills already in the profile. The cheatsheet excerpt shows existing Python reference content to build an index from. Good margin supports 4; exercise sourcing and licensing remain uncovered."
+    },
+    {
+      "example_id": "HR05-feasibility",
+      "evidence_ids_before": [
+        "github:3834332#66e3c02b12cfb86e"
+      ],
+      "evidence_ids_after": [
+        "github:3834332#66e3c02b12cfb86e",
+        "github:33702544#120cff14c1d31786"
+      ]
+    },
+    {
+      "example_id": "HR05-learning",
+      "evidence_ids_before": [
+        "github:3834332#66e3c02b12cfb86e"
+      ],
+      "evidence_ids_after": [
+        "github:3834332#66e3c02b12cfb86e",
+        "github:33702544#120cff14c1d31786"
+      ]
+    }
+  ],
+  "corpus_validation": "passed",
+  "training_excluded_idea_ids": [
+    "HR01",
+    "HR02",
+    "HR03",
+    "HR04",
+    "HR05",
+    "HR06",
+    "HR07",
+    "HR08",
+    "HR09",
+    "HR10"
+  ]
+}
