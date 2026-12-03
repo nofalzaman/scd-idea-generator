@@ -14,6 +14,7 @@ COPY requirements/common.txt requirements/ingestion.txt ./requirements/
 RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements/ingestion.txt && rm -rf /wheels
 COPY shared/ ./shared/
 COPY jobs/ ./jobs/
+COPY config/ ./config/
 COPY data/snapshots/ ./data/snapshots/
 USER 10001:10001
 CMD ["python", "-m", "jobs.ingestion.run"]

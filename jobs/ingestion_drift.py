@@ -122,6 +122,45 @@ def compare(
     }
 
 
+def persist_report(
+    candidate: list[IdeaCard],
+    baseline_path: Path,
+    policy_path: Path,
+    output_dir: Path,
+    as_of: datetime,
+    candidate_sha256: str,
+) -> dict[str, Any]:
+    baseline_raw = baseline_path.read_bytes()
+    baseline = [
+        IdeaCard.model_validate_json(line)
+        for line in baseline_raw.decode("utf-8").splitlines()
+        if line.strip()
+    ]
+    policy = DriftPolicy.model_validate_json(policy_path.read_text(encoding="utf-8"))
+    report = compare(baseline, candidate, as_of, policy)
+    report["input_sha256"] = {
+        "baseline": hashlib.sha256(baseline_raw).hexdigest(),
+        "candidate": candidate_sha256,
+    }
+    report["verdict_distribution"] = {
+        "status": "not_measured",
+        "reason": "Paired fixed-case verdict outputs not supplied",
+    }
+    output_dir.mkdir(parents=True, exist_ok=True)
+    name = as_of.strftime("%Y%m%dT%H%M%S%f") + ".json"
+    destination = output_dir / name
+    destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return {
+        "pass": report["pass"],
+        "alerts": report["alerts"],
+        "observed": report["observed"],
+        "baseline_cards": len(baseline),
+        "candidate_cards": len(candidate),
+        "report_file": name,
+        "verdict_distribution": "not_measured",
+    }
+
+
 def verdict_shift(baseline: dict[str, str], candidate: dict[str, str], policy: DriftPolicy) -> dict[str, Any]:
     if not baseline or baseline.keys() != candidate.keys():
         raise ValueError("Verdict drift requires the same nonempty fixed case IDs")

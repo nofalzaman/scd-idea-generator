@@ -2,11 +2,13 @@ import hashlib
 import json
 import os
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
 
+from jobs.ingestion_drift import persist_report
 from shared.contracts import IdeaCard
 
 
@@ -48,7 +50,19 @@ def main() -> None:
         result = response.json()
         if result["cards"] < 1500 or len(result["sources"]) < 3:
             raise RuntimeError("Post-ingestion count/platform requirement failed")
-        print(json.dumps({"source_sha256": manifest["sha256"], "snapshot": result}), flush=True)
+        output: dict[str, Any] = {"source_sha256": manifest["sha256"], "snapshot": result}
+        if directory := os.environ.get("DRIFT_REPORT_DIR"):
+            output["drift"] = persist_report(
+                cards,
+                Path(os.environ.get("DRIFT_BASELINE", "data/snapshots/public-cards.jsonl")),
+                Path(os.environ.get("DRIFT_POLICY", "config/ingestion-drift-v1.json")),
+                Path(directory),
+                datetime.now(UTC),
+                manifest["sha256"],
+            )
+        print(json.dumps(output), flush=True)
+        if output.get("drift", {}).get("pass") is False:
+            raise SystemExit(2)
 
 
 if __name__ == "__main__":
