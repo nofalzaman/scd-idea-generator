@@ -63,3 +63,9 @@ Prepare future training data with:
 python -m jobs.prepare_scoring_data --training outputs/training-labelled.jsonl --out outputs/scoring-bundle-v1
 
 This command reserves all human-held-out ideas, rejects matching idea IDs and normalized wording aliases in training, validates citations, and writes frozen split hashes accepted by the comparison harness. Keep the separate whole-idea verdict cases excluded from training as well. The training dataset and hosted-provider execution remain pending. Numeric score comparisons currently have 13 human-labelled numeric rows; report abstention performance on the other 47.
+
+## Actual hosted held-out result (2026-12-03)
+
+Gemini 3.5 Flash-Lite completed all 60 reviewed rows using 40 saved role responses through M5. Provider failures stopped the run and were subsequently resumed without repeating saved successes. The final response JSON/schema/evidence checks passed for 60/60; cited IDs all exist in the fixed corpus. These validity checks do not establish semantic correctness.
+
+The model abstained on 59/60 rows. It correctly abstained on 46/47 human-abstention rows (97.87%), but abstained on all 13 numeric human labels: numeric coverage and within-one agreement are 0%, and numeric MAE is unavailable. This is a substantive model/human disagreement requiring rubric and prompt investigation; it is not an acceptable numeric-scoring quality result. Human labels were not changed. Mean successful role-call latency associated with each dimension was 6.08 seconds, excluding pacing and earlier failed requests. Billing remains unknown. The aggregate evidence records input/output hashes; raw responses stay in ignored local outputs. Base/tuned model comparison remains pending.
