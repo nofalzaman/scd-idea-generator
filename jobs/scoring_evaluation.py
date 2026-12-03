@@ -163,7 +163,7 @@ def readiness(train: list[Example], test: list[Example]) -> dict[str, Any]:
     }
     needs = []
     if len(train) < 300 or any(r.human is None and r.draft is None for r in train):
-        needs.append("FILL: at least 300 labelled training examples; draft rows do not count")
+        needs.append("FILL: at least 300 labelled training examples; unlabelled rows do not count")
     if sum(r.human is not None for r in test) < 60:
         needs.append("FILL: at least 60 human-checked held-out examples")
     if any(not set(range(6)) <= set(values) for values in levels.values()):

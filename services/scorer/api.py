@@ -19,7 +19,7 @@ from shared.runtime import ServiceClient, Settings, health_routes, internal_auth
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
 ROOT = Path(__file__).resolve().parents[2]
-PROMPT_VERSION = "scoring@v4"
+PROMPT_VERSION = "scoring@v5"
 
 
 class RawScore(Contract):
@@ -68,7 +68,10 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
                 "Public product listings do not prove demand, an unserved gap or absence of risk. "
                 "Every numeric score must include support:[{evidence_id,quote}] with an exact source excerpt "
                 "for every cited ID. Explain the actual evidence; never copy a rubric anchor as the reason. "
-                "Use support:[] for abstentions. "
+                "Zero is a numeric score, never a substitute for missing evidence: even zero needs a cited "
+                "ID and exact excerpt in support. If you cannot cite support, return score=null, "
+                "confidence=0, evidence_ids=[], support=[]. Keep reasons brief and support excerpts short "
+                "but verbatim (12 to 160 characters each) so the response fits the output limit. "
                 + profile_guidance
                 + "Return JSON {scores:[{dimension,score,confidence,evidence_ids,reason,support}]}. "
                 "Do not add a verdict, fabricated facts, model name or extra fields. Rubrics: "
@@ -103,8 +106,9 @@ class LocalScorer:
             return ScoreReply(scores=abstain(value, "No evidence supplied"), attempts=0)
         prompt = messages(value)
         tokens_in = tokens_out = 0
-        failures = []
+        failures: list[str] = []
         history: list[dict[str, Any]] = []
+        attempt_messages = prompt
 
         def observation(
             error: str | None, attempt: int, raw: dict[str, Any], started: float
@@ -113,7 +117,7 @@ class LocalScorer:
                 "attempt": attempt + 1,
                 "model": self.model,
                 "prompt_version": PROMPT_VERSION,
-                "messages": prompt,
+                "messages": attempt_messages,
                 "response_format": self.schema(value),
                 "parameters": {"temperature": 0, "seed": 42, "num_predict": 700, "num_ctx": 8192},
                 "raw_response": raw["message"].get("content")
@@ -124,6 +128,23 @@ class LocalScorer:
             }
 
         for attempt in range(2):
+            attempt_messages = (
+                prompt
+                if attempt == 0
+                else [
+                    *prompt,
+                    {
+                        "role": "user",
+                        "content": "The previous output failed server validation category: "
+                        + failures[-1]
+                        + ". "
+                        "Return the exact requested JSON fields and assigned dimensions. Every numeric "
+                        "score, including zero, needs provided evidence IDs and short verbatim excerpts. "
+                        "If unsupported, use null score, zero confidence and empty citation/support lists. "
+                        "Do not repeat these instructions in your answer.",
+                    },
+                ]
+            )
             started = time.perf_counter()
             raw: dict[str, Any] = {}
 
@@ -137,7 +158,7 @@ class LocalScorer:
                             "model": self.model,
                             "stream": False,
                             "format": self.schema(value),
-                            "messages": prompt,
+                            "messages": attempt_messages,
                             "options": {"temperature": 0, "seed": 42, "num_predict": 700, "num_ctx": 8192},
                         },
                     )
