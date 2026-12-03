@@ -305,3 +305,12 @@ def test_imported_human_packet_is_reserved_from_training():
     alias.example_id = "different-example-id"
     with pytest.raises(ValueError, match="wording alias"):
         check_separation([alias], rows)
+
+
+def test_unknown_provider_cost_is_reported_as_unknown():
+    row = example()
+    observed = prediction(row).model_copy(update={"cost_usd": None})
+    report = compare_scores([row], [observed], ["base"])["models"]["base"]
+    assert report["cost_measurements"] == 0
+    assert report["total_cost_usd_observed"] is None
+    assert report["cost_per_expected_score_usd"] is None
