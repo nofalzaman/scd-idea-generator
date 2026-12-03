@@ -335,7 +335,7 @@
     "TR049-learning": 1,
     "TR033-demand_pain": 2
   },
-  "student_prompt_version": "scoring@v5",
+  "student_prompt_version": "scoring@v6",
   "human_labels_used_for_training": 0,
   "label_counts": {
     "None": 227,
@@ -390,8 +390,8 @@
   "cost_usd": null,
   "files_sha256": {
     "training-labelled": "d2ef01c999e83f8b7b1d627e4648389bb419aa7c601340886f3c860443ce4ec0",
-    "train-chat": "1825b12310839bbd3faba36d302997e2c61f402df95749b0f0f40ea7e737faf0",
-    "validation-chat": "eeb7adac783e0ddf4c17a6fe8add328ba0f138f79078b44da02754775dda48ef"
+    "train-chat": "572a3da37f8a1351986d1a64d618eaac9e0d2f4aebacc4d044156eabaf6d9d79",
+    "validation-chat": "e9c782842cd28207d8e566385dcabbad2ee3b0f236164d3752eb33680c82fafb"
   },
   "train_role_examples": 180,
   "validation_role_examples": 20,

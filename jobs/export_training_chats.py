@@ -135,7 +135,7 @@ def assemble(
                 "request_sha256": key,
                 "messages": [
                     *messages(request),
-                    {"role": "assistant", "content": json.dumps({"scores": targets})},
+                    {"role": "assistant", "content": json.dumps({"scores": targets}, ensure_ascii=False)},
                 ],
             }
         )
