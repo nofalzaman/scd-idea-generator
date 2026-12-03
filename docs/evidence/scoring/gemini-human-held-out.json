@@ -1,0 +1,44 @@
+{
+  "scope": "Human-checked held-out examples only; absent/invalid outputs remain in rate denominators",
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "expected": 60,
+      "missing": 0,
+      "valid_json_rate": 1.0,
+      "valid_schema_rate": 1.0,
+      "valid_evidence_response_rate": 1.0,
+      "real_evidence_id_share": 1.0,
+      "numeric_human_labels": 13,
+      "scored_numeric_pairs": 0,
+      "numeric_coverage": 0.0,
+      "mae_on_valid_numeric_pairs": null,
+      "within_one_all_numeric_labels": 0.0,
+      "abstentions": 59,
+      "human_abstentions": 47,
+      "correct_abstention_rate": 0.9787234042553191,
+      "mean_latency_ms_observed": 6075.5149300016155,
+      "total_cost_usd_observed": null,
+      "cost_measurements": 0,
+      "cost_per_expected_score_usd": null,
+      "complete": true
+    }
+  },
+  "examples_sha256": "23aa514939eae989828f4c7580c0c65dc2aad24d8abc8f463045734b754e062d",
+  "model": "gemini-3.5-flash-lite",
+  "interruption": null,
+  "new_role_requests": 10,
+  "saved_role_responses": 40,
+  "latency_scope": "Round-trip role-call latency associated with each returned dimension",
+  "artifacts_sha256": {
+    "predictions.jsonl": "7de0ad7dd2d9bf254e65fc907b9d47e6262df659940192f71b2d6b508942243c",
+    "responses.jsonl": "b1fdd3a23949cbbb9aa1ba4b9d4a91639f3961c721b48263568be6c22c280663"
+  },
+  "benchmark_source_commit": "4f29938fabc00f00b16e2cac77fd138f87282b09",
+  "limitations": [
+    "Final validated responses only; failed provider attempts were resumed and are not counted as valid predictions.",
+    "13 numeric human labels, 47 human abstentions; Gemini abstained on all numeric human labels, so numeric MAE is unavailable.",
+    "Only hosted Gemini evaluated here; base/tuned comparisons and independent end-to-end verdict labels remain pending.",
+    "Latency is a successful role-call round trip, reused for paired dimensions; excludes inter-call pacing and prior failed requests.",
+    "Provider billing is unverified; monetary cost is unknown."
+  ]
+}
