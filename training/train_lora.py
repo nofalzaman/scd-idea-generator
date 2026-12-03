@@ -88,6 +88,7 @@ def main():
             device_map={"": 0},
             dtype=torch.bfloat16,
             attn_implementation="sdpa",
+            use_kernels=False,
         )
         params = sum(p.numel() for p in model.parameters())
         model = prepare_model_for_kbit_training(model, gradient_checkpointing_kwargs={"use_reentrant": False})
