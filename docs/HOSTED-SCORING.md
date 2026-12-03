@@ -11,3 +11,9 @@ The live test used an artificial connectivity idea and a public API-catalogue ex
 The current hosted route covers dimension scoring. Discover/critic agent fallback and the full three-model evaluation remain separate work. Training examples and model comparisons must preserve the reviewed held-out reservation.
 
 Run the hosted benchmark with `python -m jobs.hosted_scoring_benchmark --out outputs/gemini-human-benchmark-v1 --pause 15`, with the internal SERVICE_TOKEN supplied privately and the M5 service forwarded to localhost:18805. The saved input hash and model must match when resuming. Completed role responses are reused, paired dimensions share a role response, and provider failures stop the run. Raw responses remain under ignored outputs. Unknown billing is represented as null in evaluation reports.
+
+## Prompt scoring@v4: approved profile-grounded inference
+
+On 2026-12-03 the owner allowed cautious feasibility and learning scores from relevant tool excerpts combined with the saved profile and effort estimate. The prompt distinguishes inference from observed facts, asks for confidence at most 0.7 for indirect tool support, and still requires exact supplied excerpts. Unrelated tools and hours alone do not justify scores. Other dimensions retain their evidence requirements. This clarifies inference without changing the anchor scale.
+
+M5 exposes authenticated /score-hosted/metadata and attaches hosted identity to each score. Benchmark resume requires matching input, model, prompt, rubric and implementation identities. Use a new output directory after a change. Historical v3 results remain unchanged. Because clarification followed inspection of held-out results, a rerun is a post-calibration comparison, not an untouched test.

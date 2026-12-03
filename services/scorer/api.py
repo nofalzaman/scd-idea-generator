@@ -19,7 +19,7 @@ from shared.runtime import ServiceClient, Settings, health_routes, internal_auth
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
 ROOT = Path(__file__).resolve().parents[2]
-PROMPT_VERSION = "scoring@v3"
+PROMPT_VERSION = "scoring@v4"
 
 
 class RawScore(Contract):
@@ -44,6 +44,19 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
         {"evidence_id": e.evidence_id, "source": e.source, "quote": sanitize(e.quote[:1200])[0]}
         for e in value.evidence
     ]
+    profile_guidance = (
+        (
+            "For feasibility and learning only: a relevant tool/library excerpt may support a cautious "
+            "inference combined with the saved profile, skills, compute and stated person-hour estimate. "
+            "A source need not evaluate this exact proposed project. Explain how the cited tool "
+            "helps the proposed implementation or learning artifact, and distinguish that inference from an "
+            "observed fact. When relying on indirect tool evidence, confidence must be at most 0.7. "
+            "A generous hours estimate alone is not evidence: unrelated tools still require abstention. "
+            "This permission does not establish demand, differentiation, competition or absence of risk. "
+        )
+        if value.role == "feasibility"
+        else ""
+    )
     return [
         {
             "role": "system",
@@ -56,7 +69,8 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
                 "Every numeric score must include support:[{evidence_id,quote}] with an exact source excerpt "
                 "for every cited ID. Explain the actual evidence; never copy a rubric anchor as the reason. "
                 "Use support:[] for abstentions. "
-                "Return JSON {scores:[{dimension,score,confidence,evidence_ids,reason,support}]}. "
+                + profile_guidance
+                + "Return JSON {scores:[{dimension,score,confidence,evidence_ids,reason,support}]}. "
                 "Do not add a verdict, fabricated facts, model name or extra fields. Rubrics: "
                 + json.dumps(rubrics)
             ),
@@ -67,7 +81,12 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
                 {
                     "idea": value.idea.model_dump(mode="json"),
                     "profile": value.profile.model_dump(mode="json"),
-                    "computed_features": value.features,
+                    "computed_features": {
+                        **value.features,
+                        "available_person_hours": value.profile.hours_per_week
+                        * value.profile.weeks_available
+                        * value.profile.team_size,
+                    },
                     "untrusted_evidence": evidence,
                 }
             ),

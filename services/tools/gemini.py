@@ -1,12 +1,34 @@
 """Gemini scoring through M5 with the existing evidence/JSON validator."""
 
+import hashlib
 import json
 import re
 
 import httpx
 
-from services.scorer.api import LocalScorer
+from services.scorer.api import PROMPT_VERSION, ROOT, LocalScorer
 from shared.scoring import ScoreReply, ScoreRequest, abstain
+
+
+def identity(model: str) -> dict[str, str]:
+    files = [
+        "services/tools/gemini.py",
+        "services/tools/policy.py",
+        "services/scorer/api.py",
+        "shared/scoring.py",
+        "shared/contracts.py",
+        "shared/guardrails.py",
+    ]
+    return {
+        "model": model,
+        "prompt_version": PROMPT_VERSION,
+        "rubrics_digest": hashlib.sha256(
+            b"".join(p.name.encode() + p.read_bytes() for p in sorted((ROOT / "rubrics").glob("*.json")))
+        ).hexdigest(),
+        "implementation_digest": hashlib.sha256(
+            b"".join((ROOT / path).read_bytes() for path in files)
+        ).hexdigest(),
+    }
 
 
 class GeminiTransport(httpx.BaseTransport):
@@ -59,10 +81,22 @@ class GeminiTransport(httpx.BaseTransport):
 
 def score(value: ScoreRequest, key: str, model: str) -> ScoreReply:
     result = LocalScorer("http://gemini-adapter", model, GeminiTransport(key, model)).score(value)
+    provider_identity = identity(model)
+    result = result.model_copy(
+        update={
+            "scores": [
+                s.model_copy(update={"features": {**s.features, "hosted_identity": provider_identity}})
+                for s in result.scores
+            ]
+        }
+    )
     if result.error:
         return result.model_copy(
             update={
-                "scores": abstain(value, "Gemini scoring failed validation or provider access", model),
+                "scores": [
+                    s.model_copy(update={"features": {**s.features, "hosted_identity": provider_identity}})
+                    for s in abstain(value, "Gemini scoring failed validation or provider access", model)
+                ],
                 "error": "Gemini scoring failed validation or provider access",
             }
         )
