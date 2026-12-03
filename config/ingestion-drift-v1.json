@@ -1,0 +1,8 @@
+{
+  "version": "ingestion-drift@v1",
+  "max_fetch_age_days": 14,
+  "source_total_variation": 0.15,
+  "niche_total_variation": 0.2,
+  "stale_share_increase": 0.1,
+  "removed_card_share": 0.1
+}
