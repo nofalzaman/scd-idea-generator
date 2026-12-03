@@ -4,7 +4,7 @@ The pinned base is Qwen/Qwen2.5-1.5B-Instruct revision `989aa7980e4cf806f80c7fef
 
 The student prompt is scoring@v6: Unicode is preserved without changing source text, citations or teacher labels. The 300 AI-labelled dimension rows become 180 training and 20 validation role conversations, split by idea. All 60 human-held-out rows remain separate. The actual chat-template maximum is 2,631 tokens; the 3,072-token guard fails instead of truncating. Only assistant tokens contribute to training loss.
 
-Coverage of scores 0â€“5 is incomplete for five dimensions. Default preflight rejects this bundle. The explicit experimental switch permits research while recording `release_ready=false`; it never authorizes deployment. No generated label is called human review, and validation loss does not demonstrate held-out scoring quality.
+Coverage of scores 0ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“5 is incomplete for five dimensions. Default preflight rejects this bundle. The explicit experimental switch permits research while recording `release_ready=false`; it never authorizes deployment. No generated label is called human review, and validation loss does not demonstrate held-out scoring quality.
 
 Create an isolated Python 3.12 environment. Install CUDA PyTorch from `https://download.pytorch.org/whl/cu128` and the versions in `training/requirements-lock.txt` (the `+cu128` build requires that index). This environment is separate from the application dependencies.
 
@@ -32,3 +32,28 @@ python -m training.import_ollama --kind tuned --gguf outputs/ollama-experiment/t
 ```
 
 Use the isolated training environment for converter commands and install its small sentencepiece/protobuf/requests dependencies; `training/conversion-requirements-lock.txt` records the actual environment after conversion. The earlier training lock and actual run package record remain unchanged.
+
+
+## Manual platform screenshots
+
+After results are complete, use PowerShell from this checkout to show `Get-Content docs/evidence/scoring/local-lora/training-run.json` (GPU, two epochs, validation losses and `release_ready=false`), then `ollama list` with both `scd-qwen-base:experiment-v1` and `scd-qwen-tuned:experiment-v1`. For container delivery show `kubectl --context scd-idea-generator -n idea-validator get deployment scorer-experiment` and the saved tuned-scorer smoke evidence when available. Keep evidence limitations visible; an imported model is not proof of improved scoring.
+
+
+## Measured three-model comparison — 4 December 2026
+
+All variants used the same 60 reserved inputs and unchanged human labels. The Qwen base and tuned variants share the pinned parent, Q8_0 format, ChatML template and decoding settings. This is a **post-calibration comparison**, not an untouched test. Original pre-calibration Gemini evidence remains intact.
+
+| Metric | Qwen base | Qwen tuned | Gemini v6 |
+|---|---:|---:|---:|
+| Final rows passing validation | 40/60 | 54/60 | 60/60 |
+| Numeric human labels scored | 2/13 | 8/13 | 0/13 |
+| MAE on valid numeric pairs | 0.0 (2 pairs) | 1.0 (8 pairs) | unavailable |
+| Within one, all 13 numeric labels | 15.38% | 46.15% | 0% |
+| Correct abstention on 47 human abstentions | 53.19% | 38.30% | 87.23% |
+| Mean role latency associated with each dimension | 3.675 s | 2.388 s | 2.053 s |
+
+The MAEs use different valid-pair subsets and must not be compared without coverage. Raw local provider JSON parsed on 61/64 base attempts and 51/51 tuned attempts; final validation also checks schema and exact attributed support. All valid cited IDs existed in the corpus, which does not prove semantic relevance. Costs remain unmeasured.
+
+Tuning improved structural validity and numeric coverage but reduced abstention correctness. For HR01-demand_pain, the human and base abstained because library descriptions did not establish student pain; the tuned model assigned 3 and inferred recurring exercise-search pain from an OpenAI library listing. This is a concrete non-improvement case. The deployment smoke also returned learning confidence 0.8 despite the prompt's caution about indirect evidence: confidence calibration and semantic support remain limitations. **Do not promote this experiment as release-ready.**
+
+The isolated Kubernetes M10 container returned actual tuned-model scores with the recorded model digest and no Gemini fallback. Its external HTTPS attempt timed out. This verifies serving and isolation, not answer quality. See docs/evidence/scoring/local-lora for training, import, model comparison, non-improvement and container evidence.

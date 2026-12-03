@@ -1,0 +1,39 @@
+{
+  "scope": "Human-checked held-out examples only; absent/invalid outputs remain in rate denominators",
+  "models": {
+    "scd-qwen-base:experiment-v1": {
+      "expected": 60,
+      "missing": 0,
+      "valid_json_rate": 0.6666666666666666,
+      "valid_schema_rate": 0.6666666666666666,
+      "valid_evidence_response_rate": 0.6666666666666666,
+      "real_evidence_id_share": 1.0,
+      "numeric_human_labels": 13,
+      "scored_numeric_pairs": 2,
+      "numeric_coverage": 0.15384615384615385,
+      "mae_on_valid_numeric_pairs": 0.0,
+      "within_one_all_numeric_labels": 0.15384615384615385,
+      "abstentions": 30,
+      "human_abstentions": 47,
+      "correct_abstention_rate": 0.5319148936170213,
+      "mean_latency_ms_observed": 3674.9514183344822,
+      "total_cost_usd_observed": null,
+      "cost_measurements": 0,
+      "cost_per_expected_score_usd": null,
+      "complete": true
+    }
+  },
+  "model": "scd-qwen-base:experiment-v1",
+  "model_digest": "030d30545bfdaefb89bdfd76f0ea9cac780e510db11846dbe1a57649f24d6c07",
+  "prompt_version": "scoring@v6",
+  "examples_sha256": "23aa514939eae989828f4c7580c0c65dc2aad24d8abc8f463045734b754e062d",
+  "implementation_digest": "10ad6d3433862a77c8493af8459a94afdb4b5601ae3a2994afa596bf228f49a3",
+  "rubrics_digest": "e559b317ab7130ad848af9541d65169e0fab2dccc5fb39f1cd95050172e929e4",
+  "evaluation_scope": "Post-calibration comparison; original pre-calibration Gemini result retained",
+  "saved_role_calls": 40,
+  "provider_attempts": 64,
+  "raw_attempt_valid_json": 61,
+  "validated_role_failures": 11,
+  "latency_scope": "Round-trip role latency (including bounded retry), associated with each dimension",
+  "cost_scope": "Electricity and hardware cost unmeasured; no hosted fallback used"
+}
