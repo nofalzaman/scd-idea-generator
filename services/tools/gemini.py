@@ -6,7 +6,7 @@ import re
 import httpx
 
 from services.scorer.api import LocalScorer
-from shared.scoring import ScoreReply, ScoreRequest
+from shared.scoring import ScoreReply, ScoreRequest, abstain
 
 
 class GeminiTransport(httpx.BaseTransport):
@@ -50,7 +50,7 @@ class GeminiTransport(httpx.BaseTransport):
                 json={
                     "message": {"content": text},
                     "prompt_eval_count": usage.get("promptTokenCount", 0),
-                    "eval_count": usage.get("candidatesTokenCount", 0),
+                    "eval_count": usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0),
                 },
             )
         except (httpx.HTTPError, ValueError, TypeError, KeyError):
@@ -58,4 +58,12 @@ class GeminiTransport(httpx.BaseTransport):
 
 
 def score(value: ScoreRequest, key: str, model: str) -> ScoreReply:
-    return LocalScorer("http://gemini-adapter", model, GeminiTransport(key, model)).score(value)
+    result = LocalScorer("http://gemini-adapter", model, GeminiTransport(key, model)).score(value)
+    if result.error:
+        return result.model_copy(
+            update={
+                "scores": abstain(value, "Gemini scoring failed validation or provider access", model),
+                "error": "Gemini scoring failed validation or provider access",
+            }
+        )
+    return result

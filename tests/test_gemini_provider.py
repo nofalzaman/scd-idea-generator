@@ -47,7 +47,7 @@ def test_gemini_adapter_validates_outputs_and_hides_provider_errors(monkeypatch,
     monkeypatch.setattr(httpx, "Client", client)
     result = score(request(), "fixture-private-key", "gemini-3.5-flash-lite")
     assert "fixture-private-key" not in result.model_dump_json()
-    assert len(calls) == (1 if status == 200 else 2)
+    assert len(calls) == 1
     assert calls[0]["generationConfig"]["maxOutputTokens"] == 700
     if status == 200:
         assert result.error is None and result.tokens_in == 20

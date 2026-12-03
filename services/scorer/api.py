@@ -197,12 +197,14 @@ class LocalScorer:
                     code = "invalid_json"
                 history.append(observation(code, attempt, raw, started))
                 failures.append(code)
+                if isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 429:
+                    break
                 continue
         return ScoreReply(
             scores=abstain(
                 value, "Local scorer failed validation or timed out; hosted fallback unavailable", self.model
             ),
-            attempts=2,
+            attempts=len(history),
             tokens_in=tokens_in,
             tokens_out=tokens_out,
             fallback="unavailable",
@@ -306,16 +308,15 @@ def create_app(settings: Settings | None = None, scorer: LocalScorer | None = No
                         )
                     )
                     validate_scores(value, hosted.scores)
-                    if not hosted.error:
-                        return hosted.model_copy(
-                            update={
-                                "fallback": "used",
-                                "attempts": result.attempts + hosted.attempts,
-                                "tokens_in": result.tokens_in + hosted.tokens_in,
-                                "tokens_out": result.tokens_out + hosted.tokens_out,
-                                "call_history": result.call_history + hosted.call_history,
-                            }
-                        )
+                    return hosted.model_copy(
+                        update={
+                            "fallback": "unavailable" if hosted.error else "used",
+                            "attempts": result.attempts + hosted.attempts,
+                            "tokens_in": result.tokens_in + hosted.tokens_in,
+                            "tokens_out": result.tokens_out + hosted.tokens_out,
+                            "call_history": result.call_history + hosted.call_history,
+                        }
+                    )
                 except (HTTPException, ValueError):
                     pass
             return result
