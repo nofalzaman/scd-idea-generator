@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import Depends, FastAPI, HTTPException
 
 from services.tools.fetch import Fetcher, ToolError
+from services.tools.gemini import identity as gemini_identity
 from services.tools.gemini import score as gemini_score
 from services.tools.policy import SourceRequest
 from shared.runtime import Settings, health_routes, internal_auth
@@ -36,6 +37,10 @@ def create_app(settings: Settings | None = None, fetcher: Fetcher | None = None)
                 str(exc),
                 headers={"Retry-After": str(exc.retry_after)} if exc.retry_after else None,
             ) from exc
+
+    @app.get("/score-hosted/metadata", dependencies=[Depends(internal_auth(settings))])
+    def hosted_metadata() -> dict[str, str]:
+        return gemini_identity(os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
 
     @app.post("/score-hosted", response_model=ScoreReply, dependencies=[Depends(internal_auth(settings))])
     def hosted(value: ScoreRequest) -> ScoreReply:
