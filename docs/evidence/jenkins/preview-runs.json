@@ -1,0 +1,68 @@
+{
+  "scope": "Real local Jenkins preview; publish and deploy disabled. Local URLs require this laptop.",
+  "builds": [
+    {
+      "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+      "building": false,
+      "duration": 163,
+      "number": 1,
+      "result": "FAILURE",
+      "url": "http://127.0.0.1:18080/job/scd-delivery/1/",
+      "console_sha256": "265095f66af35b827a5e299358a2892f26ce279d0de5bcadc81608ddecbb53d9"
+    },
+    {
+      "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+      "building": false,
+      "duration": 330387,
+      "number": 2,
+      "result": "ABORTED",
+      "url": "http://127.0.0.1:18080/job/scd-delivery/2/",
+      "console_sha256": "25e3a8cbae778ae32b1c75c4e658634290c988f895d36c466dc9850ddea59e70"
+    },
+    {
+      "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+      "building": false,
+      "duration": 191263,
+      "number": 3,
+      "result": "FAILURE",
+      "url": "http://127.0.0.1:18080/job/scd-delivery/3/",
+      "console_sha256": "22fa7751cc88e34af1fd5a60b31cf325b38b1ae112870df04edf5b052cf49c77"
+    },
+    {
+      "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+      "building": false,
+      "duration": 11451,
+      "number": 4,
+      "result": "FAILURE",
+      "url": "http://127.0.0.1:18080/job/scd-delivery/4/",
+      "console_sha256": "242aef2a172ce9acab281e19753e0a9f72732d59b089109853a7f62d631ed031"
+    },
+    {
+      "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+      "building": false,
+      "duration": 79192,
+      "number": 5,
+      "result": "FAILURE",
+      "url": "http://127.0.0.1:18080/job/scd-delivery/5/",
+      "console_sha256": "1da969a85c6833af72bc8fa40421d1fce3d3b7fabe5348531292b75106766ac2"
+    },
+    {
+      "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+      "building": false,
+      "duration": 20336,
+      "number": 6,
+      "result": "FAILURE",
+      "url": "http://127.0.0.1:18080/job/scd-delivery/6/",
+      "console_sha256": "240324922a28c0cbe641e6745a43205b75452b0f73bb8f41ca963c852572e2bd"
+    },
+    {
+      "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+      "building": false,
+      "duration": 1192324,
+      "number": 7,
+      "result": "SUCCESS",
+      "url": "http://127.0.0.1:18080/job/scd-delivery/7/",
+      "console_sha256": "c7e8c195779a1652a86eb714808e42a23b1dd6df831c75827508705ed2a0c0ea"
+    }
+  ]
+}
