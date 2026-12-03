@@ -271,6 +271,8 @@ spec:
         - configMapRef:
             name: runtime-settings
         env:
+        - name: AGENTOPS_URL
+          value: http://agentops:8000
         - name: SERVICE_TOKEN
           valueFrom:
             secretKeyRef:
@@ -281,6 +283,8 @@ spec:
             secretKeyRef:
               name: idea-secrets
               key: REDIS_URL
+        - name: GEMINI_FALLBACK_ENABLED
+          value: 'true'
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true

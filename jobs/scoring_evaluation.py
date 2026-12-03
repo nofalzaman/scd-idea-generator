@@ -110,7 +110,7 @@ class Prediction(Contract):
     model: str = Field(min_length=1)
     raw_output: str
     latency_ms: Finite
-    cost_usd: Finite
+    cost_usd: Finite | None = None
     error: str | None = None
 
 
@@ -163,7 +163,7 @@ def readiness(train: list[Example], test: list[Example]) -> dict[str, Any]:
     }
     needs = []
     if len(train) < 300 or any(r.human is None and r.draft is None for r in train):
-        needs.append("FILL: at least 300 labelled training examples; draft rows do not count")
+        needs.append("FILL: at least 300 labelled training examples; unlabelled rows do not count")
     if sum(r.human is not None for r in test) < 60:
         needs.append("FILL: at least 60 human-checked held-out examples")
     if any(not set(range(6)) <= set(values) for values in levels.values()):
@@ -203,6 +203,7 @@ def compare_scores(
         errors: list[float] = []
         latency: list[float] = []
         cost = 0.0
+        cost_measurements = 0
         for row in examples:
             assert row.human is not None
             target = row.human.score
@@ -213,7 +214,9 @@ def compare_scores(
                 absent += 1
                 continue
             latency.append(p.latency_ms)
-            cost += p.cost_usd
+            if p.cost_usd is not None:
+                cost += p.cost_usd
+                cost_measurements += 1
             if p.error:
                 continue
             try:
@@ -263,8 +266,9 @@ def compare_scores(
             "human_abstentions": human_abstentions,
             "correct_abstention_rate": correct_abstentions / human_abstentions if human_abstentions else None,
             "mean_latency_ms_observed": sum(latency) / len(latency) if latency else None,
-            "total_cost_usd_observed": cost,
-            "cost_per_expected_score_usd": cost / total,
+            "total_cost_usd_observed": cost if cost_measurements else None,
+            "cost_measurements": cost_measurements,
+            "cost_per_expected_score_usd": cost / total if cost_measurements == total else None,
             "complete": absent == 0,
         }
     return {

@@ -1,0 +1,19 @@
+# Source snapshot drift
+
+M13's offline drift job compares two real card snapshots using the versioned policy in config/ingestion-drift-v1.json. It records SHA-256 digests, additions/removals/content changes, source and niche distributions, missing customer/problem metadata and stale-fetch shares. Re-fetching unchanged content is not a content change. Multi-tag cards contribute one total weight split equally among distinct tags.
+
+Total variation is half the absolute distribution difference: zero is unchanged and one is completely disjoint. Alerts trigger strictly above the configured limits. An empty candidate always alerts; an empty baseline, duplicate IDs, synthetic cards and naive/future timestamps fail validation. Publication-date gaps are reported separately. Fetch freshness does not prove recently published content. These indicators describe the source cohort and cannot establish retrieval accuracy, market trends or useful model scores. Thresholds are initial operational settings, not human-calibrated release criteria.
+
+Run `python -m jobs.ingestion_drift --baseline data/snapshots/public-cards.jsonl --candidate outputs/candidate.jsonl --as-of 2026-12-03T00:00:00+00:00 --out outputs/drift.json`. Exit 0 means no alert, 2 means an alert with the report retained. Specify an aware reference time; both cohorts use that same time. No network or model call occurs in this job.
+
+The measured report under docs/evidence/drift compares the committed baseline with the actual scouts PVC snapshot copied from Nofal's local cluster. The reference time is explicitly 2026-12-03 00:00 UTC. It describes collected source records, not the active KB index count. Raw candidate data stays under ignored outputs; the committed report has input hashes and aggregate indicators plus public card IDs. Deployment scheduling and dashboard integration remain separate work.
+
+Optional `--baseline-verdicts` and `--candidate-verdicts` accept JSON objects mapping the same nonempty fixed case IDs to registered verdict strings. Retain the frozen case/profile inputs when producing these files. The report records both file hashes, counts, total variation and changed IDs, including opposite flips whose aggregate counts cancel. A distribution alert is distinct from human-label accuracy. Without paired actual outputs, the report explicitly says not_measured. The recorded source-only run does not satisfy the remaining actual verdict-distribution demonstration.
+
+## Kubernetes delivery
+
+The ingestion image now persists a source report after successful KB ingestion when DRIFT_REPORT_DIR is set. An alert exits 2 after saving/logging the result; ingestion has already completed and this does not roll back the KB. A separate source-only ingestion-drift CronJob runs at 04:00 Asia/Karachi and can be created on demand without mutating the KB. The existing refresh at 03:30 also writes its post-ingestion report.
+
+Both use the immutable image baseline, a generated drift-policy ConfigMap and the drift-reports PVC. Reports have unique timestamped filenames. The scheduled pod runs as a non-root user, has a read-only root filesystem, no service-account token mount and bounded resources/deadline. Its only application network path is the authenticated scouts snapshot endpoint; default-deny and DNS policies remain active. Actual verdict-distribution measurement still requires paired fixed-case outputs.
+
+Actual local delivery evidence is in docs/evidence/drift/k8s-delivery.json. Job drift-check-20261203 completed on image 14a7a452b10c6f51c9bee335e7b59e1cc3710383. A separate restricted pod read the saved report from the bound PVC, connected to scouts:8000 and timed out connecting to external 1.1.1.1:443. This is a measured connection-policy check. The post-ingestion hook has native integration coverage; the actual demonstration used the source-only job and did not re-ingest the KB.

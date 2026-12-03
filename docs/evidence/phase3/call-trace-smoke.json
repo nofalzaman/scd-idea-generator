@@ -1,0 +1,10 @@
+{
+  "scope": "Actual local retrieval/verdict calls replayed offline",
+  "run_status": "SUCCEEDED",
+  "calls": 2,
+  "tools": [
+    "kb",
+    "verdict"
+  ],
+  "replay_equal": true
+}

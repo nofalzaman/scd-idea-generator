@@ -1,0 +1,25 @@
+{
+  "generator_version": "training-candidates@v1",
+  "ideas": 50,
+  "rows": 300,
+  "labelled": 0,
+  "human_checked": 0,
+  "ready_for_training": false,
+  "anchor_quotas": {
+    "github": 30,
+    "hackernews": 10,
+    "ycombinator": 10
+  },
+  "dimension_counts": {
+    "demand_pain": 50,
+    "competition": 50,
+    "differentiation": 50,
+    "feasibility": 50,
+    "risk": 50,
+    "learning": 50
+  },
+  "corpus_sha256": "8689c83f0fca8e74aebc90b2be0da1ef6af9261a7106974098d69ea7656657e3",
+  "held_out_sha256": "23aa514939eae989828f4c7580c0c65dc2aad24d8abc8f463045734b754e062d",
+  "candidates_sha256": "eb99fcc35ce1e86abae502e5d077a7f456b98b3bba29010ed070ad68f7d289a9",
+  "scope": "AI-authored proposed ideas/profiles/effort, with exact real excerpts. Lexical context selection is not a retrieval-quality benchmark. No label or human review is inferred."
+}

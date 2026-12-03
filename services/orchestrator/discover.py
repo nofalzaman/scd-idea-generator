@@ -96,7 +96,9 @@ class DiscoverWorkflow:
                     token_allowance=RESERVATION,
                 )
                 result = DebateReply.model_validate(
-                    self.ideation.call("POST", "/discover", value.model_dump(mode="json"))
+                    flow.recorded_call(
+                        run, self.ideation, "ideation", "/discover", value.model_dump(mode="json")
+                    )
                 )
                 if result.tokens_in + result.tokens_out > RESERVATION:
                     raise ValueError("Discover model use exceeds reservation")
@@ -154,6 +156,8 @@ class DiscoverWorkflow:
                     token_budget=max(0, flow.token_budget - context["spent_reservation"]),
                     hard_token_limit=remaining,
                     cache=flow.cache,
+                    trace_sink=flow.trace_sink,
+                    hosted_fallback=flow.hosted_fallback,
                 )
                 if child["status"] == "QUEUED":
                     flow.event(

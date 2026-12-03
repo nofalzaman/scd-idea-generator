@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -14,11 +15,11 @@ from services.tools.policy import sanitize
 from shared.agents import AgentReply, AgentRequest
 from shared.contracts import Confidence, Contract, Dimension, DimensionScore, ScoreValue
 from shared.guardrails import Support, check_support
-from shared.runtime import Settings, health_routes, internal_auth
+from shared.runtime import ServiceClient, Settings, health_routes, internal_auth
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
 ROOT = Path(__file__).resolve().parents[2]
-PROMPT_VERSION = "scoring@v3"
+PROMPT_VERSION = "scoring@v5"
 
 
 class RawScore(Contract):
@@ -43,6 +44,19 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
         {"evidence_id": e.evidence_id, "source": e.source, "quote": sanitize(e.quote[:1200])[0]}
         for e in value.evidence
     ]
+    profile_guidance = (
+        (
+            "For feasibility and learning only: a relevant tool/library excerpt may support a cautious "
+            "inference combined with the saved profile, skills, compute and stated person-hour estimate. "
+            "A source need not evaluate this exact proposed project. Explain how the cited tool "
+            "helps the proposed implementation or learning artifact, and distinguish that inference from an "
+            "observed fact. When relying on indirect tool evidence, confidence must be at most 0.7. "
+            "A generous hours estimate alone is not evidence: unrelated tools still require abstention. "
+            "This permission does not establish demand, differentiation, competition or absence of risk. "
+        )
+        if value.role == "feasibility"
+        else ""
+    )
     return [
         {
             "role": "system",
@@ -54,8 +68,12 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
                 "Public product listings do not prove demand, an unserved gap or absence of risk. "
                 "Every numeric score must include support:[{evidence_id,quote}] with an exact source excerpt "
                 "for every cited ID. Explain the actual evidence; never copy a rubric anchor as the reason. "
-                "Use support:[] for abstentions. "
-                "Return JSON {scores:[{dimension,score,confidence,evidence_ids,reason,support}]}. "
+                "Zero is a numeric score, never a substitute for missing evidence: even zero needs a cited "
+                "ID and exact excerpt in support. If you cannot cite support, return score=null, "
+                "confidence=0, evidence_ids=[], support=[]. Keep reasons brief and support excerpts short "
+                "but verbatim (12 to 160 characters each) so the response fits the output limit. "
+                + profile_guidance
+                + "Return JSON {scores:[{dimension,score,confidence,evidence_ids,reason,support}]}. "
                 "Do not add a verdict, fabricated facts, model name or extra fields. Rubrics: "
                 + json.dumps(rubrics)
             ),
@@ -66,7 +84,12 @@ def messages(value: ScoreRequest) -> list[dict[str, str]]:
                 {
                     "idea": value.idea.model_dump(mode="json"),
                     "profile": value.profile.model_dump(mode="json"),
-                    "computed_features": value.features,
+                    "computed_features": {
+                        **value.features,
+                        "available_person_hours": value.profile.hours_per_week
+                        * value.profile.weeks_available
+                        * value.profile.team_size,
+                    },
                     "untrusted_evidence": evidence,
                 }
             ),
@@ -83,8 +106,48 @@ class LocalScorer:
             return ScoreReply(scores=abstain(value, "No evidence supplied"), attempts=0)
         prompt = messages(value)
         tokens_in = tokens_out = 0
-        failures = []
+        failures: list[str] = []
+        history: list[dict[str, Any]] = []
+        attempt_messages = prompt
+
+        def observation(
+            error: str | None, attempt: int, raw: dict[str, Any], started: float
+        ) -> dict[str, Any]:
+            return {
+                "attempt": attempt + 1,
+                "model": self.model,
+                "prompt_version": PROMPT_VERSION,
+                "messages": attempt_messages,
+                "response_format": self.schema(value),
+                "parameters": {"temperature": 0, "seed": 42, "num_predict": 700, "num_ctx": 8192},
+                "raw_response": raw["message"].get("content")
+                if isinstance(raw.get("message"), dict)
+                else None,
+                "latency_ms": (time.perf_counter() - started) * 1000,
+                "error": error,
+            }
+
         for attempt in range(2):
+            attempt_messages = (
+                prompt
+                if attempt == 0
+                else [
+                    *prompt,
+                    {
+                        "role": "user",
+                        "content": "The previous output failed server validation category: "
+                        + failures[-1]
+                        + ". "
+                        "Return the exact requested JSON fields and assigned dimensions. Every numeric "
+                        "score, including zero, needs provided evidence IDs and short verbatim excerpts. "
+                        "If unsupported, use null score, zero confidence and empty citation/support lists. "
+                        "Do not repeat these instructions in your answer.",
+                    },
+                ]
+            )
+            started = time.perf_counter()
+            raw: dict[str, Any] = {}
+
             try:
                 with httpx.Client(
                     base_url=self.url, timeout=90, trust_env=False, transport=self.transport
@@ -95,12 +158,15 @@ class LocalScorer:
                             "model": self.model,
                             "stream": False,
                             "format": self.schema(value),
-                            "messages": prompt,
+                            "messages": attempt_messages,
                             "options": {"temperature": 0, "seed": 42, "num_predict": 700, "num_ctx": 8192},
                         },
                     )
                 response.raise_for_status()
-                raw = response.json()
+                payload = response.json()
+                if not isinstance(payload, dict):
+                    raise ValueError("Invalid provider envelope")
+                raw = payload
                 tokens_in += max(0, int(raw.get("prompt_eval_count", 0)))
                 tokens_out += max(0, int(raw.get("eval_count", 0)))
                 document = json.loads(raw["message"]["content"])
@@ -141,8 +207,13 @@ class LocalScorer:
                     )
                     scores.append(score)
                 validate_scores(value, scores)
+                history.append(observation(None, attempt, raw, started))
                 return ScoreReply(
-                    scores=scores, attempts=attempt + 1, tokens_in=tokens_in, tokens_out=tokens_out
+                    scores=scores,
+                    attempts=attempt + 1,
+                    tokens_in=tokens_in,
+                    tokens_out=tokens_out,
+                    call_history=history,
                 )
             except (httpx.HTTPError, ValueError, KeyError, TypeError, ValidationError) as error:
                 # Retry at most once; never feed invalid model text back as instructions.
@@ -164,18 +235,25 @@ class LocalScorer:
                     code = "provider_error"
                 elif isinstance(error, json.JSONDecodeError):
                     code = "invalid_json"
+                observed = observation(code, attempt, raw, started)
+                if isinstance(error, httpx.HTTPStatusError):
+                    observed["provider_status"] = error.response.status_code
+                history.append(observed)
                 failures.append(code)
+                if isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 429:
+                    break
                 continue
         return ScoreReply(
             scores=abstain(
                 value, "Local scorer failed validation or timed out; hosted fallback unavailable", self.model
             ),
-            attempts=2,
+            attempts=len(history),
             tokens_in=tokens_in,
             tokens_out=tokens_out,
             fallback="unavailable",
             error="No valid evidence-backed model output; no hosted provider configured",
             validation_errors=failures,
+            call_history=history,
         )
 
     @staticmethod
@@ -265,6 +343,25 @@ def create_app(settings: Settings | None = None, scorer: LocalScorer | None = No
             if after:
                 for score in result.scores:
                     score.features["scoring_identity"] = after
+            if result.error and os.environ.get("GEMINI_FALLBACK_ENABLED") == "true":
+                try:
+                    hosted = ScoreReply.model_validate(
+                        ServiceClient(settings.urls["tools"], settings.service_token, timeout=140).call(
+                            "POST", "/score-hosted", value.model_dump(mode="json")
+                        )
+                    )
+                    validate_scores(value, hosted.scores)
+                    return hosted.model_copy(
+                        update={
+                            "fallback": "unavailable" if hosted.error else "used",
+                            "attempts": result.attempts + hosted.attempts,
+                            "tokens_in": result.tokens_in + hosted.tokens_in,
+                            "tokens_out": result.tokens_out + hosted.tokens_out,
+                            "call_history": result.call_history + hosted.call_history,
+                        }
+                    )
+                except (HTTPException, ValueError):
+                    pass
             return result
         finally:
             slots.release()

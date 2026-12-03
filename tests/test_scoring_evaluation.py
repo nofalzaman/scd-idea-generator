@@ -289,3 +289,28 @@ def test_cli_split_and_compare_bind_corpus_and_keep_missing_predictions(tmp_path
     corpus.write_text(corpus.read_text(encoding="utf-8") + "\n")
     with pytest.raises(ValueError, match="same frozen corpus"):
         main()
+
+
+def test_imported_human_packet_is_reserved_from_training():
+    from jobs.prepare_scoring_data import check_separation
+    from jobs.scoring_evaluation import read_examples
+
+    rows = read_examples(Path("eval/scoring/human-held-out.jsonl"))
+    assert len(rows) == 60
+    check_separation([], rows)
+    with pytest.raises(ValueError, match="held-out idea"):
+        check_separation([rows[0]], rows)
+    alias = rows[0].model_copy(deep=True)
+    alias.idea_id = "disguised-training-idea"
+    alias.example_id = "different-example-id"
+    with pytest.raises(ValueError, match="wording alias"):
+        check_separation([alias], rows)
+
+
+def test_unknown_provider_cost_is_reported_as_unknown():
+    row = example()
+    observed = prediction(row).model_copy(update={"cost_usd": None})
+    report = compare_scores([row], [observed], ["base"])["models"]["base"]
+    assert report["cost_measurements"] == 0
+    assert report["total_cost_usd_observed"] is None
+    assert report["cost_per_expected_score_usd"] is None

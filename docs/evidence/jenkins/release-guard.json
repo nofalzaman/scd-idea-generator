@@ -1,0 +1,12 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "building": false,
+  "duration": 31589,
+  "number": 8,
+  "result": "FAILURE",
+  "url": "http://127.0.0.1:18080/job/scd-delivery/8/",
+  "console_sha256": "da479cec17eeae8b7b84c4ddede8fccb03a1608b8d24b2d54becbdef54fa8490",
+  "expected_rejection": "Deployment requires the exact current origin/main commit",
+  "published": false,
+  "deployed": false
+}

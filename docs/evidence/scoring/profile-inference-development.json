@@ -1,0 +1,111 @@
+{
+  "scope": "Single AI-authored development fixture, not a human-labelled accuracy test",
+  "source_commit": "de51cedd1af0693ef1a6e70a63591cfc32cf8be5",
+  "request": {
+    "role": "feasibility",
+    "idea": {
+      "title": "Chart smoke gallery",
+      "text": "A local CSV chart smoke-test gallery that checks example charts render after dependency updates for student dashboards.",
+      "niche": "general",
+      "target_customer": "Student dashboard developers",
+      "estimated_hours": 40.0
+    },
+    "profile": {
+      "skills": [
+        "python"
+      ],
+      "hours_per_week": 8.0,
+      "weeks_available": 10,
+      "team_size": 1,
+      "compute": "laptop",
+      "goal": "portfolio",
+      "interests": [
+        "developer tools"
+      ],
+      "user_id": "development-only",
+      "version": 1
+    },
+    "evidence": [
+      {
+        "evidence_id": "github:33702544#120cff14c1d31786",
+        "card_id": "github:33702544",
+        "quote": "Data Apps & Dashboards for Python. No JavaScript Required. Public repository topics: ai, bioinformatics, charting, dash, dashboards, data-science, data-visualization, finance, flask, gui-framework, jupyter, plotly, plotly-dash, productivity, python, react, technical-computing, web-app",
+        "source": "github",
+        "url": "https://github.com/plotly/dash",
+        "retrieved_at": "2026-11-30T16:34:30.981968Z",
+        "independent_source": "plotly.com",
+        "synthetic": false
+      }
+    ],
+    "features": {}
+  },
+  "request_sha256": "503fb9bb01e3a1442b63b295bb9eb43f332c8e9c5d1b3031daa30d0cce6017d9",
+  "provider_identity": {
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "scoring@v4",
+    "rubrics_digest": "b0b938fc9eedc9e5d0c43dcf22a93e3b99b9056b2ffdcfb6ba6c638d7c486613",
+    "implementation_digest": "36f9dc7134a0b83e1bfa5452f1ddcf2bfa99170b71a947892db3710d548eb4c8"
+  },
+  "scores": [
+    {
+      "dimension": "feasibility",
+      "score": 4.0,
+      "confidence": 0.6,
+      "evidence_ids": [
+        "github:33702544#120cff14c1d31786"
+      ],
+      "features": {
+        "prompt_version": "scoring@v4",
+        "support": [
+          {
+            "evidence_id": "github:33702544#120cff14c1d31786",
+            "quote": "Data Apps & Dashboards for Python. No JavaScript Required."
+          }
+        ],
+        "hosted_identity": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "scoring@v4",
+          "rubrics_digest": "b0b938fc9eedc9e5d0c43dcf22a93e3b99b9056b2ffdcfb6ba6c638d7c486613",
+          "implementation_digest": "36f9dc7134a0b83e1bfa5452f1ddcf2bfa99170b71a947892db3710d548eb4c8"
+        }
+      },
+      "reason": "The project involves building a local CSV chart smoke-test gallery for Python dashboards within an 80-hour budget. Given the Python skill and tool context from the profile, combined with standard charting ecosystem libraries mentioned in the evidence, the scope easily fits the available person-hours with manageable requirements.",
+      "rubric_version": "feasibility@v1",
+      "model": "gemini-3.5-flash-lite"
+    },
+    {
+      "dimension": "learning",
+      "score": 4.0,
+      "confidence": 0.6,
+      "evidence_ids": [
+        "github:33702544#120cff14c1d31786"
+      ],
+      "features": {
+        "prompt_version": "scoring@v4",
+        "support": [
+          {
+            "evidence_id": "github:33702544#120cff14c1d31786",
+            "quote": "Data Apps & Dashboards for Python. No JavaScript Required."
+          }
+        ],
+        "hosted_identity": {
+          "model": "gemini-3.5-flash-lite",
+          "prompt_version": "scoring@v4",
+          "rubrics_digest": "b0b938fc9eedc9e5d0c43dcf22a93e3b99b9056b2ffdcfb6ba6c638d7c486613",
+          "implementation_digest": "36f9dc7134a0b83e1bfa5452f1ddcf2bfa99170b71a947892db3710d548eb4c8"
+        }
+      },
+      "reason": "Building a testing tool and gallery for Python data dashboards aligns well with developer tool interests and portfolio goals, offering strong skill development and a tangible artifact.",
+      "rubric_version": "learning@v1",
+      "model": "gemini-3.5-flash-lite"
+    }
+  ],
+  "tokens_in": 945,
+  "tokens_out": 395,
+  "attempts": 1,
+  "earlier_failure_categories": [
+    "provider_error",
+    "provider_error"
+  ],
+  "cost_usd": null
+}

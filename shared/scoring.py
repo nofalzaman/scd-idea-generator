@@ -32,13 +32,14 @@ class ScoreRequest(Contract):
 
 class ScoreReply(Contract):
     scores: list[DimensionScore]
-    attempts: int = Field(ge=0, le=2)
+    attempts: int = Field(ge=0, le=4)
     tokens_in: int = Field(default=0, ge=0)
     tokens_out: int = Field(default=0, ge=0)
     cost_usd: float = Field(default=0, ge=0, allow_inf_nan=False)
-    fallback: Literal["not_needed", "unavailable"] = "not_needed"
+    fallback: Literal["not_needed", "unavailable", "used"] = "not_needed"
     error: str | None = None
     validation_errors: list[str] = Field(default_factory=list, max_length=2)
+    call_history: list[dict[str, Any]] = Field(default_factory=list, max_length=4)
 
 
 def abstain(value: ScoreRequest, reason: str, model: str = "unavailable") -> list[DimensionScore]:

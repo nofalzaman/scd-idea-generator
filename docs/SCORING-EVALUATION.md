@@ -28,7 +28,7 @@ Missing calls and malformed/invalid outputs stay in JSON/schema/evidence and wit
 
 ## NEEDS HUMAN / later execution
 
-- Approve/calibrate the six rubrics; supply actual hosted access for draft labels and comparison (never commit keys).
+- Approve/calibrate the six rubrics. Gemini hosted access is configured privately; the owner has authorized the reviewed-input evaluation.
 - Assemble at least 300 useful labelled training examples and a separate idea-disjoint test set with at least 60 genuine hand checks. Current format example does not count toward these totals.
 - Independently label/reconcile verdict cases, tune on separate development cases, retain before/after outputs and identify a real non-improvement case.
 - Train/import the actual adapter, run all three real model variants, then publish measured results. Training export, provider runners, Kubernetes evaluation Job and Jenkins scheduling remain separate implementation work.
@@ -38,7 +38,7 @@ Missing calls and malformed/invalid outputs stay in JSON/schema/evidence and wit
 
 This is different from the 20 retrieval questions already supplied. A scoring example is one idea + profile + cited evidence + one dimension + a rubric-based human score/reason. Ten held-out ideas times six dimensions gives 60 checked rows; it does not mean writing 60 questions or inventing 60 businesses. The proposed initial split is 30 checks by Aoun and 30 by Nofal. The model's training ideas must be different. Provider-produced training drafts do not count as human checks.
 
-The full review batch is not assembled yet. The repository currently contains only the complete format illustration in eval/scoring/format-example.json, with draft=null and human=null. Do not treat it as a completed 300-example dataset. You do not need to make up 60 labels from scratch now; review packets must include the idea, profile, exact sources and relevant rubric.
+The student-supplied reviewed batch is now in eval/scoring/human-held-out.jsonl: 60 rows across ten ideas, 30 attributed to each reviewer, with 13 numeric labels and 47 abstentions. The import manifest records the corrections. This held-out packet is reserved from training and does not satisfy the separate 300-example training requirement. The format illustration remains unreviewed.
 
 Illustration only, NOT a claim that Nofal has reviewed this example: the source for FORMAT-ONLY-01 describes a list of free APIs, while the hypothesis proposes a student API shortlist. For demand_pain, that excerpt does not establish recurring customer pain. The appropriate illustrative human object is:
 
@@ -55,8 +55,33 @@ Read the source and rubric yourself before filling that object. Replace reviewer
 
 The separate end-to-end verdict set concerns the entire idea and profile. Aoun and Nofal each record GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE independently, then reconcile disagreement with an explanation. That is separate from dimension scoring and is never model-training data.
 
-## Held-out review packet
+## Imported student reviews
 
-The 60 rows in [held-out-review-drafts.jsonl](../eval/scoring/held-out-review-drafts.jsonl) cover ten AI-drafted ideas and six dimensions per idea. Nofal can review HR01–HR05 and Aoun HR06–HR10. Each row includes three corpus excerpts selected by keyword and checked against the snapshot. Read the excerpts and the dimension rubric before filling the human object. Leave the score null if those excerpts cannot support a numeric label.
+The reviewed packet is now in eval/scoring/human-held-out.jsonl. It contains 60 student-declared checks, 30 by each reviewer, with 13 numeric labels and 47 abstentions. The original ideas, profiles and excerpts were preserved. The import log records the input hash and three authorized corrections: explicit 240-person-hour capacity for HR01 feasibility and the missing Plotly evidence ID for both HR05 feasibility and learning. Scores and reviewer names were preserved.
 
-Reserve every HR idea and its wording from training and tuning. Keep this packet as the original and make a separate reviewed copy under outputs/. When assembling the formal dataset, keep all HR ideas in the held-out partition and verify the final split before training. The packet is separate from the whole-idea verdict cases, which remain to be prepared.
+Prepare future training data with:
+python -m jobs.prepare_scoring_data --training outputs/training-labelled.jsonl --out outputs/scoring-bundle-v1
+
+This command reserves all human-held-out ideas, rejects matching idea IDs and normalized wording aliases in training, validates citations, and writes frozen split hashes accepted by the comparison harness. Keep the separate whole-idea verdict cases excluded from training as well. The training dataset and hosted-provider execution remain pending. Numeric score comparisons currently have 13 human-labelled numeric rows; report abstention performance on the other 47.
+
+## Actual hosted held-out result (2026-12-03)
+
+Gemini 3.5 Flash-Lite completed all 60 reviewed rows using 40 saved role responses through M5. Provider failures stopped the run and were subsequently resumed without repeating saved successes. The final response JSON/schema/evidence checks passed for 60/60; cited IDs all exist in the fixed corpus. These validity checks do not establish semantic correctness.
+
+The model abstained on 59/60 rows. It correctly abstained on 46/47 human-abstention rows (97.87%), but abstained on all 13 numeric human labels: numeric coverage and within-one agreement are 0%, and numeric MAE is unavailable. This is a substantive model/human disagreement requiring rubric and prompt investigation; it is not an acceptable numeric-scoring quality result. Human labels were not changed. Mean successful role-call latency associated with each dimension was 6.08 seconds, excluding pacing and earlier failed requests. Billing remains unknown. The aggregate evidence records input/output hashes; raw responses stay in ignored local outputs. Base/tuned model comparison remains pending.
+
+## Unlabelled training candidate batch
+
+The deterministic candidate generator prepares 50 new AI-authored project hypotheses and six dimensions each (300 rows) in eval/scoring/training-candidates.jsonl. Anchors cover 30 GitHub, 10 Hacker News and 10 Y Combinator cards. Ideas, profiles, target users and effort estimates are proposed test inputs; public excerpts are exact corpus chunks with stable IDs. Additional context uses simple lexical matching, not a claim of hybrid retrieval quality.
+
+All rows retain origin=ai_draft, draft=null and human=null. There are zero training labels and zero new human checks in this batch. It does not yet satisfy the labelled training requirement or score-level coverage. The manifest freezes corpus, held-out and candidate hashes. Held-out ideas and wording aliases are excluded, and previously reviewed evidence cards are not chosen as anchors. Shared public background sources may still occur as context; separation is by idea. Provider labelling, evidence review, coverage checks and actual training remain pending.
+
+## Actual teacher-labelled training bundle (2026-12-04)
+
+All 300 original candidate rows now have validated Gemini AI draft labels in eval/scoring/training-labelled.jsonl. The accepted v4 labels were frozen; only missing rows used v5 repair/schema changes. The manifest maps each row to its teacher implementation identity and records source journal hashes. The combined attempt ledger is 300 including the single schema diagnostic, below the authorized 400 cap. Cost remains unknown. No human review is invented: all training rows retain human=null and origin=ai_draft.
+
+The 200 role conversations are exported as train-chat.jsonl (180 conversations, 45 ideas) and validation-chat.jsonl (20 conversations, five ideas). This is an inner idea-disjoint validation split of the training collection; the separate 60 human-held-out rows never enter either file. Student prompts use scoring@v5; targets preserve validated teacher scores, confidence and exact support.
+
+Readiness remains false because numeric score-level coverage is incomplete outside feasibility. Complete teacher labelling is not complete data quality or model training. The source descriptions often justify abstention; do not rebalance by inventing high scores. Any experimental training must retain this limitation and cannot be promoted as release-ready.
+
+The original unlabelled held-out draft packet has been superseded by the student-supplied reviewed `human-held-out.jsonl` and its correction manifest. The older draft file is removed from the current tree to avoid requesting those same 60 checks again; its Git history is retained.

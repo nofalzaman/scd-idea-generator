@@ -1,5 +1,6 @@
 """Persisted Validate checkpoints; external facts are never replaced with fixtures."""
 
+import logging
 import time
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -15,6 +16,8 @@ from shared.revisions import ScoredEvaluation
 from shared.runtime import Service
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
+logger = logging.getLogger(__name__)
+
 
 class ValidateWorkflow:
     def __init__(
@@ -26,10 +29,14 @@ class ValidateWorkflow:
         token_budget: int = 80000,
         hard_token_limit: int = 200000,
         cache: Cache | None = None,
+        trace_sink: Service | None = None,
+        hosted_fallback: bool = False,
     ):
         self.store, self.verdict, self.kb, self.validators = store, verdict, kb, validators
         self.token_budget, self.hard_token_limit = token_budget, hard_token_limit
         self.cache = cache
+        self.trace_sink = trace_sink
+        self.hosted_fallback = hosted_fallback
 
     def cached(
         self,
@@ -108,7 +115,7 @@ class ValidateWorkflow:
     def event(
         self, run: dict[str, Any], kind: str, agent: str, message: str, data: dict[str, Any] | None = None
     ) -> None:
-        self.store.call(
+        saved = self.store.call(
             "POST",
             f"/runs/{run['run_id']}/events",
             {
@@ -119,6 +126,120 @@ class ValidateWorkflow:
             },
             {"user_id": run["user_id"]},
         )
+
+        if self.trace_sink is None:
+            return
+        details = data or {}
+        record = {
+            "user_id": run["user_id"],
+            "run_id": run["run_id"],
+            "step_id": saved["sequence"],
+            "agent": agent,
+            "kind": "decision",
+            "output": {"event_kind": kind},
+        }
+        if kind == "cache" and isinstance(details.get("hit"), bool):
+            record["cache_hit"] = details["hit"]
+            stage = details.get("stage")
+            if stage in ("retrieval", "scores", "verdict"):
+                record["output"]["stage"] = stage
+        try:
+            self.trace_sink.call("POST", "/trace", record)
+        except HTTPException as error:
+            logger.warning("Trace sink unavailable for run %s (%s)", run["run_id"], error.status_code)
+
+    def recorded_call(
+        self, run: dict[str, Any], service: Service, tool: str, path: str, body: dict[str, Any]
+    ) -> Any:
+        started = time.perf_counter()
+        error = None
+        output = None
+        try:
+            output = service.call("POST", path, body)
+            return output
+        except HTTPException as failure:
+            error = "timeout" if failure.status_code == 504 else "unavailable"
+            raise
+        finally:
+            elapsed = (time.perf_counter() - started) * 1000
+            if self.trace_sink is not None:
+                try:
+                    saved = self.store.call(
+                        "POST",
+                        f"/runs/{run['run_id']}/events",
+                        {
+                            "kind": "tool",
+                            "agent": tool,
+                            "message": "Service call completed",
+                            "data": {"latency_ms": elapsed, "error": error},
+                        },
+                        {"user_id": run["user_id"]},
+                    )
+                    trace_output = output
+                    if tool == "validators" and isinstance(output, dict):
+                        agents = output.get("agents", {})
+                        for role, reply in agents.items():
+                            for attempt in reply.get("call_history", []):
+                                step = self.store.call(
+                                    "POST",
+                                    f"/runs/{run['run_id']}/events",
+                                    {"kind": "agent", "agent": role, "message": "Model attempt recorded"},
+                                    {"user_id": run["user_id"]},
+                                )
+                                self.trace_sink.call(
+                                    "POST",
+                                    "/trace",
+                                    {
+                                        "user_id": run["user_id"],
+                                        "run_id": run["run_id"],
+                                        "step_id": step["sequence"],
+                                        "parent_step": saved["sequence"],
+                                        "agent": role,
+                                        "tool": "ollama",
+                                        "kind": "llm_call",
+                                        "input": {
+                                            k: attempt[k]
+                                            for k in ("messages", "parameters", "response_format")
+                                        },
+                                        "output": {
+                                            "raw_response": attempt["raw_response"],
+                                            "validation_error": attempt["error"],
+                                        },
+                                        "model": attempt["model"],
+                                        "versions": {"prompt": attempt["prompt_version"]},
+                                        "latency_ms": attempt["latency_ms"],
+                                        "retries": attempt["attempt"] - 1,
+                                    },
+                                )
+                        trace_output = {
+                            **output,
+                            "agents": {
+                                role: {k: v for k, v in reply.items() if k != "call_history"}
+                                for role, reply in agents.items()
+                            },
+                        }
+                    record = {
+                        "user_id": run["user_id"],
+                        "run_id": run["run_id"],
+                        "step_id": saved["sequence"],
+                        "agent": tool,
+                        "tool": tool,
+                        "kind": "tool_call",
+                        "latency_ms": elapsed,
+                        "error": error,
+                        "input": {"method": "POST", "path": path, "body": body, "params": None},
+                        "output": trace_output,
+                    }
+                    if isinstance(output, dict):
+                        for field in ("tokens_in", "tokens_out"):
+                            measured = output.get(field)
+                            if type(measured) is int and measured >= 0:
+                                record[field] = measured
+                    self.trace_sink.call("POST", "/trace", record)
+                except HTTPException as failure:
+                    logger.warning(
+                        "Call trace unavailable for run %s (%s)", run["run_id"], failure.status_code
+                    )
 
     def update(self, run: dict[str, Any], status: str, expected: str = "RUNNING", **fields: Any) -> Any:
         return self.store.call(
@@ -215,7 +336,7 @@ class ValidateWorkflow:
                     except (ValueError, KeyError, TypeError):
                         found = None
                 if found is None:
-                    found = self.kb.call("POST", "/search", query)
+                    found = self.recorded_call(run, self.kb, "kb", "/search", query)
                     if metadata and found.get("snapshot") == metadata["kb"]["snapshot"]:
                         self.remember("retrieval", query, profile, metadata, found)
                 context["snapshot"] = found.get("snapshot")
@@ -277,7 +398,7 @@ class ValidateWorkflow:
                 )
             reservation = (
                 sum(
-                    2
+                    (4 if self.hosted_fallback else 2)
                     * (
                         sum(
                             len(m["content"].encode("utf-8"))
@@ -314,7 +435,9 @@ class ValidateWorkflow:
                             "reserved_tokens_upper_bound": reservation,
                         },
                     )
-                    result = self.validators.call("POST", "/validate", request.model_dump(mode="json"))
+                    result = self.recorded_call(
+                        run, self.validators, "validators", "/validate", request.model_dump(mode="json")
+                    )
                 else:
                     result = reused
                 scores = [DimensionScore.model_validate(s) for s in result["scores"]]
@@ -404,7 +527,9 @@ class ValidateWorkflow:
                     verdict = None
             if verdict is None:
                 verdict = Verdict.model_validate(
-                    self.verdict.call("POST", "/verdict", value.model_dump(mode="json"))
+                    self.recorded_call(
+                        run, self.verdict, "verdict", "/verdict", value.model_dump(mode="json")
+                    )
                 )
                 if (
                     cacheable_verdict
