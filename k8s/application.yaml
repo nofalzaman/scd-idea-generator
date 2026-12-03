@@ -283,6 +283,8 @@ spec:
             secretKeyRef:
               name: idea-secrets
               key: REDIS_URL
+        - name: GEMINI_FALLBACK_ENABLED
+          value: 'true'
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true

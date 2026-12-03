@@ -46,7 +46,7 @@ class Validators:
 
 def create_app(settings: Settings | None = None, scorer: Service | None = None) -> FastAPI:
     settings = settings or Settings.from_env("validators")
-    scorer = scorer or ServiceClient(settings.urls["scorer"], settings.service_token, timeout=205)
+    scorer = scorer or ServiceClient(settings.urls["scorer"], settings.service_token, timeout=340)
     agents = Validators(scorer)
     app = FastAPI(title="M9 parallel validation agents")
 

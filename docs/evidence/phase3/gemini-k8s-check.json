@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "error": null,
+  "attempts": 1,
+  "model": "gemini-3.5-flash-lite",
+  "tokens_in": 578,
+  "tokens_out": 97,
+  "scope": "Artificial connectivity idea and public API catalogue excerpt; held-out packet excluded"
+}

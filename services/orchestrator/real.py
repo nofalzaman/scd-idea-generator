@@ -30,11 +30,13 @@ class ValidateWorkflow:
         hard_token_limit: int = 200000,
         cache: Cache | None = None,
         trace_sink: Service | None = None,
+        hosted_fallback: bool = False,
     ):
         self.store, self.verdict, self.kb, self.validators = store, verdict, kb, validators
         self.token_budget, self.hard_token_limit = token_budget, hard_token_limit
         self.cache = cache
         self.trace_sink = trace_sink
+        self.hosted_fallback = hosted_fallback
 
     def cached(
         self,
@@ -396,7 +398,7 @@ class ValidateWorkflow:
                 )
             reservation = (
                 sum(
-                    2
+                    (4 if self.hosted_fallback else 2)
                     * (
                         sum(
                             len(m["content"].encode("utf-8"))

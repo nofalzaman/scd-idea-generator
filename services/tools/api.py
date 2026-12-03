@@ -6,8 +6,10 @@ from typing import Any
 from fastapi import Depends, FastAPI, HTTPException
 
 from services.tools.fetch import Fetcher, ToolError
+from services.tools.gemini import score as gemini_score
 from services.tools.policy import SourceRequest
 from shared.runtime import Settings, health_routes, internal_auth
+from shared.scoring import ScoreReply, ScoreRequest
 
 
 def create_app(settings: Settings | None = None, fetcher: Fetcher | None = None) -> FastAPI:
@@ -34,5 +36,12 @@ def create_app(settings: Settings | None = None, fetcher: Fetcher | None = None)
                 str(exc),
                 headers={"Retry-After": str(exc.retry_after)} if exc.retry_after else None,
             ) from exc
+
+    @app.post("/score-hosted", response_model=ScoreReply, dependencies=[Depends(internal_auth(settings))])
+    def hosted(value: ScoreRequest) -> ScoreReply:
+        key = os.environ.get("GEMINI_API_KEY", "")
+        if not key:
+            raise HTTPException(503, "Hosted provider is not configured")
+        return gemini_score(value, key, os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
 
     return app

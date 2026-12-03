@@ -15,7 +15,7 @@ from services.tools.policy import sanitize
 from shared.agents import AgentReply, AgentRequest
 from shared.contracts import Confidence, Contract, Dimension, DimensionScore, ScoreValue
 from shared.guardrails import Support, check_support
-from shared.runtime import Settings, health_routes, internal_auth
+from shared.runtime import ServiceClient, Settings, health_routes, internal_auth
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -197,12 +197,14 @@ class LocalScorer:
                     code = "invalid_json"
                 history.append(observation(code, attempt, raw, started))
                 failures.append(code)
+                if isinstance(error, httpx.HTTPStatusError) and error.response.status_code == 429:
+                    break
                 continue
         return ScoreReply(
             scores=abstain(
                 value, "Local scorer failed validation or timed out; hosted fallback unavailable", self.model
             ),
-            attempts=2,
+            attempts=len(history),
             tokens_in=tokens_in,
             tokens_out=tokens_out,
             fallback="unavailable",
@@ -298,6 +300,25 @@ def create_app(settings: Settings | None = None, scorer: LocalScorer | None = No
             if after:
                 for score in result.scores:
                     score.features["scoring_identity"] = after
+            if result.error and os.environ.get("GEMINI_FALLBACK_ENABLED") == "true":
+                try:
+                    hosted = ScoreReply.model_validate(
+                        ServiceClient(settings.urls["tools"], settings.service_token, timeout=140).call(
+                            "POST", "/score-hosted", value.model_dump(mode="json")
+                        )
+                    )
+                    validate_scores(value, hosted.scores)
+                    return hosted.model_copy(
+                        update={
+                            "fallback": "unavailable" if hosted.error else "used",
+                            "attempts": result.attempts + hosted.attempts,
+                            "tokens_in": result.tokens_in + hosted.tokens_in,
+                            "tokens_out": result.tokens_out + hosted.tokens_out,
+                            "call_history": result.call_history + hosted.call_history,
+                        }
+                    )
+                except (HTTPException, ValueError):
+                    pass
             return result
         finally:
             slots.release()
