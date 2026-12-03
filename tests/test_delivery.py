@@ -80,3 +80,17 @@ def test_initial_jenkins_job_has_safe_parameters_and_fixed_repository():
         root.findtext("definition/scm/userRemoteConfigs/hudson.plugins.git.UserRemoteConfig/url")
         == "https://github.com/nofalzaman/scd-idea-generator.git"
     )
+
+
+def test_checkout_normalization_changes_only_line_endings(tmp_path):
+    from scripts.normalize_checkout import normalize
+
+    path = tmp_path / "fixture.css"
+    path.write_bytes(b"body {\r\n  color: red;\r\n}\r\n")
+    expected = b"body {\n  color: red;\n}\n"
+    assert normalize(path, expected)
+    assert path.read_bytes() == expected
+    assert not normalize(path, expected)
+    path.write_bytes(b"body { color: blue; }\r\n")
+    with pytest.raises(ValueError, match="semantic source change"):
+        normalize(path, expected)

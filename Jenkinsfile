@@ -20,7 +20,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                powershell 'git -c core.autocrlf=false checkout-index --force --all; exit $LASTEXITCODE'
+                powershell 'py -3.12 -m scripts.normalize_checkout; exit $LASTEXITCODE'
             }
         }
         stage('Prepare') {
