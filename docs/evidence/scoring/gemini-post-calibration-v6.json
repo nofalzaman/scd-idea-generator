@@ -1,0 +1,41 @@
+{
+  "scope": "Human-checked held-out examples only; absent/invalid outputs remain in rate denominators",
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "expected": 60,
+      "missing": 0,
+      "valid_json_rate": 1.0,
+      "valid_schema_rate": 1.0,
+      "valid_evidence_response_rate": 1.0,
+      "real_evidence_id_share": 1.0,
+      "numeric_human_labels": 13,
+      "scored_numeric_pairs": 0,
+      "numeric_coverage": 0.0,
+      "mae_on_valid_numeric_pairs": null,
+      "within_one_all_numeric_labels": 0.0,
+      "abstentions": 54,
+      "human_abstentions": 47,
+      "correct_abstention_rate": 0.8723404255319149,
+      "mean_latency_ms_observed": 2053.0485783330128,
+      "total_cost_usd_observed": null,
+      "cost_measurements": 0,
+      "cost_per_expected_score_usd": null,
+      "complete": true
+    }
+  },
+  "examples_sha256": "23aa514939eae989828f4c7580c0c65dc2aad24d8abc8f463045734b754e062d",
+  "model": "gemini-3.5-flash-lite",
+  "provider_identity": {
+    "model": "gemini-3.5-flash-lite",
+    "prompt_version": "scoring@v6",
+    "rubrics_digest": "b0b938fc9eedc9e5d0c43dcf22a93e3b99b9056b2ffdcfb6ba6c638d7c486613",
+    "implementation_digest": "918f1bba3c8c4c18cad1b3bd721991f364fcd7e67c50ed7cbd25971af890da87"
+  },
+  "interruption": null,
+  "new_role_requests": 39,
+  "saved_role_responses": 40,
+  "latency_scope": "Round-trip role-call latency associated with each returned dimension",
+  "evaluation_scope": "Post-calibration v6 comparison, not an untouched test. Original v3 report is preserved.",
+  "known_transport_interruption": "Loopback port-forward broken pipe after first saved role; resumed through tools-only Kubernetes service proxy without resending completed roles.",
+  "new_role_requests_total": 40
+}

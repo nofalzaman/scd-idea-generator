@@ -1,0 +1,106 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer-experiment
+  annotations:
+    idea-validator/resources: provisional-until-measured
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: scorer-experiment
+  template:
+    metadata:
+      labels:
+        app: scorer-experiment
+        module: M10
+        app.kubernetes.io/part-of: idea-generator
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: scorer
+        image: scd/scorer:COMMIT_SHA
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: runtime-settings
+        env:
+        - name: SERVICE_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: idea-secrets
+              key: SERVICE_TOKEN
+        - name: GEMINI_FALLBACK_ENABLED
+          value: 'false'
+        - name: SCORING_MODEL
+          value: scd-qwen-tuned:experiment-v1
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '1'
+            memory: 384Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 8
+        startupProbe:
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+          failureThreshold: 30
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 32Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: scorer-experiment-private-ollama
+spec:
+  podSelector:
+    matchLabels:
+      app: scorer-experiment
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress: []
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 192.168.65.254/32
+    ports:
+    - protocol: TCP
+      port: 11434
