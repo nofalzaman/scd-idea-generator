@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import Field
 
-from shared.contracts import Contract, IdeaCard
+from shared.contracts import Contract, Decision, IdeaCard
 
 
 class DriftPolicy(Contract):
@@ -20,6 +20,7 @@ class DriftPolicy(Contract):
     niche_total_variation: float = Field(default=0.20, ge=0, le=1, allow_inf_nan=False)
     stale_share_increase: float = Field(default=0.10, ge=0, le=1, allow_inf_nan=False)
     removed_card_share: float = Field(default=0.10, ge=0, le=1, allow_inf_nan=False)
+    verdict_total_variation: float = Field(default=0.15, ge=0, le=1, allow_inf_nan=False)
 
 
 def aware(value: datetime) -> None:
@@ -121,6 +122,27 @@ def compare(
     }
 
 
+def verdict_shift(baseline: dict[str, str], candidate: dict[str, str], policy: DriftPolicy) -> dict[str, Any]:
+    if not baseline or baseline.keys() != candidate.keys():
+        raise ValueError("Verdict drift requires the same nonempty fixed case IDs")
+    old = {key: Decision(value).value for key, value in baseline.items()}
+    new = {key: Decision(value).value for key, value in candidate.items()}
+    counts_before, counts_after = Counter(old.values()), Counter(new.values())
+    before = {decision.value: counts_before[decision.value] / len(old) for decision in Decision}
+    after = {decision.value: counts_after[decision.value] / len(new) for decision in Decision}
+    distance = variation(before, after)
+    return {
+        "status": "measured",
+        "cases": len(old),
+        "baseline_counts": {decision.value: counts_before[decision.value] for decision in Decision},
+        "candidate_counts": {decision.value: counts_after[decision.value] for decision in Decision},
+        "total_variation": distance,
+        "changed_case_ids": sorted(key for key in old if old[key] != new[key]),
+        "alert": distance > policy.verdict_total_variation,
+        "scope": "Fixed-case verdict distribution shift; this is not agreement with human labels.",
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--baseline", type=Path, required=True)
@@ -128,6 +150,8 @@ def main() -> None:
     parser.add_argument("--as-of", type=datetime.fromisoformat, required=True)
     parser.add_argument("--policy", type=Path, default=Path("config/ingestion-drift-v1.json"))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--baseline-verdicts", type=Path)
+    parser.add_argument("--candidate-verdicts", type=Path)
     args = parser.parse_args()
     policy = DriftPolicy.model_validate_json(args.policy.read_text(encoding="utf-8"))
     inputs = {
@@ -140,6 +164,27 @@ def main() -> None:
         for name, raw in inputs.items()
     }
     report = compare(rows["baseline"], rows["candidate"], args.as_of, policy)
+    if bool(args.baseline_verdicts) != bool(args.candidate_verdicts):
+        raise ValueError("Supply both fixed-case verdict files or neither")
+    report["verdict_distribution"] = {
+        "status": "not_measured",
+        "reason": "Paired fixed-case verdict outputs not supplied",
+    }
+    if args.baseline_verdicts:
+        verdict_inputs = {
+            name: path.read_bytes()
+            for name, path in (("baseline", args.baseline_verdicts), ("candidate", args.candidate_verdicts))
+        }
+        shift = verdict_shift(
+            json.loads(verdict_inputs["baseline"]), json.loads(verdict_inputs["candidate"]), policy
+        )
+        shift["input_sha256"] = {
+            name: hashlib.sha256(raw).hexdigest() for name, raw in verdict_inputs.items()
+        }
+        report["verdict_distribution"] = shift
+        if shift["alert"]:
+            report["alerts"].append("verdict_total_variation")
+            report["pass"] = False
     report["input_sha256"] = {name: hashlib.sha256(raw).hexdigest() for name, raw in inputs.items()}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

@@ -83,3 +83,18 @@ def test_multiple_tags_keep_one_total_weight_per_card_and_threshold_is_strict():
     assert result["baseline"]["niche_distribution"] == {"a": 0.5, "b": 0.5}
     assert result["observed"]["niche_total_variation"] == 0.5
     assert result["pass"]
+
+
+def test_verdict_shift_uses_same_cases_and_captures_cancelling_flips():
+    from jobs.ingestion_drift import verdict_shift
+
+    result = verdict_shift({"a": "GO", "b": "NO-GO"}, {"a": "NO-GO", "b": "GO"}, DriftPolicy())
+    assert result["total_variation"] == 0
+    assert result["changed_case_ids"] == ["a", "b"]
+    assert not result["alert"]
+    shifted = verdict_shift({"a": "GO"}, {"a": "INSUFFICIENT_EVIDENCE"}, DriftPolicy())
+    assert shifted["alert"] and shifted["total_variation"] == 1
+    with pytest.raises(ValueError, match="same nonempty"):
+        verdict_shift({"a": "GO"}, {"b": "GO"}, DriftPolicy())
+    with pytest.raises(ValueError):
+        verdict_shift({"a": "GO"}, {"a": "unregistered"}, DriftPolicy())
