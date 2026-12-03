@@ -65,3 +65,17 @@ def test_registry_namespace_cannot_inject_shell_or_registry_url():
         delivery.image_name("nofalz; command", "tools", SHA)
     with pytest.raises(ValueError):
         delivery.image_name("https://example.org", "tools", SHA)
+
+
+def test_initial_jenkins_job_has_safe_parameters_and_fixed_repository():
+    import xml.etree.ElementTree as ET
+    from scripts.jenkins_local import job_xml
+
+    root = ET.fromstring(job_xml("nofal/ci/jenkins-delivery", "Jenkinsfile"))
+    parameters = root.find("properties/hudson.model.ParametersDefinitionProperty/parameterDefinitions")
+    defaults = {p.findtext("name"): p.findtext("defaultValue") for p in parameters}
+    assert defaults == {"REGISTRY_NAMESPACE": "nofalz", "PUBLISH_IMAGES": "false", "DEPLOY_MAIN": "false"}
+    assert (
+        root.findtext("definition/scm/userRemoteConfigs/hudson.plugins.git.UserRemoteConfig/url")
+        == "https://github.com/nofalzaman/scd-idea-generator.git"
+    )

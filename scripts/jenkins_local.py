@@ -17,6 +17,18 @@ def job_xml(branch: str, script: str) -> str:
     root = ET.Element("flow-definition", {"plugin": "workflow-job"})
     ET.SubElement(root, "description").text = "Local SCD project pipeline on Nofal's laptop."
     ET.SubElement(root, "keepDependencies").text = "false"
+    properties = ET.SubElement(root, "properties")
+    parameters = ET.SubElement(
+        ET.SubElement(properties, "hudson.model.ParametersDefinitionProperty"), "parameterDefinitions"
+    )
+    for name, default, kind in (
+        ("REGISTRY_NAMESPACE", "nofalz", "String"),
+        ("PUBLISH_IMAGES", "false", "Boolean"),
+        ("DEPLOY_MAIN", "false", "Boolean"),
+    ):
+        definition = ET.SubElement(parameters, "hudson.model." + kind + "ParameterDefinition")
+        ET.SubElement(definition, "name").text = name
+        ET.SubElement(definition, "defaultValue").text = default
     definition = ET.SubElement(
         root,
         "definition",
