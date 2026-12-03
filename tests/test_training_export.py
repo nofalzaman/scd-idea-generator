@@ -88,3 +88,14 @@ def test_validation_split_reserves_whole_ideas():
     assert not {r["idea_id"] for r in train} & {r["idea_id"] for r in validation}
     assert len(train) + len(validation) == len(chats)
     assert len(validation) == 2
+
+
+def test_export_rejects_impossible_attempt_accounting(tmp_path):
+    original, held = inputs()
+    source = batch(tmp_path / "batch", original, held)
+    path = source / "calls.jsonl"
+    row = json.loads(path.read_text())
+    row["attempts_charged"] = -1
+    path.write_text(json.dumps(row) + "\n")
+    with pytest.raises(ValueError, match="ledger entry"):
+        assemble([original], [held], [source])

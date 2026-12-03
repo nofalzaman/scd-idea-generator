@@ -25,7 +25,9 @@ def assemble(
     original: list[Example], held: list[Example], batches: list[Path], diagnostics: int = 0
 ) -> tuple[list[Example], dict[str, Any], list[dict[str, Any]]]:
     check_separation(original, held)
-    if diagnostics < 0 or any(r.human is not None or r.draft is not None for r in original):
+    if diagnostics < 0 or any(
+        r.human is not None or r.draft is not None or r.origin != "ai_draft" for r in original
+    ):
         raise ValueError("Original candidates must be unlabelled; diagnostic count must be nonnegative")
     by_id = {r.example_id: r for r in original}
     labelled = {r.example_id: r.model_copy(deep=True) for r in original}
@@ -45,6 +47,11 @@ def assemble(
             raise ValueError("Teacher batch held-out reservation changed")
         raw_journal = (batch / "calls.jsonl").read_bytes()
         journal = [json.loads(line) for line in raw_journal.decode().splitlines()]
+        if any(
+            type(item.get("attempts_charged")) is not int or item["attempts_charged"] not in (1, 2)
+            for item in journal
+        ):
+            raise ValueError("Invalid provider-attempt ledger entry")
         attempts += sum(item["attempts_charged"] for item in journal)
         good = {item["request_sha256"]: item["reply"] for item in journal if item.get("success")}
         sources[str(index)] = {
@@ -65,7 +72,9 @@ def assemble(
             reply = ScoreReply.model_validate(good[key])
             validate_scores(request, reply.scores)
             if reply.error or any(
-                s.features.get("hosted_identity") != meta["provider_identity"] for s in reply.scores
+                s.model != meta["provider_identity"]["model"]
+                or s.features.get("hosted_identity") != meta["provider_identity"]
+                for s in reply.scores
             ):
                 raise ValueError("Teacher response identity or success state differs")
             for score in reply.scores:
