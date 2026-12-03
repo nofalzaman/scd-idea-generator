@@ -58,3 +58,54 @@ def test_resume_reuses_responses_and_never_exports_human_labels(monkeypatch, tmp
     assert report["new_role_requests"] == 0
     assert report["models"]["gemini-fixture"]["complete"]
     assert report["models"]["gemini-fixture"]["total_cost_usd_observed"] is None
+
+
+def test_provider_failure_remains_incomplete_without_caching_a_success(monkeypatch, tmp_path):
+    import pytest
+
+    row = example()
+    examples = tmp_path / "examples.jsonl"
+    examples.write_text(row.model_dump_json() + "\n", encoding="utf-8")
+    monkeypatch.setenv("SERVICE_TOKEN", "fixture-token")
+    monkeypatch.setattr(benchmark, "verify_corpus", lambda *args: None)
+    original = httpx.Client
+
+    def handler(request):
+        value = ScoreRequest.model_validate_json(request.content)
+        return httpx.Response(
+            200,
+            json=ScoreReply(
+                scores=abstain(value, "Unavailable", "gemini-fixture"),
+                attempts=1,
+                error="Hosted provider unavailable",
+                validation_errors=["provider_error"],
+            ).model_dump(mode="json"),
+        )
+
+    monkeypatch.setattr(
+        benchmark.httpx, "Client", lambda **kw: original(**kw, transport=httpx.MockTransport(handler))
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "benchmark",
+            "--examples",
+            str(examples),
+            "--out",
+            str(tmp_path / "out"),
+            "--model",
+            "gemini-fixture",
+            "--pause",
+            "0",
+        ],
+    )
+    with pytest.raises(SystemExit) as stopped:
+        benchmark.main()
+    assert stopped.value.code == 2
+    report = json.loads((tmp_path / "out" / "report.json").read_text())
+    assert report["models"]["gemini-fixture"]["missing"] == 1
+    assert not report["models"]["gemini-fixture"]["complete"]
+    assert not (tmp_path / "out" / "responses.jsonl").exists()
+    failure = json.loads((tmp_path / "out" / "last-failure.json").read_text())
+    assert failure["validation_errors"] == ["provider_error"]
