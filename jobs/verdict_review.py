@@ -155,7 +155,12 @@ def combine(original: list[ReviewCase], aoun: list[ReviewCase], nofal: list[Revi
             if context(row) != context(base):
                 raise ValueError("Review changed frozen idea/profile/evidence")
             other = "nofal" if person == "aoun" else "aoun"
-            if getattr(row, other) is not None or row.reconciled is not None or row.reconciliation:
+            if (
+                getattr(row, other) is not None
+                or getattr(row, other + "_reason")
+                or row.reconciled is not None
+                or row.reconciliation
+            ):
                 raise ValueError("Independent packet must contain only its own decision")
             if getattr(row, person) is None:
                 raise ValueError("Missing human decision")
