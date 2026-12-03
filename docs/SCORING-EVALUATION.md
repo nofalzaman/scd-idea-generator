@@ -83,3 +83,5 @@ All 300 original candidate rows now have validated Gemini AI draft labels in eva
 The 200 role conversations are exported as train-chat.jsonl (180 conversations, 45 ideas) and validation-chat.jsonl (20 conversations, five ideas). This is an inner idea-disjoint validation split of the training collection; the separate 60 human-held-out rows never enter either file. Student prompts use scoring@v5; targets preserve validated teacher scores, confidence and exact support.
 
 Readiness remains false because numeric score-level coverage is incomplete outside feasibility. Complete teacher labelling is not complete data quality or model training. The source descriptions often justify abstention; do not rebalance by inventing high scores. Any experimental training must retain this limitation and cannot be promoted as release-ready.
+
+The original unlabelled held-out draft packet has been superseded by the student-supplied reviewed `human-held-out.jsonl` and its correction manifest. The older draft file is removed from the current tree to avoid requesting those same 60 checks again; its Git history is retained.

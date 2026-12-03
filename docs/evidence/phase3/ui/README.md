@@ -11,10 +11,15 @@ Provided by the students on 1 December 2026. Original images are copied without 
 
 The API diagnostic in ../deployed-discover.json separately checks retry, approval and reopening/history links. These images do not show a passing ranked candidate list, an approval prompt or a cited positive verdict. Those outcomes are not inferred from them.
 
-## Student version screenshots — 1 December 2026
+## Student version screenshots â€” 1 December 2026
 
 - [Version comparison](version-comparison.png): PR Ready v1 and v2, all six dimensions correctly marked Abstained. Both results are INSUFFICIENT_EVIDENCE, using profile 2.
 - [What-if version 2](whatif-version2.png): the completed v2 result, 40 estimated person-hours, 240 available hours, and explicit missing scores. Passing hard gates do not establish a supported GO score.
 - [Concrete edit](whatif-input.png): the saved 40-hour estimate and the new-version action. This shows the input view, not a challenge outcome or cache-hit event.
 
-These are student-supplied screenshots, preserved without editing. They do not show a submitted challenge or a cache hit. Those manual captures are still pending. The API diagnostic separately records those workflow paths.
+These version screenshots are student-supplied and preserved without editing. The later challenge and retrieval-cache captures are listed below; the API diagnostic separately records those workflow paths.
+
+## Challenge and cache screenshots
+
+- [Challenge outcome](challenge-outcome.png) shows an unverified PR Ready challenge. The dimension had no supported numeric claim and the score was preserved.
+- [Retrieval cache hit](cache-hit.png) shows a live retrieval cache hit and a separate scoring cache miss while Validate was running.
