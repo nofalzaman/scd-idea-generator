@@ -1,0 +1,37 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: scorer-to-tools-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: tools
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: scorer
+    ports:
+    - protocol: TCP
+      port: 8000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: scorer-to-tools-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: scorer
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - podSelector:
+        matchLabels:
+          app: tools
+    ports:
+    - protocol: TCP
+      port: 8000

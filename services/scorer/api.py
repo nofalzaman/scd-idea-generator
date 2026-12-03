@@ -15,7 +15,7 @@ from services.tools.policy import sanitize
 from shared.agents import AgentReply, AgentRequest
 from shared.contracts import Confidence, Contract, Dimension, DimensionScore, ScoreValue
 from shared.guardrails import Support, check_support
-from shared.runtime import Settings, health_routes, internal_auth
+from shared.runtime import ServiceClient, Settings, health_routes, internal_auth
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -298,6 +298,26 @@ def create_app(settings: Settings | None = None, scorer: LocalScorer | None = No
             if after:
                 for score in result.scores:
                     score.features["scoring_identity"] = after
+            if result.error and os.environ.get("GEMINI_FALLBACK_ENABLED") == "true":
+                try:
+                    hosted = ScoreReply.model_validate(
+                        ServiceClient(settings.urls["tools"], settings.service_token, timeout=140).call(
+                            "POST", "/score-hosted", value.model_dump(mode="json")
+                        )
+                    )
+                    validate_scores(value, hosted.scores)
+                    if not hosted.error:
+                        return hosted.model_copy(
+                            update={
+                                "fallback": "used",
+                                "attempts": result.attempts + hosted.attempts,
+                                "tokens_in": result.tokens_in + hosted.tokens_in,
+                                "tokens_out": result.tokens_out + hosted.tokens_out,
+                                "call_history": result.call_history + hosted.call_history,
+                            }
+                        )
+                except (HTTPException, ValueError):
+                    pass
             return result
         finally:
             slots.release()

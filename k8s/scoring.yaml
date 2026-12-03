@@ -42,6 +42,8 @@ spec:
             secretKeyRef:
               name: idea-secrets
               key: SERVICE_TOKEN
+        - name: GEMINI_FALLBACK_ENABLED
+          value: 'true'
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true

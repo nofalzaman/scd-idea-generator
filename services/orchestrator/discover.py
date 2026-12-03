@@ -157,6 +157,7 @@ class DiscoverWorkflow:
                     hard_token_limit=remaining,
                     cache=flow.cache,
                     trace_sink=flow.trace_sink,
+                    hosted_fallback=flow.hosted_fallback,
                 )
                 if child["status"] == "QUEUED":
                     flow.event(

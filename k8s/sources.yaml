@@ -45,6 +45,14 @@ spec:
               key: SERVICE_TOKEN
         - name: TOOL_STATE_PATH
           value: /data/tools.sqlite
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: gemini-credentials
+              key: GEMINI_API_KEY
+              optional: true
+        - name: GEMINI_MODEL
+          value: gemini-3.5-flash-lite
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
