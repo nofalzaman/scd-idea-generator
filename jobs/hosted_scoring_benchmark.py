@@ -40,9 +40,24 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     identity = hashlib.sha256(args.examples.read_bytes()).hexdigest()
     meta = args.out / "inputs.json"
-    expected = {"examples_sha256": identity, "model": args.model}
+    with httpx.Client(
+        base_url=args.tools_url, headers={"X-Service-Token": token}, timeout=15, trust_env=False
+    ) as client:
+        metadata = client.get("/score-hosted/metadata")
+        metadata.raise_for_status()
+        provider_identity = metadata.json()
+    if not isinstance(provider_identity, dict) or provider_identity.get("model") != args.model:
+        raise ValueError("Hosted scoring identity unavailable or model mismatch")
+    if not all(
+        isinstance(provider_identity.get(key), str) and provider_identity[key]
+        for key in ("prompt_version", "rubrics_digest", "implementation_digest")
+    ):
+        raise ValueError("Incomplete hosted scoring identity")
+    expected = {"examples_sha256": identity, "model": args.model, "provider_identity": provider_identity}
     if meta.exists() and json.loads(meta.read_text(encoding="utf-8")) != expected:
-        raise ValueError("Resume inputs/model differ from the saved benchmark")
+        raise ValueError(
+            "Resume inputs/model/prompt differ from the saved benchmark; use a new output directory"
+        )
     meta.write_text(json.dumps(expected, indent=2), encoding="utf-8")
     cached = {}
     cache_file = args.out / "responses.jsonl"
@@ -106,6 +121,8 @@ def main() -> None:
                     stream.write(json.dumps(saved) + "\n")
                 cached[digest] = saved
             reply = ScoreReply.model_validate(saved["reply"])
+            if any(score.features.get("hosted_identity") != provider_identity for score in reply.scores):
+                raise ValueError("Hosted scoring identity changed; refuse mixed-prompt evaluation")
             score = next(score for score in reply.scores if score.dimension == row.dimension)
             predictions.append(
                 Prediction(

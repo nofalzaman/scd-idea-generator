@@ -6,6 +6,7 @@ import sys
 import httpx
 
 from jobs import hosted_scoring_benchmark as benchmark
+from services.tools.gemini import identity
 from shared.scoring import ScoreReply, ScoreRequest, abstain
 from tests.test_scoring_evaluation import example
 
@@ -20,6 +21,8 @@ def test_resume_reuses_responses_and_never_exports_human_labels(monkeypatch, tmp
     original = httpx.Client
 
     def handler(request):
+        if request.method == "GET":
+            return httpx.Response(200, json=identity("gemini-fixture"))
         body = json.loads(request.content)
         assert "human" not in body and "draft" not in body
         assert "reviewer" not in request.content.decode()
@@ -28,7 +31,10 @@ def test_resume_reuses_responses_and_never_exports_human_labels(monkeypatch, tmp
         return httpx.Response(
             200,
             json=ScoreReply(
-                scores=abstain(value, "Fixture abstention", "gemini-fixture"),
+                scores=[
+                    s.model_copy(update={"features": {"hosted_identity": identity("gemini-fixture")}})
+                    for s in abstain(value, "Fixture abstention", "gemini-fixture")
+                ],
                 attempts=1,
             ).model_dump(mode="json"),
         )
@@ -58,6 +64,15 @@ def test_resume_reuses_responses_and_never_exports_human_labels(monkeypatch, tmp
     assert report["new_role_requests"] == 0
     assert report["models"]["gemini-fixture"]["complete"]
     assert report["models"]["gemini-fixture"]["total_cost_usd_observed"] is None
+    meta = tmp_path / "out" / "inputs.json"
+    saved = json.loads(meta.read_text())
+    saved["provider_identity"]["prompt_version"] = "older-prompt"
+    meta.write_text(json.dumps(saved))
+    import pytest
+
+    with pytest.raises(ValueError, match="Resume inputs/model/prompt"):
+        benchmark.main()
+    assert len(calls) == 1
 
 
 def test_provider_failure_remains_incomplete_without_caching_a_success(monkeypatch, tmp_path):
@@ -71,6 +86,8 @@ def test_provider_failure_remains_incomplete_without_caching_a_success(monkeypat
     original = httpx.Client
 
     def handler(request):
+        if request.method == "GET":
+            return httpx.Response(200, json=identity("gemini-fixture"))
         value = ScoreRequest.model_validate_json(request.content)
         return httpx.Response(
             200,
