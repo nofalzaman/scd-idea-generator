@@ -28,7 +28,7 @@ Missing calls and malformed/invalid outputs stay in JSON/schema/evidence and wit
 
 ## NEEDS HUMAN / later execution
 
-- Approve/calibrate the six rubrics; supply actual hosted access for draft labels and comparison (never commit keys).
+- Approve/calibrate the six rubrics. Gemini hosted access is configured privately; the owner has authorized the reviewed-input evaluation.
 - Assemble at least 300 useful labelled training examples and a separate idea-disjoint test set with at least 60 genuine hand checks. Current format example does not count toward these totals.
 - Independently label/reconcile verdict cases, tune on separate development cases, retain before/after outputs and identify a real non-improvement case.
 - Train/import the actual adapter, run all three real model variants, then publish measured results. Training export, provider runners, Kubernetes evaluation Job and Jenkins scheduling remain separate implementation work.
@@ -38,7 +38,7 @@ Missing calls and malformed/invalid outputs stay in JSON/schema/evidence and wit
 
 This is different from the 20 retrieval questions already supplied. A scoring example is one idea + profile + cited evidence + one dimension + a rubric-based human score/reason. Ten held-out ideas times six dimensions gives 60 checked rows; it does not mean writing 60 questions or inventing 60 businesses. The proposed initial split is 30 checks by Aoun and 30 by Nofal. The model's training ideas must be different. Provider-produced training drafts do not count as human checks.
 
-The full review batch is not assembled yet. The repository currently contains only the complete format illustration in eval/scoring/format-example.json, with draft=null and human=null. Do not treat it as a completed 300-example dataset. You do not need to make up 60 labels from scratch now; review packets must include the idea, profile, exact sources and relevant rubric.
+The student-supplied reviewed batch is now in eval/scoring/human-held-out.jsonl: 60 rows across ten ideas, 30 attributed to each reviewer, with 13 numeric labels and 47 abstentions. The import manifest records the corrections. This held-out packet is reserved from training and does not satisfy the separate 300-example training requirement. The format illustration remains unreviewed.
 
 Illustration only, NOT a claim that Nofal has reviewed this example: the source for FORMAT-ONLY-01 describes a list of free APIs, while the hypothesis proposes a student API shortlist. For demand_pain, that excerpt does not establish recurring customer pain. The appropriate illustrative human object is:
 
