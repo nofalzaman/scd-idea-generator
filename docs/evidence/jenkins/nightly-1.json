@@ -1,0 +1,97 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "artifacts": [
+    {
+      "relativePath": "outputs/nightly/1/base/report.json"
+    },
+    {
+      "relativePath": "outputs/nightly/1/base-regression.json"
+    },
+    {
+      "relativePath": "outputs/nightly/1/tuned/report.json"
+    },
+    {
+      "relativePath": "outputs/nightly/1/tuned-regression.json"
+    },
+    {
+      "relativePath": "outputs/nightly/retrieval.json"
+    },
+    {
+      "relativePath": "outputs/nightly/tests.xml"
+    }
+  ],
+  "building": false,
+  "duration": 676751,
+  "number": 1,
+  "result": "SUCCESS",
+  "url": "http://127.0.0.1:18080/job/scd-nightly/1/",
+  "console_sha256": "b33414f3fbe84a239b6809c85752f575ca602facb898a1a8e74b9d07cef84040",
+  "source_commit": "4d1c0e647bb4f62d322670edc037ed5f567e40e8",
+  "regressions": {
+    "outputs/nightly/1/base-regression.json": {
+      "pass": true,
+      "checks": {
+        "valid_schema_rate": {
+          "baseline": 0.6666666666666666,
+          "candidate": 0.6666666666666666,
+          "pass": true
+        },
+        "valid_evidence_response_rate": {
+          "baseline": 0.6666666666666666,
+          "candidate": 0.6666666666666666,
+          "pass": true
+        },
+        "numeric_coverage": {
+          "baseline": 0.15384615384615385,
+          "candidate": 0.15384615384615385,
+          "pass": true
+        },
+        "within_one_all_numeric_labels": {
+          "baseline": 0.15384615384615385,
+          "candidate": 0.15384615384615385,
+          "pass": true
+        },
+        "correct_abstention_rate": {
+          "baseline": 0.5319148936170213,
+          "candidate": 0.5319148936170213,
+          "pass": true
+        }
+      },
+      "scope": "No regression against this experimental baseline; not a scoring quality or release pass",
+      "release_ready": false
+    },
+    "outputs/nightly/1/tuned-regression.json": {
+      "pass": true,
+      "checks": {
+        "valid_schema_rate": {
+          "baseline": 0.9,
+          "candidate": 0.9,
+          "pass": true
+        },
+        "valid_evidence_response_rate": {
+          "baseline": 0.9,
+          "candidate": 0.9,
+          "pass": true
+        },
+        "numeric_coverage": {
+          "baseline": 0.6153846153846154,
+          "candidate": 0.6153846153846154,
+          "pass": true
+        },
+        "within_one_all_numeric_labels": {
+          "baseline": 0.46153846153846156,
+          "candidate": 0.46153846153846156,
+          "pass": true
+        },
+        "correct_abstention_rate": {
+          "baseline": 0.3829787234042553,
+          "candidate": 0.3829787234042553,
+          "pass": true
+        }
+      },
+      "scope": "No regression against this experimental baseline; not a scoring quality or release pass",
+      "release_ready": false
+    }
+  },
+  "scope": "Actual native laptop Jenkins run: 283 tests, both local models compared with experimental baselines, and human retrieval baseline. No Gemini calls or release authorization."
+}

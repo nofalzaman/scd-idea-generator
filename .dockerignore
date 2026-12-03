@@ -27,3 +27,14 @@ kubeconfig*
 !data/snapshots/
 !data/snapshots/public-cards.jsonl
 !data/snapshots/public-cards.manifest.json
+
+!docs/
+docs/*
+!docs/evidence/
+docs/evidence/*
+!docs/evidence/scoring/
+docs/evidence/scoring/*
+!docs/evidence/scoring/local-lora/
+docs/evidence/scoring/local-lora/*
+!docs/evidence/scoring/local-lora/qwen-base-comparison.json
+!docs/evidence/scoring/local-lora/qwen-tuned-comparison.json
