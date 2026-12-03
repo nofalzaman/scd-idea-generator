@@ -18,7 +18,10 @@ pipeline {
     }
     stages {
         stage('Checkout') {
-            steps { checkout scm }
+            steps {
+                checkout scm
+                powershell 'git -c core.autocrlf=false checkout-index --force --all; exit $LASTEXITCODE'
+            }
         }
         stage('Prepare') {
             steps {

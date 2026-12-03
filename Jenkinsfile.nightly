@@ -13,7 +13,12 @@ pipeline {
         TOKENIZERS_PARALLELISM = 'false'
     }
     stages {
-        stage('Checkout') { steps { checkout scm } }
+        stage('Checkout') {
+            steps {
+                checkout scm
+                powershell 'git -c core.autocrlf=false checkout-index --force --all; exit $LASTEXITCODE'
+            }
+        }
         stage('Prepare') {
             steps {
                 powershell """
