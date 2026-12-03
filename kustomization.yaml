@@ -16,7 +16,11 @@ resources:
 - k8s/revisions.yaml
 - k8s/agentops.yaml
 - k8s/hosted-scoring.yaml
+- k8s/drift.yaml
 configMapGenerator:
 - name: verdict-config
   files:
   - config/verdict-v1.json
+- name: drift-policy
+  files:
+  - config/ingestion-drift-v1.json

@@ -510,6 +510,7 @@ spec:
             runAsNonRoot: true
             runAsUser: 10001
             runAsGroup: 10001
+            fsGroup: 10001
             seccompProfile:
               type: RuntimeDefault
           containers:
@@ -525,6 +526,16 @@ spec:
               value: http://scouts:8000
             - name: KB_INGEST_URL
               value: http://kb-ingest:8000
+            - name: DRIFT_REPORT_DIR
+              value: /data/drift
+            - name: DRIFT_POLICY
+              value: /policy/ingestion-drift-v1.json
+            volumeMounts:
+            - name: reports
+              mountPath: /data/drift
+            - name: policy
+              mountPath: /policy
+              readOnly: true
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -538,3 +549,10 @@ spec:
               limits:
                 cpu: '1'
                 memory: 512Mi
+          volumes:
+          - name: reports
+            persistentVolumeClaim:
+              claimName: drift-reports
+          - name: policy
+            configMap:
+              name: drift-policy
