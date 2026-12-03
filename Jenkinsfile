@@ -24,11 +24,11 @@ pipeline {
             steps {
                 powershell """
                     \$ErrorActionPreference = 'Stop'
-                    python -m venv .venv
+                    py -3.12 -m venv .venv-jenkins312
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv/Scripts/python.exe -m pip install -r requirements-dev.txt
+                    ./.venv-jenkins312/Scripts/python.exe -m pip install -r requirements-dev.txt
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv/Scripts/python.exe -m scripts.delivery plan --namespace \$env:REGISTRY_NAMESPACE
+                    ./.venv-jenkins312/Scripts/python.exe -m scripts.delivery plan --namespace \$env:REGISTRY_NAMESPACE
                     exit \$LASTEXITCODE
                 """
             }
@@ -36,7 +36,7 @@ pipeline {
         stage('Authorize release') {
             when { expression { params.DEPLOY_MAIN } }
             steps {
-                powershell './.venv/Scripts/python.exe -m scripts.delivery authorize; exit $LASTEXITCODE'
+                powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery authorize; exit $LASTEXITCODE'
                 script {
                     if (!params.PUBLISH_IMAGES) { error('Deployment requires publishing the planned images') }
                 }
@@ -46,15 +46,15 @@ pipeline {
             steps {
                 powershell """
                     \$ErrorActionPreference = 'Stop'
-                    ./.venv/Scripts/ruff.exe check .
+                    ./.venv-jenkins312/Scripts/ruff.exe check .
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv/Scripts/ruff.exe format --check .
+                    ./.venv-jenkins312/Scripts/ruff.exe format --check .
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv/Scripts/mypy.exe
+                    ./.venv-jenkins312/Scripts/mypy.exe
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv/Scripts/python.exe -m pytest -q --junitxml=outputs/delivery/tests.xml
+                    ./.venv-jenkins312/Scripts/python.exe -m pytest -q --junitxml=outputs/delivery/tests.xml
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv/Scripts/python.exe -m shared.export_schemas --check
+                    ./.venv-jenkins312/Scripts/python.exe -m shared.export_schemas --check
                     exit \$LASTEXITCODE
                 """
                 dir('services/ui') {
@@ -72,27 +72,27 @@ pipeline {
         stage('Retrieval baseline') {
             steps {
                 powershell """
-                    ./.venv/Scripts/python.exe -m jobs.prepare_embedding --output data/models/jenkins-bge
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.prepare_embedding --output data/models/jenkins-bge
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv/Scripts/python.exe -m jobs.retrieval_benchmark --model-dir data/models/jenkins-bge --output outputs/delivery/retrieval.json
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.retrieval_benchmark --model-dir data/models/jenkins-bge --output outputs/delivery/retrieval.json
                     exit \$LASTEXITCODE
                 """
             }
         }
         stage('Build SHA images') {
-            steps { powershell './.venv/Scripts/python.exe -m scripts.delivery build; exit $LASTEXITCODE' }
+            steps { powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery build; exit $LASTEXITCODE' }
         }
         stage('Publish') {
             when { expression { params.PUBLISH_IMAGES } }
-            steps { powershell './.venv/Scripts/python.exe -m scripts.delivery publish; exit $LASTEXITCODE' }
+            steps { powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery publish; exit $LASTEXITCODE' }
         }
         stage('Deploy main') {
             when { expression { params.DEPLOY_MAIN } }
-            steps { powershell './.venv/Scripts/python.exe -m scripts.delivery deploy; exit $LASTEXITCODE' }
+            steps { powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery deploy; exit $LASTEXITCODE' }
         }
         stage('Smoke') {
             when { expression { params.DEPLOY_MAIN } }
-            steps { powershell './.venv/Scripts/python.exe -m scripts.delivery smoke; exit $LASTEXITCODE' }
+            steps { powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery smoke; exit $LASTEXITCODE' }
         }
     }
     post {

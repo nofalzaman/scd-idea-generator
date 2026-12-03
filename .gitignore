@@ -24,3 +24,5 @@ eval/results/
 *.key
 kubeconfig*
 outputs/
+
+.venv-jenkins312/
