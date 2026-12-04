@@ -86,3 +86,12 @@ Cache hit:
 Actual run: **100/100 valid HTTP 200 responses**, five concurrent requests, 1.995 seconds total, 50.14 requests/second, nearest-rank p50 **97.1 ms**, p95 **131.1 ms**, maximum **152.0 ms**. The timestamped report includes raw pod CPU/memory samples and gateway HPA state before and after. All 15 service deployments were ready before the run.
 
 This short, shared-session read burst does not demonstrate full workflow throughput, inference capacity, distinct simultaneous students or HPA scale-out. Metrics-server samples can overlap during such a short run; resources remain provisional rather than being reduced from idle observations. Screenshot: show the saved measurement fields with the scope/limitations, then `kubectl --context scd-idea-generator -n idea-validator top pods` and `get hpa gateway`. Do not describe one replica at low CPU as a scale-out demonstration.
+
+
+## Isolated model rollout failure and undo — 4 December 2026
+
+An actual diagnostic changed only scorer-experiment from the tuned model to an intentionally missing model. Revision 2 had zero ready replicas and rollout status timed out after 30 seconds. `kubectl rollout undo deployment/scorer-experiment` created revision 3 and restored the original image/model with one ready replica. The student-facing scorer image/revision/readiness were identical before and after. Evidence: `docs/evidence/platform/scorer-rollback-20261204.json`.
+
+This isolated deployment uses Recreate and briefly becomes unavailable during the diagnostic. It is not a zero-downtime claim or final main-release rollback. Do not run this on the student-facing scorer. Manual screenshot: show the saved evidence's before/failed/after model, revision and readiness fields, plus the timed-out rollout and successful undo commands. The actual original console is retained locally under ignored outputs.
+
+Nofal also captured a native committed Validate supervisor execution against the cluster's real KB/store/verdict services, followed by exact offline terminal replay. The 1000-hour diagnostic made zero model calls and returned INSUFFICIENT_EVIDENCE, with the same result offline. Public proof excludes the private owner/profile/trace bundle and records only its hashes. See `docs/evidence/agentops/live-validate-replay.json`; replay implementation is in PR #111. This does not establish cached/Discover/multi-action replay or model quality.

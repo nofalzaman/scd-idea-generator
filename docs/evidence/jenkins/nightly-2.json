@@ -1,0 +1,51 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "artifacts": [
+    {
+      "relativePath": "outputs/nightly/2/base/report.json"
+    },
+    {
+      "relativePath": "outputs/nightly/2/base-regression.json"
+    },
+    {
+      "relativePath": "outputs/nightly/2/tuned/report.json"
+    },
+    {
+      "relativePath": "outputs/nightly/2/tuned-regression.json"
+    },
+    {
+      "relativePath": "outputs/nightly/retrieval.json"
+    },
+    {
+      "relativePath": "outputs/nightly/tests.xml"
+    }
+  ],
+  "building": false,
+  "duration": 668971,
+  "number": 2,
+  "result": "SUCCESS",
+  "url": "http://127.0.0.1:18080/job/scd-nightly/2/",
+  "source_commit": "b46ca74efd383dbf57372e67700896aeee718ce7",
+  "console_sha256": "725a35b8d99f99301d8f6859eccc0aa08e46cc5b79dc76ca004b602cbbaf7daa",
+  "controller": "pinned container",
+  "agent": "native Windows nofal-laptop",
+  "tests": {
+    "tests": 300,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "retrieval_keys": [
+    "query_hash",
+    "query_count",
+    "authorship",
+    "snapshot",
+    "metrics",
+    "rows",
+    "measured_at",
+    "source_sha256",
+    "regression_pass",
+    "initial_baseline_recorded"
+  ],
+  "scope": "Actual container-controller native tests, both local model frozen regressions and human retrieval baseline; not release-quality acceptance"
+}
