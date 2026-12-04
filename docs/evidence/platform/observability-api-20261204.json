@@ -1,0 +1,14 @@
+{
+  "scope": "Actual cluster APIs with synthetic transport records; no model generation",
+  "validators_cost_usd": null,
+  "validators_cost_measured": false,
+  "model_attempts": 0,
+  "post_preserves_exact_text": true,
+  "persisted_get_preserves_exact_text": true,
+  "identical_retry_reuses_timestamp": true,
+  "whitespace_only_mutation_status": 409,
+  "structured_key_redacted": true,
+  "wrong_owner_status": 404,
+  "pass": true,
+  "source_commit": "09185d00e4c5fa294896ee313a2499e000ce2200"
+}
