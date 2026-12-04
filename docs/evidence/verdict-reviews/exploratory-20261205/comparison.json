@@ -63,7 +63,10 @@
       "human_no_go_predicted_go": 0
     }
   },
-  "cases_sha256": "b6b624155d815aaf665486a1e9dfc7e54dc4018eedb9ba66818fb6126116b837",
+  "source_commit": "2766a1e1a02c2b6a408c3f25d8234942a713989f",
+  "benchmark_sha256": "fc3fd984cfc8de536904e1e0b135e75bb364c0cd9ebceeed6327780d82d03ead",
+  "engine_sha256": "f70cef2cc48bfd5ff2d867ac785c700ddf009919d26d99f65b10fd44e845fbca",
+  "cases_sha256": "3f584c6818a4cbcc3f4ced18111ab046fddb65713a82dfad0b64d4e5eff3c0a9",
   "reference_sha256": "139727aad8e089822c84017acb37dcbad7c23638c61661a0486853e305de1955",
   "config_sha256": "82aa4c057fcd556e14926f54d287a9d7f3b911c198bf04ec7d38b49bda080ac1",
   "scorer_sha256": "10ad6d3433862a77c8493af8459a94afdb4b5601ae3a2994afa596bf228f49a3",
@@ -76,8 +79,7 @@
   "hosted_calls": 0,
   "threshold_tuning_performed": false,
   "release_ready": false,
-  "source_commit": "3b45b24a3702c5a632f5233c3f98718ceea820eb",
-  "journal_sha256": "8a676450363b83be028fde79d9bfc35c6e88620afa1e4e082c1a7b94f8e00918",
+  "journal_sha256": "5a883fec295d20867f12d9cb91a8a76a4fddff5e193ecc0636aa5009249e1fbe",
   "limits": [
     "Alternative exploratory criteria, not official rubric ground truth",
     "Ten of twelve cases per model skipped inference under deterministic gates",
