@@ -1,0 +1,38 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "building": false,
+  "duration": 822991,
+  "number": 9,
+  "result": "SUCCESS",
+  "url": "http://127.0.0.1:18080/job/scd-delivery/9/",
+  "source_commit": "684a557de10579770447e5a785d4c85632b4ec33",
+  "built_modules": [
+    "evaluation",
+    "ingestion",
+    "agentops",
+    "analyst",
+    "critic",
+    "gateway",
+    "ideation",
+    "kb",
+    "orchestrator",
+    "scorer",
+    "scouts",
+    "store",
+    "tools",
+    "ui",
+    "validators",
+    "verdict"
+  ],
+  "tests": {
+    "_class": "hudson.tasks.junit.TestResult",
+    "failCount": 0,
+    "skipCount": 0
+  },
+  "console_sha256": "9c92d882c1dab3e7507ac066b0c4c2f4d0e1261ac08732b2be6b8f2afc0f307c",
+  "controller": "pinned container",
+  "agent": "native Windows nofal-laptop",
+  "published": false,
+  "deployed": false,
+  "scope": "Actual 16-module preview; final main-SHA publication/deployment remains separate"
+}

@@ -91,11 +91,19 @@ pipeline {
         }
         stage('Deploy main') {
             when { expression { params.DEPLOY_MAIN } }
-            steps { powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery deploy; exit $LASTEXITCODE' }
+            steps {
+                withCredentials([file(credentialsId: 'scd-kubeconfig', variable: 'KUBECONFIG')]) {
+                    powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery deploy; exit $LASTEXITCODE'
+                }
+            }
         }
         stage('Smoke') {
             when { expression { params.DEPLOY_MAIN } }
-            steps { powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery smoke; exit $LASTEXITCODE' }
+            steps {
+                withCredentials([file(credentialsId: 'scd-kubeconfig', variable: 'KUBECONFIG')]) {
+                    powershell './.venv-jenkins312/Scripts/python.exe -m scripts.delivery smoke; exit $LASTEXITCODE'
+                }
+            }
         }
     }
     post {

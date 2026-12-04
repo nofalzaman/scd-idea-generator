@@ -9,10 +9,11 @@ from pathlib import Path
 import httpx
 
 BASE = "http://127.0.0.1:18080"
+PIPELINES = ("Jenkinsfile", "Jenkinsfile.nightly", "infra/jenkins/Jenkinsfile.agent-smoke")
 
 
 def job_xml(branch: str, script: str) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9/_.-]+", branch) or script not in ("Jenkinsfile", "Jenkinsfile.nightly"):
+    if not re.fullmatch(r"[A-Za-z0-9/_.-]+", branch) or script not in PIPELINES:
         raise ValueError("Invalid branch or pipeline file")
     root = ET.Element("flow-definition", {"plugin": "workflow-job"})
     ET.SubElement(root, "description").text = "Local SCD project pipeline on Nofal's laptop."
@@ -55,7 +56,7 @@ def main() -> None:
     parser.add_argument("--runtime", type=Path, default=Path("outputs/jenkins-runtime"))
     parser.add_argument("--job", default="scd-delivery")
     parser.add_argument("--branch", default="dev")
-    parser.add_argument("--pipeline", choices=["Jenkinsfile", "Jenkinsfile.nightly"], default="Jenkinsfile")
+    parser.add_argument("--pipeline", choices=PIPELINES, default="Jenkinsfile")
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--deploy", action="store_true")
     parser.add_argument("--build-number", type=int)

@@ -1,0 +1,45 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "building": false,
+  "duration": 28134,
+  "number": 1,
+  "result": "SUCCESS",
+  "url": "http://127.0.0.1:18080/job/scd-agent-smoke/1/",
+  "smoke": {
+    "context": "scd-idea-generator",
+    "node": "nofal-laptop",
+    "credential_binding": "Jenkins secret file",
+    "deployment_count": 15,
+    "ready": true,
+    "platform": "Windows",
+    "mutation": false
+  },
+  "nodes": [
+    {
+      "_class": "hudson.model.Hudson$MasterComputer",
+      "displayName": "Built-In Node",
+      "numExecutors": 0,
+      "offline": false
+    },
+    {
+      "_class": "hudson.slaves.SlaveComputer",
+      "displayName": "nofal-laptop",
+      "numExecutors": 1,
+      "offline": false
+    }
+  ],
+  "anonymous_api_status": 403,
+  "controller_image": "jenkins/jenkins:2.580.2-lts-jdk21@sha256:74401de6a6f92e1afe1b02d1c8e3d0c33f263bfb5275dd8813f9150355f2367b",
+  "controller_image_id": "sha256:74401de6a6f92e1afe1b02d1c8e3d0c33f263bfb5275dd8813f9150355f2367b",
+  "port_bindings": {
+    "8080/tcp": [
+      {
+        "HostIp": "127.0.0.1",
+        "HostPort": "18080"
+      }
+    ]
+  },
+  "docker_socket_mounted": false,
+  "credential_files_after_binding": 0,
+  "scope": "Actual migrated controller plus read-only native-agent smoke. Main release publishing/deploy/smoke is still separate."
+}
