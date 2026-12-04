@@ -1,0 +1,91 @@
+{
+  "scope": "Two bounded native Validate diagnostics with isolated local inference; no quality acceptance",
+  "runs": [
+    {
+      "file": "local-inference-20261204.json",
+      "sha256": "6871860470f00b0dc6ef4a1275a1fc3c4a13382858d6f748107c44b06c782c72",
+      "source_commit": "c84e69243dc535286407f749f305d814674f80e4",
+      "elapsed_seconds": 17.255959199974313,
+      "terminal_status": "SUCCEEDED",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "all_four_roles_exercised": true,
+      "all_roles_valid_after_bounded_retries": true,
+      "role_calls": 4,
+      "sample_count": 4,
+      "unique_pod_metric_windows": 17,
+      "observed_gpu_memory_mib_max": 2872.0,
+      "observed_gpu_utilization_percent_max": 90.0,
+      "observed_pod_memory_mib_max": {
+        "agentops-58f7cdcb6b-dcclt": 72.9140625,
+        "analyst-8658fcf88b-nk774": 101.55078125,
+        "critic-6597948fd8-9w4fc": 99.55078125,
+        "gateway-7cf896869b-wpcst": 111.72265625,
+        "ideation-fb4796cd-l7dtn": 56.91796875,
+        "kb-5c7b956d95-mlpcw": 721.99609375,
+        "orchestrator-5868bb5bc7-6w4l6": 61.390625,
+        "postgres-0": 117.7265625,
+        "redis-0": 13.71875,
+        "scorer-8568cdd9b-tfb9c": 91.75,
+        "scorer-experiment-7975f48b85-79cq5": 55.73046875,
+        "scouts-7fd4944974-5b5sd": 123.57421875,
+        "store-55f4db5b45-98z26": 70.0703125,
+        "tools-7d74f9d5cc-gr9gb": 60.4765625,
+        "ui-8cddccbbb-rjpht": 13.61328125,
+        "validators-78cd886fcb-2rklq": 123.7109375,
+        "verdict-7585d8996c-42ljs": 68.2578125
+      },
+      "spend_observations": null
+    },
+    {
+      "file": "local-inference-cost-20261204.json",
+      "sha256": "a8ba541d6fc65dc25633ec0f403a446fa1b676180ecb89bd2b8c5936343c4133",
+      "source_commit": "767febd914b36a2f3ad1159ba2863a89ea1db373",
+      "elapsed_seconds": 13.748081900004763,
+      "terminal_status": "SUCCEEDED",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "all_four_roles_exercised": true,
+      "all_roles_valid_after_bounded_retries": true,
+      "role_calls": 4,
+      "sample_count": 3,
+      "unique_pod_metric_windows": 34,
+      "observed_gpu_memory_mib_max": 2895.0,
+      "observed_gpu_utilization_percent_max": 88.0,
+      "observed_pod_memory_mib_max": {
+        "agentops-58f7cdcb6b-dcclt": 72.16796875,
+        "analyst-8658fcf88b-nk774": 101.5546875,
+        "critic-6597948fd8-9w4fc": 99.796875,
+        "gateway-7cf896869b-wpcst": 112.11328125,
+        "ideation-fb4796cd-l7dtn": 57.6796875,
+        "kb-5c7b956d95-mlpcw": 722.4453125,
+        "orchestrator-5868bb5bc7-6w4l6": 61.390625,
+        "postgres-0": 118.55078125,
+        "redis-0": 14.21875,
+        "scorer-8568cdd9b-tfb9c": 91.7421875,
+        "scorer-experiment-7975f48b85-79cq5": 68.43359375,
+        "scouts-7fd4944974-5b5sd": 123.57421875,
+        "store-55f4db5b45-98z26": 70.14453125,
+        "tools-7d74f9d5cc-gr9gb": 60.72265625,
+        "ui-8cddccbbb-rjpht": 13.61328125,
+        "validators-78cd886fcb-2rklq": 124.453125,
+        "verdict-7585d8996c-42ljs": 68.5234375
+      },
+      "spend_observations": [
+        {
+          "cost_usd": null,
+          "cost_measured": false,
+          "tokens_in": 11893,
+          "tokens_out": 1258,
+          "hosted_fallback_used": false
+        }
+      ]
+    }
+  ],
+  "hosted_fallback_enabled": false,
+  "quality_acceptance": false,
+  "limitations": [
+    "Native supervisor/validators, not gateway throughput or cluster-orchestrator load",
+    "One AI-authored input repeated twice; not accuracy or statistical capacity evidence",
+    "Coarse metrics-server windows overlap and may predate the short run; no instantaneous CPU peak claim",
+    "GPU metrics cover the whole device; actual unsampled peaks and operating cost remain unknown"
+  ]
+}
