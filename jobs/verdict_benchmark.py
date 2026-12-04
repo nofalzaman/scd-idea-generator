@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 import time
 from pathlib import Path
 from typing import Any, cast
@@ -87,6 +88,9 @@ def main() -> None:
         raise ValueError("At most twelve completely reconciled frozen cases required")
     args.out.mkdir(parents=True, exist_ok=False)
     identity: dict[str, Any] = {
+        "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        "benchmark_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "engine_sha256": hashlib.sha256(Path("services/verdict/engine.py").read_bytes()).hexdigest(),
         "cases_sha256": hashlib.sha256(args.cases.read_bytes()).hexdigest(),
         "reference_sha256": hashlib.sha256(args.reference.read_bytes()).hexdigest(),
         "config_sha256": hashlib.sha256(Path("config/verdict-v1.json").read_bytes()).hexdigest(),
@@ -98,7 +102,9 @@ def main() -> None:
         "threshold_tuning_performed": False,
         "release_ready": False,
     }
-    (args.out / "identity.json").write_text(json.dumps(identity, indent=2) + "\n", encoding="utf-8")
+    (args.out / "identity.json").write_text(
+        json.dumps(identity, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     predictions: dict[str, dict[str, str]] = {}
     for model in args.models:
         scorer = LocalScorer(args.url, model)
@@ -109,7 +115,7 @@ def main() -> None:
             result = evaluate_case(case, scorer, model)
             if model_digest(args.url, model) != identity["model_digests"][model]:
                 raise ValueError("Model changed during diagnostic")
-            with (args.out / "journal.jsonl").open("a", encoding="utf-8") as stream:
+            with (args.out / "journal.jsonl").open("a", encoding="utf-8", newline="\n") as stream:
                 stream.write(json.dumps(result) + "\n")
             predictions[model][case.idea_id] = result["verdict"]["verdict"]
             print(
@@ -122,8 +128,12 @@ def main() -> None:
     outcomes = {model: {key: Decision(v) for key, v in rows.items()} for model, rows in predictions.items()}
     report = verdict_comparison(cast(list[VerdictCase], cases), outcomes)
     report.update(identity)
-    (args.out / "predictions.json").write_text(json.dumps(predictions, indent=2) + "\n", encoding="utf-8")
-    (args.out / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (args.out / "predictions.json").write_text(
+        json.dumps(predictions, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    (args.out / "comparison.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":
