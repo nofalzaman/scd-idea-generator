@@ -1,0 +1,18 @@
+name: scd-jenkins
+services:
+  controller:
+    image: jenkins/jenkins:2.580.2-lts-jdk21@sha256:74401de6a6f92e1afe1b02d1c8e3d0c33f263bfb5275dd8813f9150355f2367b
+    container_name: scd-jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:8080"
+    environment:
+      JAVA_OPTS: -Xms128m -Xmx768m -Djenkins.install.runSetupWizard=false
+      SCD_AGENT_ROOT: ${SCD_AGENT_ROOT:?Set the project-owned Windows agent path}
+    volumes:
+      - ${SCD_JENKINS_HOME:?Set the private controller data path}:/var/jenkins_home
+      - ./infra/jenkins/controller-agent.groovy:/var/jenkins_home/init.groovy.d/02-controller-agent.groovy:ro
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1536m
+    cpus: 1.0
