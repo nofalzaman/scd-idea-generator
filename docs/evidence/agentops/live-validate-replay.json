@@ -1,0 +1,27 @@
+{
+  "scope": "Native committed Validate supervisor with actual cluster KB/store/verdict; then offline supervisor replay",
+  "source_commit": "560883c0ba0bea94829c14e479707742d946c4cb",
+  "matches_expected": true,
+  "terminal_status": "SUCCEEDED",
+  "verdict": "INSUFFICIENT_EVIDENCE",
+  "dependency_calls": {
+    "kb": 1,
+    "validators": 0,
+    "verdict": 1
+  },
+  "event_kinds": [
+    "tool",
+    "tool",
+    "result"
+  ],
+  "model_calls": 0,
+  "estimated_hours": 1000,
+  "available_hours": 240,
+  "private_bundle_sha256": "027ee8d53879d0065d2744ae177bf9826a0e98daf9724cfd01086e7b4c37691a",
+  "private_result_sha256": "d4e755c17b3d5510ffd46769cda21e9d46b17e188f005d6d485f89dc9568f443",
+  "limitations": [
+    "No model inference or quality acceptance",
+    "No cached, Discover or approval/clarification continuation replay",
+    "Private run/profile/trace bundle retained under ignored outputs, not published"
+  ]
+}

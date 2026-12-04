@@ -1,0 +1,185 @@
+{
+  "at": "2026-12-04T08:16:50.469408+00:00",
+  "scope": "Isolated experiment deployment only; not a main release rollback",
+  "before": {
+    "name": "scorer-experiment",
+    "image": "scd/scorer:df8fa8c2898f0e6bdb110a450930065a12abe01a",
+    "model": "scd-qwen-tuned:experiment-v1",
+    "revision": "1",
+    "ready": 1
+  },
+  "failed": {
+    "name": "scorer-experiment",
+    "image": "scd/scorer:df8fa8c2898f0e6bdb110a450930065a12abe01a",
+    "model": "scd-rollback-missing:diagnostic",
+    "revision": "2",
+    "ready": 0
+  },
+  "after": {
+    "name": "scorer-experiment",
+    "image": "scd/scorer:df8fa8c2898f0e6bdb110a450930065a12abe01a",
+    "model": "scd-qwen-tuned:experiment-v1",
+    "revision": "3",
+    "ready": 1
+  },
+  "student_scorer_unchanged": true,
+  "student_scorer": {
+    "name": "scorer",
+    "image": "scd/scorer:c9a85133fcaa5b460130662acd1cbc2e2a93e86b",
+    "model": null,
+    "revision": "8",
+    "ready": 1
+  },
+  "commands": [
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "scorer-experiment",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Deployment JSON inspected; selected fields retained above",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "scorer",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Deployment JSON inspected; selected fields retained above",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "set",
+        "env",
+        "deployment/scorer-experiment",
+        "SCORING_MODEL=scd-rollback-missing:diagnostic"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/scorer-experiment env updated\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/scorer-experiment",
+        "--timeout=30s"
+      ],
+      "exit_code": 1,
+      "stdout": "Waiting for deployment \"scorer-experiment\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer-experiment\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer-experiment\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer-experiment\" rollout to finish: 0 of 1 updated replicas are available...\n",
+      "stderr": "error: timed out waiting for the condition\n"
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "scorer-experiment",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Deployment JSON inspected; selected fields retained above",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "undo",
+        "deployment/scorer-experiment"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/scorer-experiment rolled back\n",
+      "stderr": "Warning: resource deployments/scorer-experiment was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.\n"
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/scorer-experiment",
+        "--timeout=120s"
+      ],
+      "exit_code": 0,
+      "stdout": "Waiting for deployment \"scorer-experiment\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer-experiment\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer-experiment\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer-experiment\" rollout to finish: 0 of 1 updated replicas are available...\ndeployment \"scorer-experiment\" successfully rolled out\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "scorer-experiment",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Deployment JSON inspected; selected fields retained above",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "scorer",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Deployment JSON inspected; selected fields retained above",
+      "stderr": ""
+    }
+  ],
+  "pass": true,
+  "console_sha256": "a6d1402b0ade25092a2a50007e960de7df7bbfbc52f5808fdfa04d4873af258f"
+}
