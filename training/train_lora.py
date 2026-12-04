@@ -4,6 +4,7 @@ import argparse
 import importlib.metadata
 import json
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -11,17 +12,31 @@ from pathlib import Path
 from training.data import assistant_tokens, preflight, sha
 
 
+def source_commit() -> str:
+    value = (
+        os.environ.get("SOURCE_COMMIT")
+        or subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    )
+    if not re.fullmatch(r"[0-9a-f]{40}", value):
+        raise ValueError("A full source commit is required")
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--experimental-allow-coverage-gaps", action="store_true")
     parser.add_argument("--max-steps", type=int, default=-1)
+    parser.add_argument("--preflight-only", action="store_true")
     parser.add_argument("--max-length", type=int, default=3072)
     args = parser.parse_args()
     train, validation, audit = preflight(".", args.experimental_allow_coverage_gaps)
+    if args.preflight_only:
+        print(json.dumps({**audit, "preflight_only": True}, indent=2), flush=True)
+        return
     if args.out.exists():
         raise ValueError("Output directory must be new")
-    source = json.loads(Path("data/models/qwen-base-source.json").read_text())
+    source = json.loads(Path("data/models/qwen-base-source.json").read_text(encoding="utf-8"))
     if source["revision"] != "989aa7980e4cf806f80c7fef2b1adb7bc71aa306" or source.get("verified") is not True:
         raise ValueError("Unverified base model")
     base = Path("data/models/qwen-base")
@@ -54,7 +69,7 @@ def main():
     audit.update(
         {
             "base": source,
-            "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+            "source_commit": source_commit(),
             "gpu": torch.cuda.get_device_name(0),
             "cuda": torch.version.cuda,
             "packages": {

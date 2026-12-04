@@ -1,0 +1,49 @@
+{
+  "status": "complete",
+  "source_commit": "713db90fcfc9181783e9509782e489f5095e5ac2",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "cuda": "12.8",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.25.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "safetensors": "0.8.0"
+  },
+  "max_steps": 2,
+  "training_examples": 180,
+  "validation_examples": 20,
+  "max_sequence_tokens": 2631,
+  "trainable_parameters": 9232384,
+  "peak_gpu_bytes": 6551944192,
+  "elapsed_seconds": 135.53396979799436,
+  "validation_metrics": {
+    "eval_loss": 1.0488418340682983,
+    "eval_runtime": 9.218,
+    "eval_samples_per_second": 2.17,
+    "eval_steps_per_second": 2.17,
+    "epoch": 0.08888888888888889
+  },
+  "release_ready": false,
+  "experimental": true,
+  "held_out_used_for_training": false,
+  "limitations": [
+    "FILL: rubric-justified coverage of scores 0 through 5 in every dimension"
+  ],
+  "scope": "Two-step container GPU smoke only; full native two-epoch model unchanged",
+  "image": "scd/finetune:713db90fcfc9181783e9509782e489f5095e5ac2",
+  "image_id": "sha256:02675e6ba74a3d26032130ae5e4e4222c409c72b27fd1a076f3a50fbb5bd7058",
+  "image_bytes": 11777999432,
+  "network": "none",
+  "read_only_root": true,
+  "base_model_mount": "read-only verified local base",
+  "scan": {
+    "scanner": "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+    "severity": "CRITICAL",
+    "exit_code": 0,
+    "critical_findings": 0,
+    "console_sha256": "f431d4164ddada73bac955d9e072dbc466e2b6983e3f483207f02212b9ad0bf3"
+  },
+  "training_console_sha256": "9294144fb3d91ca05477d05483690cf5f1d7be0330448fc3f36f9618b1809077"
+}

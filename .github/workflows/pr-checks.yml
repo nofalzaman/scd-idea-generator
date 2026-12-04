@@ -134,7 +134,15 @@ jobs:
         env:
           MODULE: ${{ matrix.module }}
           DOCKERFILE: ${{ matrix.dockerfile }}
-        run: docker build --file "$DOCKERFILE" --build-arg "VCS_REF=$GITHUB_SHA" --tag "scd/$MODULE:$GITHUB_SHA" .
+        run: |
+          extra=()
+          if [ "$MODULE" = finetune ]; then
+            extra+=(--build-arg TORCH_VERSION=2.11.0+cpu --build-arg TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu)
+          fi
+          docker build --file "$DOCKERFILE" --build-arg "VCS_REF=$GITHUB_SHA" "${extra[@]}" --tag "scd/$MODULE:$GITHUB_SHA" .
+          if [ "$MODULE" = finetune ]; then
+            docker run --rm --network none --read-only --tmpfs /tmp "scd/$MODULE:$GITHUB_SHA" --experimental-allow-coverage-gaps --preflight-only --out /tmp/check
+          fi
       - name: Reject critical image vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         env:
