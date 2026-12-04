@@ -46,3 +46,5 @@ python -m scripts.jenkins_kubeconfig --runtime PATH_TO_PRIVATE_RUNTIME
 The credential helper minifies/flattens only the scd-idea-generator context and uploads it to authenticated loopback Jenkins. It refuses unrelated contexts, nonlocal endpoints and silent replacement. Deployment/smoke bind the temporary file with withCredentials. Failed process lookup preserves the agent PID record; a verified stale record can be replaced without touching another process. Restart the native agent after Windows restarts.
 
 For screenshots open /computer/ and capture controller 0 executors plus online nofal-laptop 1 executor. Open scd-agent-smoke / 1 for the managed-credential check. Capture the completed delivery preview and final main release separately.
+
+Actual container-controller delivery preview **9** passed application/retrieval checks and all **16** module image builds on `684a557de10579770447e5a785d4c85632b4ec33`. Publishing, deployment and release smoke were disabled and skipped. Evidence: `docs/evidence/jenkins/container-preview-9.json`. Capture **scd-delivery / 9** for the current container-controller preview; retain runs 7 and 8 as earlier success/fail evidence.
