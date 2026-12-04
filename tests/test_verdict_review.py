@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from jobs.verdict_review import ReviewCase, combine, context, read
+from jobs.verdict_review import ReviewCase, combine, context, read, review_summary, validate_frozen
 
 
 def packet():
@@ -53,3 +53,48 @@ def test_missing_decisions_and_unexplained_reconciliation_fail():
     )
     with pytest.raises(ValueError, match="explicit reason"):
         ReviewCase.model_validate(values)
+
+
+def test_final_validation_rechecks_frozen_context_after_reconciliation():
+    original = packet()
+    reviewed = combine(original, labelled(original, "aoun"), labelled(original, "nofal"))
+    reviewed[0] = ReviewCase.model_validate(
+        {
+            **reviewed[0].model_dump(),
+            "reconciled": "INSUFFICIENT_EVIDENCE",
+            "reconciliation": "Fixture reviewers agreed that supporting evidence is missing.",
+        }
+    )
+    validate_frozen(original, reviewed)
+    reviewed[0].facts.estimated_hours = 999
+    with pytest.raises(ValueError, match="frozen"):
+        validate_frozen(original, reviewed)
+
+
+def test_final_validation_rejects_missing_duplicate_and_unknown_cases():
+    original = read(Path("eval/scoring/verdict-review-cases.jsonl"))[:2]
+    for reviewed in [
+        [],
+        original[:1],
+        [original[0], original[0]],
+        [original[0], original[1].model_copy(update={"idea_id": "unknown"})],
+    ]:
+        with pytest.raises(ValueError, match="Missing, duplicate or unknown"):
+            validate_frozen(original, reviewed)
+
+
+def test_complete_reviews_do_not_imply_balanced_classes_or_quality():
+    original = packet()
+    assert not review_summary(original)["ready"]
+    reviewed = combine(original, labelled(original, "aoun"), labelled(original, "nofal"))
+    reviewed[0] = ReviewCase.model_validate(
+        {
+            **reviewed[0].model_dump(),
+            "reconciled": "INSUFFICIENT_EVIDENCE",
+            "reconciliation": "Fixture reviewers agreed that supporting evidence is missing.",
+        }
+    )
+    summary = review_summary(reviewed)
+    assert summary["ready"] and not summary["class_coverage_complete"]
+    assert summary["reconciled_class_counts"]["INSUFFICIENT_EVIDENCE"] == 1
+    assert set(summary["missing_verdict_classes"]) == {"GO", "PIVOT", "NO-GO"}
