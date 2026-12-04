@@ -1,0 +1,1012 @@
+{
+  "scope": "Authenticated profile reads via UI proxy; no model, retrieval or provider calls",
+  "source_commit": "689b509894d9bba8a587c4344890522398fc3fe9",
+  "base_url": "http://127.0.0.1:18112/api",
+  "before": {
+    "at": "2026-12-04T08:00:49.392953+00:00",
+    "pods": {
+      "kind": "PodMetricsList",
+      "apiVersion": "metrics.k8s.io/v1beta1",
+      "metadata": {},
+      "items": [
+        {
+          "metadata": {
+            "name": "agentops-58f7cdcb6b-dcclt",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "agentops",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M13",
+              "pod-template-hash": "58f7cdcb6b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:25Z",
+          "window": "1m4.214s",
+          "containers": [
+            {
+              "name": "agentops",
+              "usage": {
+                "cpu": "2500295n",
+                "memory": "73952Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "analyst-8658fcf88b-nk774",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "analyst",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M7",
+              "pod-template-hash": "8658fcf88b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:23Z",
+          "window": "1m8.36s",
+          "containers": [
+            {
+              "name": "analyst",
+              "usage": {
+                "cpu": "3072849n",
+                "memory": "101104Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "critic-6597948fd8-9w4fc",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "critic",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M12",
+              "pod-template-hash": "6597948fd8"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:26Z",
+          "window": "1m5.475s",
+          "containers": [
+            {
+              "name": "critic",
+              "usage": {
+                "cpu": "3278991n",
+                "memory": "95932Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "gateway-7cf896869b-wpcst",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "gateway",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M1",
+              "pod-template-hash": "7cf896869b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:13Z",
+          "window": "50.276s",
+          "containers": [
+            {
+              "name": "gateway",
+              "usage": {
+                "cpu": "4533753n",
+                "memory": "106644Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "ideation-fb4796cd-l7dtn",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "ideation",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M8",
+              "pod-template-hash": "fb4796cd"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:16Z",
+          "window": "52.755s",
+          "containers": [
+            {
+              "name": "ideation",
+              "usage": {
+                "cpu": "2810785n",
+                "memory": "59044Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "kb-5c7b956d95-mlpcw",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "kb",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M6",
+              "pod-template-hash": "5c7b956d95"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:25Z",
+          "window": "1m8.034s",
+          "containers": [
+            {
+              "name": "kb",
+              "usage": {
+                "cpu": "3233853n",
+                "memory": "610928Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "orchestrator-5868bb5bc7-6w4l6",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "orchestrator",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M3",
+              "pod-template-hash": "5868bb5bc7"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:25Z",
+          "window": "1m3.914s",
+          "containers": [
+            {
+              "name": "orchestrator",
+              "usage": {
+                "cpu": "9818287n",
+                "memory": "63496Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "postgres-0",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "postgres",
+              "apps.kubernetes.io/pod-index": "0",
+              "controller-revision-hash": "postgres-865b86bfc5",
+              "statefulset.kubernetes.io/pod-name": "postgres-0"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:18Z",
+          "window": "1m5.809s",
+          "containers": [
+            {
+              "name": "postgres",
+              "usage": {
+                "cpu": "19088772n",
+                "memory": "111860Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "redis-0",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "redis",
+              "apps.kubernetes.io/pod-index": "0",
+              "controller-revision-hash": "redis-6b6575b8f4",
+              "statefulset.kubernetes.io/pod-name": "redis-0"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:17Z",
+          "window": "1m0.285s",
+          "containers": [
+            {
+              "name": "redis",
+              "usage": {
+                "cpu": "11835780n",
+                "memory": "11924Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "scorer-8568cdd9b-tfb9c",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "scorer",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M10",
+              "pod-template-hash": "8568cdd9b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:18Z",
+          "window": "1m2.595s",
+          "containers": [
+            {
+              "name": "scorer",
+              "usage": {
+                "cpu": "9743589n",
+                "memory": "74580Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "scorer-experiment-7975f48b85-859p2",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "scorer-experiment",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M10",
+              "pod-template-hash": "7975f48b85"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:10Z",
+          "window": "56.076s",
+          "containers": [
+            {
+              "name": "scorer",
+              "usage": {
+                "cpu": "2539036n",
+                "memory": "59784Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "scouts-7fd4944974-5b5sd",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "scouts",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M4",
+              "pod-template-hash": "7fd4944974"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:19Z",
+          "window": "1m0.304s",
+          "containers": [
+            {
+              "name": "scouts",
+              "usage": {
+                "cpu": "2462423n",
+                "memory": "125460Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "store-55f4db5b45-98z26",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "store",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M2",
+              "pod-template-hash": "55f4db5b45"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:16Z",
+          "window": "57.783s",
+          "containers": [
+            {
+              "name": "store",
+              "usage": {
+                "cpu": "3462385n",
+                "memory": "72468Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "tools-7d74f9d5cc-gr9gb",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "tools",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M5",
+              "pod-template-hash": "7d74f9d5cc"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:20Z",
+          "window": "1m5.555s",
+          "containers": [
+            {
+              "name": "tools",
+              "usage": {
+                "cpu": "2160399n",
+                "memory": "66708Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "ui-8cddccbbb-rjpht",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "ui",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M1",
+              "pod-template-hash": "8cddccbbb"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:18Z",
+          "window": "51.394s",
+          "containers": [
+            {
+              "name": "ui",
+              "usage": {
+                "cpu": "83725n",
+                "memory": "13772Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "validators-78cd886fcb-2rklq",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "validators",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M9",
+              "pod-template-hash": "78cd886fcb"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:23Z",
+          "window": "55.894s",
+          "containers": [
+            {
+              "name": "validators",
+              "usage": {
+                "cpu": "4962088n",
+                "memory": "102912Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "verdict-7585d8996c-42ljs",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:49Z",
+            "labels": {
+              "app": "verdict",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M11",
+              "pod-template-hash": "7585d8996c"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:23Z",
+          "window": "1m1.375s",
+          "containers": [
+            {
+              "name": "verdict",
+              "usage": {
+                "cpu": "2358810n",
+                "memory": "71660Ki"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "hpa": {
+      "apiVersion": "autoscaling/v2",
+      "kind": "HorizontalPodAutoscaler",
+      "metadata": {
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"autoscaling/v2\",\"kind\":\"HorizontalPodAutoscaler\",\"metadata\":{\"annotations\":{},\"name\":\"gateway\",\"namespace\":\"idea-validator\"},\"spec\":{\"maxReplicas\":3,\"metrics\":[{\"resource\":{\"name\":\"cpu\",\"target\":{\"averageUtilization\":70,\"type\":\"Utilization\"}},\"type\":\"Resource\"}],\"minReplicas\":1,\"scaleTargetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"gateway\"}}}\n"
+        },
+        "creationTimestamp": "2026-11-30T09:43:11Z",
+        "generation": 1,
+        "name": "gateway",
+        "namespace": "idea-validator",
+        "resourceVersion": "142954",
+        "uid": "7165d7f2-c2f3-4326-b7ff-5cc11210aac4"
+      },
+      "spec": {
+        "maxReplicas": 3,
+        "metrics": [
+          {
+            "resource": {
+              "name": "cpu",
+              "target": {
+                "averageUtilization": 70,
+                "type": "Utilization"
+              }
+            },
+            "type": "Resource"
+          }
+        ],
+        "minReplicas": 1,
+        "scaleTargetRef": {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "name": "gateway"
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-04T07:11:29Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-02T17:04:34Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T09:46:11Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 5,
+                "averageValue": "5m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "observedGeneration": 1
+      }
+    }
+  },
+  "measurement": {
+    "requests": 100,
+    "concurrency": 5,
+    "elapsed_seconds": 1.9945301999687217,
+    "requests_per_second": 50.13712001030027,
+    "latency_p50_seconds": 0.09710070001892745,
+    "latency_p95_seconds": 0.13107130001299083,
+    "latency_max_seconds": 0.15198510000482202,
+    "statuses": {
+      "200": 100
+    },
+    "all_reads_valid": true
+  },
+  "after": {
+    "at": "2026-12-04T08:00:52.440073+00:00",
+    "pods": {
+      "kind": "PodMetricsList",
+      "apiVersion": "metrics.k8s.io/v1beta1",
+      "metadata": {},
+      "items": [
+        {
+          "metadata": {
+            "name": "agentops-58f7cdcb6b-dcclt",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "agentops",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M13",
+              "pod-template-hash": "58f7cdcb6b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:25Z",
+          "window": "1m4.214s",
+          "containers": [
+            {
+              "name": "agentops",
+              "usage": {
+                "cpu": "2500295n",
+                "memory": "73952Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "analyst-8658fcf88b-nk774",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "analyst",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M7",
+              "pod-template-hash": "8658fcf88b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:23Z",
+          "window": "1m8.36s",
+          "containers": [
+            {
+              "name": "analyst",
+              "usage": {
+                "cpu": "3072849n",
+                "memory": "101104Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "critic-6597948fd8-9w4fc",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "critic",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M12",
+              "pod-template-hash": "6597948fd8"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:26Z",
+          "window": "1m5.475s",
+          "containers": [
+            {
+              "name": "critic",
+              "usage": {
+                "cpu": "3278991n",
+                "memory": "95932Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "gateway-7cf896869b-wpcst",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "gateway",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M1",
+              "pod-template-hash": "7cf896869b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:13Z",
+          "window": "50.276s",
+          "containers": [
+            {
+              "name": "gateway",
+              "usage": {
+                "cpu": "4533753n",
+                "memory": "106644Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "ideation-fb4796cd-l7dtn",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "ideation",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M8",
+              "pod-template-hash": "fb4796cd"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:16Z",
+          "window": "52.755s",
+          "containers": [
+            {
+              "name": "ideation",
+              "usage": {
+                "cpu": "2810785n",
+                "memory": "59044Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "kb-5c7b956d95-mlpcw",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "kb",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M6",
+              "pod-template-hash": "5c7b956d95"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:25Z",
+          "window": "1m8.034s",
+          "containers": [
+            {
+              "name": "kb",
+              "usage": {
+                "cpu": "3233853n",
+                "memory": "610928Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "orchestrator-5868bb5bc7-6w4l6",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "orchestrator",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M3",
+              "pod-template-hash": "5868bb5bc7"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:25Z",
+          "window": "1m3.914s",
+          "containers": [
+            {
+              "name": "orchestrator",
+              "usage": {
+                "cpu": "9818287n",
+                "memory": "63496Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "postgres-0",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "postgres",
+              "apps.kubernetes.io/pod-index": "0",
+              "controller-revision-hash": "postgres-865b86bfc5",
+              "statefulset.kubernetes.io/pod-name": "postgres-0"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:18Z",
+          "window": "1m5.809s",
+          "containers": [
+            {
+              "name": "postgres",
+              "usage": {
+                "cpu": "19088772n",
+                "memory": "111860Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "redis-0",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "redis",
+              "apps.kubernetes.io/pod-index": "0",
+              "controller-revision-hash": "redis-6b6575b8f4",
+              "statefulset.kubernetes.io/pod-name": "redis-0"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:17Z",
+          "window": "1m0.285s",
+          "containers": [
+            {
+              "name": "redis",
+              "usage": {
+                "cpu": "11835780n",
+                "memory": "11924Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "scorer-8568cdd9b-tfb9c",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "scorer",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M10",
+              "pod-template-hash": "8568cdd9b"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:18Z",
+          "window": "1m2.595s",
+          "containers": [
+            {
+              "name": "scorer",
+              "usage": {
+                "cpu": "9743589n",
+                "memory": "74580Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "scorer-experiment-7975f48b85-859p2",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "scorer-experiment",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M10",
+              "pod-template-hash": "7975f48b85"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:10Z",
+          "window": "56.076s",
+          "containers": [
+            {
+              "name": "scorer",
+              "usage": {
+                "cpu": "2539036n",
+                "memory": "59784Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "scouts-7fd4944974-5b5sd",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "scouts",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M4",
+              "pod-template-hash": "7fd4944974"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:19Z",
+          "window": "1m0.304s",
+          "containers": [
+            {
+              "name": "scouts",
+              "usage": {
+                "cpu": "2462423n",
+                "memory": "125460Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "store-55f4db5b45-98z26",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "store",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M2",
+              "pod-template-hash": "55f4db5b45"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:16Z",
+          "window": "57.783s",
+          "containers": [
+            {
+              "name": "store",
+              "usage": {
+                "cpu": "3462385n",
+                "memory": "72468Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "tools-7d74f9d5cc-gr9gb",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "tools",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M5",
+              "pod-template-hash": "7d74f9d5cc"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:20Z",
+          "window": "1m5.555s",
+          "containers": [
+            {
+              "name": "tools",
+              "usage": {
+                "cpu": "2160399n",
+                "memory": "66708Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "ui-8cddccbbb-rjpht",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "ui",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M1",
+              "pod-template-hash": "8cddccbbb"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:18Z",
+          "window": "51.394s",
+          "containers": [
+            {
+              "name": "ui",
+              "usage": {
+                "cpu": "83725n",
+                "memory": "13772Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "validators-78cd886fcb-2rklq",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "validators",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M9",
+              "pod-template-hash": "78cd886fcb"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:23Z",
+          "window": "55.894s",
+          "containers": [
+            {
+              "name": "validators",
+              "usage": {
+                "cpu": "4962088n",
+                "memory": "102912Ki"
+              }
+            }
+          ]
+        },
+        {
+          "metadata": {
+            "name": "verdict-7585d8996c-42ljs",
+            "namespace": "idea-validator",
+            "creationTimestamp": "2026-12-04T08:00:52Z",
+            "labels": {
+              "app": "verdict",
+              "app.kubernetes.io/part-of": "idea-generator",
+              "module": "M11",
+              "pod-template-hash": "7585d8996c"
+            }
+          },
+          "timestamp": "2026-12-04T08:00:23Z",
+          "window": "1m1.375s",
+          "containers": [
+            {
+              "name": "verdict",
+              "usage": {
+                "cpu": "2358810n",
+                "memory": "71660Ki"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "hpa": {
+      "apiVersion": "autoscaling/v2",
+      "kind": "HorizontalPodAutoscaler",
+      "metadata": {
+        "annotations": {
+          "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"autoscaling/v2\",\"kind\":\"HorizontalPodAutoscaler\",\"metadata\":{\"annotations\":{},\"name\":\"gateway\",\"namespace\":\"idea-validator\"},\"spec\":{\"maxReplicas\":3,\"metrics\":[{\"resource\":{\"name\":\"cpu\",\"target\":{\"averageUtilization\":70,\"type\":\"Utilization\"}},\"type\":\"Resource\"}],\"minReplicas\":1,\"scaleTargetRef\":{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"name\":\"gateway\"}}}\n"
+        },
+        "creationTimestamp": "2026-11-30T09:43:11Z",
+        "generation": 1,
+        "name": "gateway",
+        "namespace": "idea-validator",
+        "resourceVersion": "142954",
+        "uid": "7165d7f2-c2f3-4326-b7ff-5cc11210aac4"
+      },
+      "spec": {
+        "maxReplicas": 3,
+        "metrics": [
+          {
+            "resource": {
+              "name": "cpu",
+              "target": {
+                "averageUtilization": 70,
+                "type": "Utilization"
+              }
+            },
+            "type": "Resource"
+          }
+        ],
+        "minReplicas": 1,
+        "scaleTargetRef": {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "name": "gateway"
+        }
+      },
+      "status": {
+        "conditions": [
+          {
+            "lastTransitionTime": "2026-12-04T07:11:29Z",
+            "message": "recommended size matches current size",
+            "reason": "ReadyForNewScale",
+            "status": "True",
+            "type": "AbleToScale"
+          },
+          {
+            "lastTransitionTime": "2026-12-02T17:04:34Z",
+            "message": "the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)",
+            "reason": "ValidMetricFound",
+            "status": "True",
+            "type": "ScalingActive"
+          },
+          {
+            "lastTransitionTime": "2026-11-30T09:46:11Z",
+            "message": "the desired count is within the acceptable range",
+            "reason": "DesiredWithinRange",
+            "status": "False",
+            "type": "ScalingLimited"
+          }
+        ],
+        "currentMetrics": [
+          {
+            "resource": {
+              "current": {
+                "averageUtilization": 5,
+                "averageValue": "5m"
+              },
+              "name": "cpu"
+            },
+            "type": "Resource"
+          }
+        ],
+        "currentReplicas": 1,
+        "desiredReplicas": 1,
+        "observedGeneration": 1
+      }
+    }
+  },
+  "limitations": [
+    "One shared diagnostic session; not distinct simultaneous students",
+    "Short read burst cannot establish sustained capacity, inference load or HPA scale-out",
+    "Metrics-server samples may overlap; do not interpret idle usage as peak demand",
+    "Resource requests remain provisional pending representative workflow load"
+  ]
+}
