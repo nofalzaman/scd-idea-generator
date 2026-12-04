@@ -10,7 +10,7 @@ from pydantic import model_validator
 
 from jobs.scoring_evaluation import Example, VerdictCase, fingerprint, read_examples, verify_corpus
 from services.kb.index import chunks
-from shared.contracts import Dimension, Evidence, GateFacts, Goal, IdeaCard, IdeaInput, Profile
+from shared.contracts import Decision, Dimension, Evidence, GateFacts, Goal, IdeaCard, IdeaInput, Profile
 from shared.text import tokens
 
 
@@ -170,11 +170,38 @@ def combine(original: list[ReviewCase], aoun: list[ReviewCase], nofal: list[Revi
     return result
 
 
+def validate_frozen(original: list[ReviewCase], reviewed: list[ReviewCase]) -> None:
+    expected = {r.idea_id: r for r in original}
+    if not expected or len(expected) != len(original):
+        raise ValueError("Frozen reference must contain distinct cases")
+    if len(reviewed) != len(expected) or {r.idea_id for r in reviewed} != set(expected):
+        raise ValueError("Missing, duplicate or unknown reviewed cases")
+    for row in reviewed:
+        if context(row) != context(expected[row.idea_id]):
+            raise ValueError("Reconciled review changed frozen idea/profile/facts/evidence")
+
+
+def review_summary(rows: list[ReviewCase]) -> dict[str, Any]:
+    counts = {decision.value: sum(r.reconciled == decision for r in rows) for decision in Decision}
+    return {
+        "cases": len(rows),
+        "aoun_labels": sum(r.aoun is not None for r in rows),
+        "nofal_labels": sum(r.nofal is not None for r in rows),
+        "reconciled": sum(r.reconciled is not None for r in rows),
+        "ready": bool(rows) and all(r.reconciled is not None for r in rows),
+        "reconciled_class_counts": counts,
+        "missing_verdict_classes": [name for name, count in counts.items() if count == 0],
+        "class_coverage_complete": all(counts.values()),
+        "scope": "Review completeness and class coverage; not a scoring-quality or release pass",
+    }
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("action", choices=["prepare", "combine", "validate"])
     p.add_argument("--out", type=Path)
     p.add_argument("--original", type=Path, default=Path("eval/scoring/verdict-review-cases.jsonl"))
+    p.add_argument("--reference", type=Path, default=Path("eval/scoring/verdict-review-cases.jsonl"))
     p.add_argument("--aoun", type=Path)
     p.add_argument("--nofal", type=Path)
     args = p.parse_args()
@@ -195,20 +222,14 @@ def main() -> None:
         result = combine(read(args.original), read(args.aoun), read(args.nofal))
     else:
         result = read(args.original)
+        validate_frozen(read(args.reference), result)
     if args.out:
         with args.out.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write("".join(r.model_dump_json() + "\n" for r in result))
-    print(
-        json.dumps(
-            {
-                "cases": len(result),
-                "aoun_labels": sum(r.aoun is not None for r in result),
-                "nofal_labels": sum(r.nofal is not None for r in result),
-                "reconciled": sum(r.reconciled is not None for r in result),
-                "ready": bool(result) and all(r.reconciled is not None for r in result),
-            }
-        )
-    )
+    summary = review_summary(result)
+    print(json.dumps(summary))
+    if args.action == "validate" and not summary["ready"]:
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

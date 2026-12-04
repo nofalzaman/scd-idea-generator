@@ -15,6 +15,10 @@ python -m jobs.verdict_review combine --aoun PATH_TO_AOUN.jsonl --nofal PATH_TO_
 python -m jobs.verdict_review validate --original outputs/verdict-reconciled.jsonl
 ```
 
+The final validate command also compares every reviewed idea, profile, fact and excerpt against the canonical frozen packet. Missing, duplicate and unknown cases are rejected. It exits with status 2 while reconciliations are incomplete. For an explicitly versioned alternative packet, provide its frozen path with --reference; do not use your edited review as its own reference.
+
+The summary reports reconciled class counts and missing classes separately from data completeness. A complete packet containing only INSUFFICIENT_EVIDENCE does not establish performance on GO or NO-GO, and ready is not a quality or release pass. Keep the labels honest; do not invent different verdicts just to balance the table. Additional independently reviewed cases may be needed after inspecting the distribution.
+
 ## VR01 — swoole/swoole-src: independent review concept
 
 Create a student-maintained evidence comparison notebook about swoole/swoole-src. Public context: 🚀 Coroutine-based concurrency library for PHP
