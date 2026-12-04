@@ -18,7 +18,7 @@ RecordedService implements the normal service-call interface using a single owne
 
 `python -m services.agentops.replay --trace outputs/trace.jsonl --calls outputs/calls.json --tool kb --out outputs/replay.json`
 
-Each calls.json entry has method, path, body and params. Record input has the same four keys. Trace JSONL uses TraceRecord. The CLI replays recorded service calls, not an entire agent run or model computation; full orchestrator replay is still pending. Synthetic tests cover invalid scorer JSON, timeout, empty-source and poisoned-text recordings; an actual live trace/replay demonstration is still required. No human scoring labels are needed for this work.
+Each calls.json entry has method, path, body and params. Record input has the same four keys. Trace JSONL uses TraceRecord. The CLI replays recorded service calls, not an entire agent run or model computation; supervisor replay uses the separate bundle CLIs below. Synthetic tests cover invalid scorer JSON, timeout, empty-source and poisoned-text recordings; actual native captures are documented in the retained evidence summaries. No human scoring labels are needed for this work.
 
 
 ## Validate supervisor replay
@@ -27,7 +27,7 @@ Each calls.json entry has method, path, body and params. Record input has the sa
 
 The JSON bundle contains `source_commit`, the fresh QUEUED `initial` RunSnapshot, `records` as TraceRecord objects, `expected` with explicit status/result/error, and the recorded `token_budget`/`hard_token_limit`. Keep it under ignored outputs: profiles, source excerpts and model replies are private data. Never put cookies, tokens or provider headers in the bundle. The output includes the replayed result and must also remain private unless reviewed for publication. Choose a new output filename; previous results are not overwritten.
 
-This covers uncached Validate execution, including bounded recorded clarification and approval continuations when their actions are supplied. Recorded dependencies (including M11) are substituted, so matching a verdict does not revalidate scorer semantics or independently rerun the verdict engine. Recorded cache activity is supported when a complete cache recording accompanies the bundle; Discover and what-if/challenge entry points remain excluded. Five fixture tests exercise success, timeout, empty source, malformed scorer output, mismatched/redacted data and owner/continuation rejection; live clients are blocked during replay. These are reproducibility tests, not new live model acceptance evidence.
+This covers uncached Validate execution, including bounded recorded clarification and approval continuations when their actions are supplied. Recorded dependencies (including M11) are substituted, so matching a verdict does not revalidate scorer semantics or independently rerun the verdict engine. Recorded cache activity is supported when a complete cache recording accompanies the bundle; Discover graphs are supported separately below; what-if/challenge entry points remain excluded. Five fixture tests exercise success, timeout, empty source, malformed scorer output, mismatched/redacted data and owner/continuation rejection; live clients are blocked during replay. These are reproducibility tests, not new live model acceptance evidence.
 
 
 ## Recorded decisions and exact trace text
