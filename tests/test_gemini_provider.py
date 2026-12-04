@@ -48,6 +48,8 @@ def test_gemini_adapter_validates_outputs_and_hides_provider_errors(monkeypatch,
     result = score(request(), "fixture-private-key", "gemini-3.5-flash-lite")
     assert "fixture-private-key" not in result.model_dump_json()
     assert len(calls) == 1
+    assert not result.cost_measured
+    assert result.call_history[0]["provider"] == "gemini"
     assert calls[0]["generationConfig"]["maxOutputTokens"] == 700
     assert (
         calls[0]["generationConfig"]["responseJsonSchema"]["$defs"]["RawScore"]["properties"]["confidence"][
@@ -100,5 +102,6 @@ def test_scorer_fallback_combines_usage_without_local_identity_on_hosted_scores(
     result = response.json()
     assert result["fallback"] == "used" and result["attempts"] == 3
     assert result["tokens_in"] == 5 and result["tokens_out"] == 3
+    assert result["cost_measured"] is False
     assert result["scores"][0]["model"] == "gemini-3.5-flash-lite"
     assert "scoring_identity" not in result["scores"][0]["features"]

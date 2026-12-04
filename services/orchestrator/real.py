@@ -12,6 +12,7 @@ from services.orchestrator.cache import Cache, identity, key, without_fetch_time
 from services.scorer.api import messages
 from services.tools.policy import sanitize
 from shared.contracts import DimensionScore, Evidence, IdeaInput, Profile, Verdict, VerdictInput
+from shared.costs import observed_cost
 from shared.revisions import ScoredEvaluation
 from shared.runtime import Service
 from shared.scoring import ROLES, ScoreReply, ScoreRequest, abstain, validate_scores
@@ -101,6 +102,7 @@ class ValidateWorkflow:
                         "tokens_in": 0,
                         "tokens_out": 0,
                         "cost_usd": 0,
+                        "cost_measured": True,
                         "cache_hit": True,
                     }
                     for role, reply in replies.items()
@@ -108,6 +110,7 @@ class ValidateWorkflow:
                 "tokens_in": 0,
                 "tokens_out": 0,
                 "cost_usd": 0,
+                "cost_measured": True,
             }
         except (ValueError, KeyError, TypeError):
             return None
@@ -115,6 +118,10 @@ class ValidateWorkflow:
     def event(
         self, run: dict[str, Any], kind: str, agent: str, message: str, data: dict[str, Any] | None = None
     ) -> None:
+        details = dict(data or {})
+        if kind == "spend":
+            details["cost_usd"] = observed_cost(details)
+            details["cost_measured"] = details["cost_usd"] is not None
         saved = self.store.call(
             "POST",
             f"/runs/{run['run_id']}/events",
@@ -122,14 +129,13 @@ class ValidateWorkflow:
                 "kind": kind,
                 "agent": agent,
                 "message": message,
-                "data": data or {},
+                "data": details,
             },
             {"user_id": run["user_id"]},
         )
 
         if self.trace_sink is None:
             return
-        details = data or {}
         record = {
             "user_id": run["user_id"],
             "run_id": run["run_id"],
@@ -195,7 +201,7 @@ class ValidateWorkflow:
                                         "step_id": step["sequence"],
                                         "parent_step": saved["sequence"],
                                         "agent": role,
-                                        "tool": "ollama",
+                                        "tool": "gemini" if attempt.get("provider") == "gemini" else "ollama",
                                         "kind": "llm_call",
                                         "input": {
                                             k: attempt[k]
@@ -231,6 +237,8 @@ class ValidateWorkflow:
                         "output": trace_output,
                     }
                     if isinstance(output, dict):
+                        if (cost := observed_cost(output)) is not None:
+                            record["cost_usd"] = cost
                         for field in ("tokens_in", "tokens_out"):
                             measured = output.get(field)
                             if type(measured) is int and measured >= 0:
@@ -459,12 +467,16 @@ class ValidateWorkflow:
                     run,
                     "spend",
                     "supervisor",
-                    "Cached scores reused without model spend" if reused else "Local model usage recorded",
+                    "Cached scores reused without model spend" if reused else "Scoring model usage recorded",
                     {
                         "tokens_in": result["tokens_in"],
                         "tokens_out": result["tokens_out"],
                         "cost_usd": result["cost_usd"],
-                        "hosted_provider_configured": False,
+                        "cost_measured": result.get("cost_measured", False),
+                        "hosted_provider_configured": self.hosted_fallback,
+                        "hosted_fallback_used": any(
+                            a.get("fallback") == "used" for a in result["agents"].values()
+                        ),
                     },
                 )
             else:
