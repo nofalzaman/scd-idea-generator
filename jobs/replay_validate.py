@@ -4,6 +4,7 @@ import argparse
 import copy
 import json
 import subprocess
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 from pydantic import AwareDatetime
 
+from services.agentops.cache_replay import CacheRecording, RecordedCache
 from services.agentops.records import TraceRecord, scrub
 from services.agentops.replay import RecordedService
 from services.orchestrator.real import ValidateWorkflow
@@ -95,6 +97,7 @@ def replay(
     token_budget: int = 80000,
     hard_token_limit: int = 200000,
     actions: list[ReplayAction] | None = None,
+    cache_recording: CacheRecording | None = None,
 ) -> dict[str, Any]:
     run = RunSnapshot.model_validate(initial).model_dump(mode="json")
     if (
@@ -103,7 +106,7 @@ def replay(
         or run["pending"]
         or run["input"].get("origin")
     ):
-        raise ValueError("Only a fresh uncached Validate run is supported")
+        raise ValueError("Only a fresh Validate run is supported")
     if run["input"]["user_id"] != run["user_id"]:
         raise ValueError("Initial run and profile owners must match")
     if scrub(run)[1]:
@@ -120,6 +123,12 @@ def replay(
     if any(r.redacted for r in records):
         raise ValueError("Redacted traces cannot establish exact replay")
     store = ReplayStore(run)
+    cache = RecordedCache(cache_recording) if cache_recording is not None else None
+    if cache_recording is not None and (cache_recording.user_id, cache_recording.run_id) != (
+        run["user_id"],
+        run["run_id"],
+    ):
+        raise ValueError("Cache recording owner/run must match the initial run")
     services = {name: StrictRecordedService(records, name) for name in tools}
     flow = ValidateWorkflow(
         store,
@@ -128,11 +137,16 @@ def replay(
         services["validators"],
         token_budget=token_budget,
         hard_token_limit=hard_token_limit,
+        cache=cache,
     )
-    if actions is None:
-        flow.execute(run)
-    else:
-        execute_actions(flow, store, actions)
+    # Substitute the captured identity result, including unavailable identity, rather than call live metadata.
+    with patch("services.orchestrator.real.identity", cache.identity) if cache else nullcontext():
+        if actions is None:
+            flow.execute(run)
+        else:
+            execute_actions(flow, store, actions)
+    if cache is not None:
+        cache.assert_consumed()
     for service in services.values():
         if service.mismatch:
             raise ValueError("Supervisor issued a mismatched or unrecorded dependency call")
@@ -151,7 +165,14 @@ def replay(
         "event_kinds": [e["kind"] for e in store.events],
         "dependency_calls": {name: len(service.records) for name, service in services.items()},
         "actions_replayed": len(actions) if actions is not None else 1,
-        "excluded": ["Redis cache", "Discover", "what-if/challenge entry points", "model execution"],
+        "cache_operations_replayed": cache.position if cache else 0,
+        "cache_identities_replayed": cache.identity_position if cache else 0,
+        "excluded": [
+            "Live Redis and TTL expiry",
+            "Discover",
+            "what-if/challenge entry points",
+            "model execution",
+        ],
     }
 
 
@@ -191,6 +212,7 @@ def main() -> None:
         [ReplayAction.model_validate(action) for action in bundle["actions"]]
         if "actions" in bundle
         else None,
+        CacheRecording.model_validate(bundle["cache_recording"]) if "cache_recording" in bundle else None,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"source_commit": commit, **result}, indent=2) + "\n", encoding="utf-8")
