@@ -1,0 +1,207 @@
+{
+  "title": "Idea Generator Project Report",
+  "status": "DRAFT HOLD pending human labels and final release",
+  "pages": [
+    {
+      "title": "Project scope and architecture",
+      "paragraphs": [
+        "Idea Generator with Go or No Go supports student project discovery and validation using a saved skills, time and goal profile, public-source retrieval, bounded agents and a deterministic verdict engine. This report is a submission draft dated 4 December 2026. It preserves measured limitations rather than treating a completed pipeline as proof of model quality.",
+        "Authors: Nofal Zaman, 24I-3117, and Aoun Muhammad, 24I-3065. Repository: https://github.com/nofalzaman/scd-idea-generator. Work is integrated through issue-linked feature PRs into protected dev. Final promotion to main remains pending.",
+        "M1 and M2 provide the interface, authenticated gateway, profile persistence and history. M3 and M9 supervise workflows. M4 scouts fetch only through M5 tools. M6i ingests verified cards into M6 retrieval. M7 provides niche features; M8 and M12 propose, debate and challenge ideas. M10 serves scores; M10t trains offline. M11 alone computes verdicts. M13 stores observations and replay inputs; M14 builds and deploys.",
+        "Release status is HOLD. Independent whole-idea verdict labels and reconciliation, complete score-level training coverage, useful Discover acceptance, accepted live challenge evidence, comprehensive replay and final main-SHA deployment are incomplete. Human signatures and actual effort must also be supplied."
+      ],
+      "table": [
+        [
+          "Path",
+          "Modules and responsibility"
+        ],
+        [
+          "Student request",
+          "M1 UI and gateway -> M2 profiles and run store -> M3/M9 supervisor"
+        ],
+        [
+          "Evidence",
+          "M4 scouts -> M5 controlled tools -> M6i ingestion -> M6 retrieval and M7 analysis"
+        ],
+        [
+          "Reasoning",
+          "M8 ideation and M12 critic -> four scorer roles in M10 -> M11 deterministic verdict"
+        ],
+        [
+          "Operations",
+          "M10t offline training; M13 trace and evaluation; M14 Actions and Jenkins"
+        ]
+      ]
+    },
+    {
+      "title": "Public evidence and retrieval",
+      "paragraphs": [
+        "Three public-source connectors collect GitHub repository descriptions, Hacker News posts and Y Combinator company cards. Requests pass through M5 allow-listing, sanitization, bounded retries, caching, rate limits and backoff. Public descriptions can show existing products and features; they do not automatically prove customer pain or willingness to pay.",
+        "The frozen benchmark snapshot contains 2,963 cards: 2,839 GitHub, 109 Hacker News and 15 Y Combinator. A separately recorded deployed snapshot contained 2,966 cards and 3,006 chunks. These counts refer to distinct snapshots and must not be combined. Deduplication, stable citation IDs, chunking, hybrid retrieval, reranking, filters and version identities are implemented.",
+        "Twenty student-declared hand-written queries establish the retrieval baseline. Recall at five was 0.6333, with coverage on 16 of 20 queries. Queries q06, q16, q17 and q18 remain missed. Amplitude was removed from q06 expected cards at the owner's request because the supplied excerpt did not establish open-source status. The pinned embedding artifact is verified before benchmark execution.",
+        "Recall measures how much expected relevant evidence the retriever finds, not whether the generated answer is correct. A frozen baseline supports regression comparison; passing it means no measured deterioration against that baseline, not that the absolute retrieval quality is sufficient. Source freshness and coverage remain visible limitations."
+      ],
+      "table": [
+        [
+          "Evidence",
+          "Repository location"
+        ],
+        [
+          "Frozen public cards",
+          "data/snapshots/public-cards.jsonl"
+        ],
+        [
+          "Human retrieval baseline",
+          "docs/evidence/retrieval/HUMAN-BASELINE.md"
+        ],
+        [
+          "Snapshot and quality results",
+          "docs/evidence/retrieval and docs/evidence/phase2"
+        ],
+        [
+          "Source collection and egress",
+          "docs/evidence/sources"
+        ]
+      ]
+    },
+    {
+      "title": "Workflows and verdict rules",
+      "paragraphs": [
+        "Validate persists checkpoints, retrieves evidence and runs four scorer roles in parallel. Demand covers demand and pain; competition covers competition and differentiation; feasibility covers feasibility and learning; risk covers risk. Unsupported scores abstain. Clarification is requested when missing customer or effort information can affect the outcome. Budget reservations, approval decline, bounded retries and failure states prevent silent substitution with fixtures.",
+        "Discover implements bounded ideation and critique with at most three debate rounds. Its actual recorded search returned no verified candidates. This is an honest missing-evidence result, not successful ranked recommendation acceptance. M11 uses constrained optimization to minimize hypothetical upward score changes; it cannot repair missing evidence or legal blockers. Applying a concrete what-if creates a new evaluation version, and history compares all six dimensions. The supplied challenge screenshot shows an unverified objection with no score reduction; the cache screenshot shows a retrieval hit alongside a scoring miss.",
+        "M11 evaluates four hard gates: at least three independent sources across at least two platforms; effort within profile capacity; no identified legal or safety blocker; and no same-user/core-feature clone without a supported differentiation score of at least three. Unknown required facts abstain. Available effort equals hours per week times weeks times team size.",
+        "Scores range from zero to five. Goal-specific weights sum to 100, and the weighted total is sum of weight times score divided by five. GO requires at least 70 and the first-five dimension floor of 1.5; PIVOT starts at 50 or a floor breach, and lower totals yield NO-GO. Overall confidence below 0.5 yields INSUFFICIENT EVIDENCE. BORDERLINE is a stability flag, not a fifth verdict. The documented portfolio worked example yields 70.5 and GO with a BORDERLINE flag.",
+        "Portfolio weights are demand 15, competition 15, differentiation 15, feasibility 25, risk 10 and learning 20. Confidence is 0.7 times mean dimension confidence plus 0.3 times min(1, independent sources divided by five). Stability checks use twelve proportional weight perturbations of plus or minus 20 percent and two plus or minus one shifts of the least-confident score. Each accepted evidence-backed objection lowers its dimension by 0.5, capped at one total, and confidence by 0.1; original scores remain preserved."
+      ],
+      "table": [
+        [
+          "Scenario coverage",
+          "Observed status"
+        ],
+        [
+          "U1 and U3 to U5",
+          "Saved profiles, live events, clarification and approval/decline evidence retained"
+        ],
+        [
+          "U6 U7 U9 U10",
+          "Verdict cards, new version, history comparison and missing evidence retained"
+        ],
+        [
+          "U2 and U8",
+          "Useful ranked Discover and an accepted live challenge remain unverified"
+        ]
+      ]
+    },
+    {
+      "title": "Scoring data and fine tuning",
+      "paragraphs": [
+        "The scoring packet contains 300 validated AI-drafted labels across 50 ideas and six dimensions. An idea-disjoint split exported 180 training role conversations for 45 ideas and 20 validation conversations for five ideas. A separate 60-row student-declared human-held-out set covers ten ideas, split 30 reviews per student. These reserved labels were not used as training targets.",
+        "The draft labels do not cover every score level in every dimension: 227 targets abstain, while the remaining scores are 19 zeros, 14 ones, 12 twos, 19 threes, seven fours and two fives. Only feasibility covers zero through five. Training required an explicit experimental coverage override, and release_ready remains false. Whole-idea human verdict cases are a separate outstanding task.",
+        "The actual native experiment used Qwen2.5-1.5B-Instruct at pinned revision 989aa7980e4cf806f80c7fef2b1adb7bc71aa306. QLoRA used NF4 double quantization, BF16, rank eight, alpha 16, dropout 0.05, all linear targets, batch one with accumulation eight, two epochs, learning rate 0.0002 and seed 42. Assistant-only loss and a 3,072-token limit were used; overlong samples are rejected rather than silently truncated.",
+        "Training completed on an RTX 5060 Laptop GPU in 880.14 seconds including final evaluation, peaking at 7,523,646,976 allocated GPU bytes. Validation loss fell from 0.56874 after epoch one to 0.52358 after epoch two. This loss does not establish improved verdict quality. Verified merged base and tuned weights were converted to matching Q8 GGUF files and imported into Ollama with a common ChatML template.",
+        "The separate M10t container completed a two-step offline GPU smoke in 135.53 seconds at 6,551,944,192 peak GPU bytes. Its exact CUDA image passed the pinned Trivy CRITICAL scan with zero findings. Hosted CI separately validates a CPU variant. The smoke does not replace the completed native experiment. The student-facing scorer still uses llama3.2:3b; the tuned Qwen model is isolated and has not been promoted."
+      ]
+    },
+    {
+      "title": "Measured model comparison",
+      "paragraphs": [
+        "The base, tuned and Gemini variants used the same 60 reserved inputs and unchanged human labels. This was a post-calibration comparison; original pre-calibration Gemini evidence is retained. Thirteen human labels are numeric and 47 are abstentions. Missing or invalid outputs remain in rate denominators.",
+        "The tuned model improved final structural validity and numeric coverage but reduced correct abstention. For HR01 demand and pain, the human and base abstained because tool descriptions did not establish student pain. The tuned model assigned three and inferred recurring exercise-search pain from an OpenAI library listing. This is a concrete case where tuning did not improve the result.",
+        "MAE values use different valid-pair subsets and cannot be compared without coverage. Valid cited IDs establish attribution to existing cards, not semantic entailment. Mean latency is the observed role-call latency associated with each dimension. Billing and full operating cost were not measured, so cost remains unavailable rather than zero. Raw local provider JSON parsed on 61 of 64 base attempts and 51 of 51 tuned attempts; final schema validation remains a separate check.",
+        "FILL: both students independently label the separate VR01 to VR12 whole-idea cases, reconcile disagreements, and provide the completed packet. Before/after verdict confusion matrices, threshold and weight tuning, and the count of human NO-GO cases classified as GO cannot be claimed before those labels exist."
+      ],
+      "table": [
+        [
+          "Metric",
+          "Base",
+          "Tuned",
+          "Gemini v6"
+        ],
+        [
+          "Final valid rows",
+          "40 / 60",
+          "54 / 60",
+          "60 / 60"
+        ],
+        [
+          "Numeric coverage",
+          "2 / 13",
+          "8 / 13",
+          "0 / 13"
+        ],
+        [
+          "Real cited ID share on valid rows",
+          "100%",
+          "100%",
+          "100%"
+        ],
+        [
+          "MAE on valid pairs",
+          "0.0 on 2",
+          "1.0 on 8",
+          "Unavailable"
+        ],
+        [
+          "Within one of all 13",
+          "15.38%",
+          "46.15%",
+          "0%"
+        ],
+        [
+          "Correct abstention",
+          "53.19%",
+          "38.30%",
+          "87.23%"
+        ],
+        [
+          "Mean observed latency",
+          "3.675 s",
+          "2.388 s",
+          "2.053 s"
+        ],
+        [
+          "Cost",
+          "Unmeasured",
+          "Unmeasured",
+          "Unmeasured"
+        ]
+      ]
+    },
+    {
+      "title": "AgenticOps and platform evidence",
+      "paragraphs": [
+        "M13 exposes owner-scoped trace and metric routes through the authenticated gateway. Observations retain model, prompt and rubric versions, exact bounded inputs and outputs, retries, cache/fallback/approval/injection indicators and measured latency/tokens. Missing costs remain null. Structured credentials are redacted; redacted records cannot establish exact replay, and free text still requires privacy review.",
+        "Recorded-call replay reproduces captured dependency responses without live fallback. A newer Validate supervisor replay executes the actual state machine with recorded dependencies and an in-memory state/event store. A native supervisor run using real cluster KB/store/verdict services reproduced its terminal INSUFFICIENT EVIDENCE result offline with zero model calls. This is a single uncached uninterrupted diagnostic; comprehensive Discover and multi-action replay remain incomplete.",
+        "Source-drift ingestion, a persistent report volume and denied public egress were actually verified. Actual paired human-verdict drift remains unmeasured. A restricted Kubernetes evaluation Job completed real base and tuned scoring regressions, and a second read-only pod verified persisted output and blocked external HTTPS. Its schedule remains suspended by default.",
+        "Fifteen service deployments were ready in the current health check. The gateway HPA reports CPU metrics with one to three permitted replicas. A bounded authenticated profile-read burst returned 100 valid responses from 100 requests at concurrency five, with 131.1 ms p95 and about 50.14 requests per second. This short shared-session test does not prove sustained load, inference throughput or HPA scale-out; resource settings remain provisional.",
+        "An actual isolated scorer-experiment rollout selected a missing model, failed readiness, then successfully rolled back to the original model and image. The student-facing scorer stayed unchanged. This is not final main-release rollback evidence. Seventeen module Dockerfiles now include separate ingestion, evaluation and offline-training jobs."
+      ]
+    },
+    {
+      "title": "Delivery contributions and remaining work",
+      "paragraphs": [
+        "The pinned Jenkins container has zero executors and no Docker socket. A single native Windows agent performs laptop Docker and minikube work. Authentication is required; private controller files, model keys and scoped Kubernetes credentials stay outside Git. Build 9 passed application and retrieval checks plus 16 module image builds, with publishing, deployment and release smoke disabled. Earlier successful preview 7 and intentionally rejected non-main deployment 8 remain preserved.",
+        "Actual nightly run 1 passed native tests, frozen local-model regressions and the human retrieval baseline. Fresh nightly run 2 also passed through the container controller and native Windows agent; its source, tests and regression artifacts are recorded separately. Final main-SHA registry publishing, deployment and smoke must follow the verified release PR. Protected checks and peer review are retained, and cross-account AI reviews are explicitly disclosed as AI-assisted rather than independent human sign-off.",
+        "FILL before submission: independent whole-idea labels and reconciliation; report their matrices and unsafe-GO count; resolve or explicitly assess data/model quality gaps; complete useful Discover and challenge acceptance; representative workflow load; final main-SHA delivery and smoke; final screenshots; both contribution signatures and actual effort. A draft with these omissions is not a completed release.",
+        "Read the three initial design decisions and the fourth native-agent decision under docs/decisions. The AI-use log records generated code/data, user review declarations, measured failures and attribution corrections. Unmerged author metadata was corrected with identical source trees and an original-history evidence tag; merged history was not rewritten."
+      ],
+      "table": [
+        [
+          "Contributor",
+          "Implemented ownership and required confirmation"
+        ],
+        [
+          "Aoun Muhammad 24I-3065",
+          "Web/profile/store, knowledge base, verdict engine, niche analysis, scoring evaluation, AgenticOps and report. Actual effort FILL. Signature FILL."
+        ],
+        [
+          "Nofal Zaman 24I-3117",
+          "Scout/tools, Validate/Discover workflows, model training/serving, Docker/Kubernetes, Actions/Jenkins and platform evidence. Actual effort FILL. Signature FILL."
+        ]
+      ],
+      "after": [
+        "Evidence index: docs/REQUIREMENTS.md; docs/LOCAL-FINETUNING.md; docs/JENKINS-DELIVERY.md; docs/PHASE3-PLATFORM.md; docs/evidence. Manual screenshots still needed: current Jenkins controller/agent, final main release stages, model import/training comparison, evaluation Job, dashboard/drift and representative platform checks. Existing UI screenshots preserve their original limited outcomes."
+      ]
+    }
+  ]
+}

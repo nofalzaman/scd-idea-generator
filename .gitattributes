@@ -8,3 +8,4 @@
 *.yml text eol=lf
 Dockerfile text eol=lf
 *.jsonl text eol=lf
+*.pdf binary
