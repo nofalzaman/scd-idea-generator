@@ -6,6 +6,7 @@ import { CompareIdeas, RevisionActions } from "./Revisions";
 import type { SavedVersion } from "./Revisions";
 import { DiscoverIntake, DiscoveryResults } from "./Discover";
 import { PendingDecision } from "./PendingDecision";
+import { modelCostLabel } from "./spend";
 import type { Profile } from "./generated/Profile";
 import type { ProfileInput } from "./generated/ProfileInput";
 import type { Verdict } from "./generated/Verdict";
@@ -1172,10 +1173,7 @@ export default function App() {
                   <div className="spend">
                     {mode === "fixture"
                       ? "Fixture run · no model spend"
-                      : `Recorded spend $${events
-                          .filter((e) => e.kind === "spend")
-                          .reduce((total, e) => total + (e.cost_usd ?? 0), 0)
-                          .toFixed(4)}`}
+                      : modelCostLabel(events)}
                   </div>
                 </section>
               )}

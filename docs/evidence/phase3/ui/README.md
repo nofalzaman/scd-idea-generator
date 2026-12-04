@@ -23,3 +23,5 @@ These version screenshots are student-supplied and preserved without editing. Th
 
 - [Challenge outcome](challenge-outcome.png) shows an unverified PR Ready challenge. The dimension had no supported numeric claim and the score was preserved.
 - [Retrieval cache hit](cache-hit.png) shows a live retrieval cache hit and a separate scoring cache miss while Validate was running.
+
+Historical screenshots may display Recorded spend $0.0000. That old timeline summed default event values and does not establish measured provider charges or operating cost. The updated interface reads explicit cost observation coverage, shows unmeasured costs honestly, and identifies a measured zero only for a known additional no-call cache increment. Original screenshots remain unchanged.
