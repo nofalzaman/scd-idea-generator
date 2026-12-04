@@ -4,13 +4,48 @@ import argparse
 import copy
 import json
 import subprocess
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
+
+from pydantic import AwareDatetime
 
 from services.agentops.records import TraceRecord, scrub
 from services.agentops.replay import RecordedService
 from services.orchestrator.real import ValidateWorkflow
-from shared.application import EventInput, RunSnapshot, RunUpdate
+from shared.application import ApprovalInput, ClarificationInput, EventInput, RunSnapshot, RunUpdate
+from shared.contracts import Contract
+
+
+class ReplayAction(Contract):
+    at: AwareDatetime
+    response: dict[str, Any] | None = None
+
+
+def execute_actions(flow: ValidateWorkflow, store: "ReplayStore", actions: list[ReplayAction]) -> None:
+    if not 1 <= len(actions) <= 8 or actions[0].response is not None:
+        raise ValueError("Record one initial action and at most seven decision continuations")
+    if any(right.at < left.at for left, right in zip(actions, actions[1:], strict=False)):
+        raise ValueError("Recorded decision times must not go backwards")
+    if actions[0].at < datetime.fromisoformat(store.run["created_at"]):
+        raise ValueError("Recorded execution cannot precede run creation")
+    for index, action in enumerate(actions):
+        response = action.response
+        if index:
+            status = store.run["status"]
+            if status == "WAITING_APPROVAL":
+                response = ApprovalInput.model_validate(response).model_dump(mode="json")
+            elif status == "WAITING_CLARIFICATION":
+                response = ClarificationInput.model_validate(response).model_dump(
+                    mode="json", exclude_none=True
+                )
+            else:
+                raise ValueError("Extra decision action after a non-paused state")
+        # Only this offline supervisor invocation sees the recorded wall clock. No live approval is sent.
+        with patch("services.orchestrator.real.datetime", wraps=datetime) as clock:
+            clock.now.return_value = action.at
+            flow.execute(copy.deepcopy(store.run), response)
 
 
 class ReplayStore:
@@ -59,10 +94,18 @@ def replay(
     expected: dict[str, Any],
     token_budget: int = 80000,
     hard_token_limit: int = 200000,
+    actions: list[ReplayAction] | None = None,
 ) -> dict[str, Any]:
     run = RunSnapshot.model_validate(initial).model_dump(mode="json")
-    if run["status"] != "QUEUED" or run["input"]["kind"] != "validate" or run["pending"]:
-        raise ValueError("Only a fresh, uninterrupted uncached Validate run is supported")
+    if (
+        run["status"] != "QUEUED"
+        or run["input"]["kind"] != "validate"
+        or run["pending"]
+        or run["input"].get("origin")
+    ):
+        raise ValueError("Only a fresh uncached Validate run is supported")
+    if run["input"]["user_id"] != run["user_id"]:
+        raise ValueError("Initial run and profile owners must match")
     if scrub(run)[1]:
         raise ValueError("Structured credentials cannot enter a replay bundle")
     if any((r.user_id, r.run_id) != (run["user_id"], run["run_id"]) for r in records):
@@ -86,7 +129,10 @@ def replay(
         token_budget=token_budget,
         hard_token_limit=hard_token_limit,
     )
-    flow.execute(run)
+    if actions is None:
+        flow.execute(run)
+    else:
+        execute_actions(flow, store, actions)
     for service in services.values():
         if service.mismatch:
             raise ValueError("Supervisor issued a mismatched or unrecorded dependency call")
@@ -94,8 +140,8 @@ def replay(
     if store.mismatch:
         raise ValueError("Supervisor issued a mismatched store operation")
     actual = {key: store.run.get(key) for key in ("status", "result", "error")}
-    if actual["status"] not in ("SUCCEEDED", "FAILED"):
-        raise ValueError("Paused/cached or multi-action runs need a separate replay implementation")
+    if actual["status"] not in ("SUCCEEDED", "FAILED", "DECLINED", "TIMED_OUT"):
+        raise ValueError("Recorded decisions must complete the paused run")
     if set(expected) != set(actual):
         raise ValueError("Expected outcome must explicitly include status, result and error")
     return {
@@ -104,7 +150,8 @@ def replay(
         "actual": actual,
         "event_kinds": [e["kind"] for e in store.events],
         "dependency_calls": {name: len(service.records) for name, service in services.items()},
-        "excluded": ["Redis cache", "Discover", "approval/clarification continuations", "model execution"],
+        "actions_replayed": len(actions) if actions is not None else 1,
+        "excluded": ["Redis cache", "Discover", "what-if/challenge entry points", "model execution"],
     }
 
 
@@ -141,6 +188,9 @@ def main() -> None:
         bundle["expected"],
         bundle["token_budget"],
         bundle["hard_token_limit"],
+        [ReplayAction.model_validate(action) for action in bundle["actions"]]
+        if "actions" in bundle
+        else None,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"source_commit": commit, **result}, indent=2) + "\n", encoding="utf-8")
