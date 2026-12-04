@@ -110,3 +110,6 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 
 
 2026-12-05: Aoun: AI-assisted strict offline Validate cache replay. Recorded identity results and cache operations are substituted without Redis/network/model fallback. Exact keys, write values, TTL arguments, order and complete consumption are checked outside normal swallowed cache exceptions. Tests explicitly reject incomplete summarized validator outputs instead of inventing omitted provider history. No human labels or release decision changed.
+
+
+2026-12-05: Nofal: AI-assisted bounded native cache capture against the existing project-cluster store/KB/verdict services, using process-memory cache and a diagnostic over-capacity estimate. Actual cold/warm recordings reproduced exact outcomes with live clients blocked and passed the source-checked CLI. No generation/hosted call occurred; session logout completed. Public proof contains counts and hashes, while raw bundles remain private. Aoun integrated this evidence into the report; no Redis-expiry, live scoring-cache or model-quality acceptance is claimed.
