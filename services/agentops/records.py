@@ -5,7 +5,7 @@ import re
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, Field, JsonValue, model_validator
+from pydantic import AwareDatetime, ConfigDict, Field, JsonValue, model_validator
 
 from shared.contracts import Contract
 from shared.revisions import RunIdentifier
@@ -51,6 +51,8 @@ def scrub(value: JsonValue) -> tuple[JsonValue, bool]:
 
 
 class TraceRecord(Contract):
+    # Trace payloads are observations, not user form fields. Preserve exact prompt/request whitespace.
+    model_config = ConfigDict(str_strip_whitespace=False)
     schema_version: Literal[1] = 1
     user_id: UserIdentifier
     run_id: RunIdentifier
