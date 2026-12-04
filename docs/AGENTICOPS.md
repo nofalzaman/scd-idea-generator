@@ -1,6 +1,6 @@
 # M13 trace and replay foundation
 
-The service code is implemented and tested natively. It is not deployed or wired into live orchestrator/model calls yet. Existing run events and screenshots must not be presented as full M13 traces. Nofal still owns the Dockerfile, service/policy/persistence delivery and live instrumentation; M1 owner-authenticated proxy routes, dashboard and ingestion drift also remain follow-up work.
+M13 is deployed with owner-authenticated gateway trace/metrics routes, persistent storage, workflow/model-attempt instrumentation and a dashboard. Existing run-event screenshots alone are not full M13 traces. Actual recorded-call replay and source-drift evidence are retained separately. Paired human-verdict drift and comprehensive workflow replay remain incomplete.
 
 M13 has internal authenticated POST /trace, GET /runs/{id}/trace and GET /metrics?user_id=... routes. Every trace read/write verifies the run owner against M2. Metrics verify the profile and restrict rows to the supplied owner; M1 must derive this identity from the authenticated session before exposing it. Direct browser access to this internal API is not an intended user flow.
 
@@ -19,3 +19,12 @@ RecordedService implements the normal service-call interface using a single owne
 `python -m services.agentops.replay --trace outputs/trace.jsonl --calls outputs/calls.json --tool kb --out outputs/replay.json`
 
 Each calls.json entry has method, path, body and params. Record input has the same four keys. Trace JSONL uses TraceRecord. The CLI replays recorded service calls, not an entire agent run or model computation; full orchestrator replay is still pending. Synthetic tests cover invalid scorer JSON, timeout, empty-source and poisoned-text recordings; an actual live trace/replay demonstration is still required. No human scoring labels are needed for this work.
+
+
+## Validate supervisor replay
+
+`python -m jobs.replay_validate --bundle outputs/private-replay-bundle.json --out outputs/private-replay-result.json` executes the actual Validate supervisor against recorded KB, validator and verdict responses and a strictly scoped in-memory state/event store. It constructs no network/model client and disables Redis. It verifies ownership, unique step IDs, redaction, exact dependency requests, complete consumption and expected status/result/error. A mismatched request cannot be accepted merely because the workflow catches it and enters FAILED. The CLI requires the captured source commit and clean implementation files.
+
+The JSON bundle contains `source_commit`, the fresh QUEUED `initial` RunSnapshot, `records` as TraceRecord objects, `expected` with explicit status/result/error, and the recorded `token_budget`/`hard_token_limit`. Keep it under ignored outputs: profiles, source excerpts and model replies are private data. Never put cookies, tokens or provider headers in the bundle. The output includes the replayed result and must also remain private unless reviewed for publication. Choose a new output filename; previous results are not overwritten.
+
+This covers a single uncached, uninterrupted Validate execution. Recorded dependencies (including M11) are substituted, so matching a verdict does not revalidate scorer semantics or independently rerun the verdict engine. Cached traces, Discover and approval/clarification continuations are rejected or excluded. Five fixture tests exercise success, timeout, empty source, malformed scorer output, mismatched/redacted data and owner/continuation rejection; live clients are blocked during replay. These are reproducibility tests, not new live model acceptance evidence.

@@ -101,3 +101,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 2026-12-04: Nofal: AI-assisted own-image M10t packaging. Actual offline two-step CUDA container smoke and critical-vulnerability scan completed; hosted CPU variant separately passed dataset preflight and scan. Full native two-epoch model unchanged, known score-level gaps and release block retained.
 
 2026-12-04: Nofal: AI-assisted migration to a pinned Jenkins container with zero executors and a native Windows agent. Actual managed-credential smoke and 16-module preview 9 passed. Anonymous access is closed; private account and Kubernetes credentials remain outside Git. Preview does not establish main-release publication or deployment.
+
+2026-12-04: Aoun: AI-assisted offline Validate supervisor replay with recorded dependencies, an in-memory state/event store and fail-closed owner/source/request checks. Fixture success/failure comparisons and blocked live clients were tested. Cached/Discover/multi-action replay and live acceptance remain explicitly outside this change.
