@@ -76,6 +76,42 @@ def verify_image(image: str, sha: str) -> dict[str, str]:
     return {"image": image, "local_image_id": info["Id"], "source_sha": sha}
 
 
+def scan_training_image(image: str, sha: str) -> None:
+    verify_image(image, sha)
+    checked(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--cap-drop=ALL",
+            "--security-opt=no-new-privileges",
+            "--memory=1536m",
+            "--cpus=1",
+            "-v",
+            "/var/run/docker.sock:/var/run/docker.sock:ro",
+            "-v",
+            "scd-trivy-cache:/root/.cache/",
+            "aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36",
+            "image",
+            "--scanners",
+            "vuln",
+            "--severity",
+            "CRITICAL",
+            "--exit-code",
+            "1",
+            "--timeout",
+            "15m",
+            "--db-repository",
+            "ghcr.io/aquasecurity/trivy-db:2",
+            "--db-repository",
+            "public.ecr.aws/aquasecurity/trivy-db:2",
+            "--db-repository",
+            "mirror.gcr.io/aquasec/trivy-db:2",
+            image,
+        ]
+    )
+
+
 def build(value: dict[str, Any]) -> list[dict[str, str]]:
     validate_plan(value)
     result = []
@@ -95,6 +131,8 @@ def build(value: dict[str, Any]) -> list[dict[str, str]]:
                 ".",
             ]
         )
+        if module["name"] == "finetune":
+            scan_training_image(module["image"], value["sha"])
         result.append(verify_image(module["image"], value["sha"]))
     return result
 
