@@ -16,4 +16,8 @@ kubectl --context scd-idea-generator -n idea-validator logs job/model-eval-YOUR_
 
 Do not unsuspend automatic runs until the intended experiment is reviewed. The Jenkins nightly job separately runs real local models with a unique build-number output path, followed by the human-query retrieval baseline. Actual native Jenkins run 1 passed 283 tests, both local model regression checks and retrieval Recall@5=0.63333; its evidence is docs/evidence/jenkins/nightly-1.json. Its source is retained by the evidence/local-model-experiment-20261204 tag. The nightly job now tracks dev.
 
-Manual screenshots: open local Jenkins → scd-nightly → 1 and capture successful stages and the regression report keeping release_ready=false visible. For the cluster Job capture the actual Complete status, followed by its final model regression summary. A pending/running Job is not completion evidence.
+Manual screenshots: open local Jenkins â†’ scd-nightly â†’ 1 and capture successful stages and the regression report keeping release_ready=false visible. For the cluster Job capture the actual Complete status, followed by its final model regression summary. A pending/running Job is not completion evidence.
+
+## Actual cluster execution — 4 December 2026
+
+Job model-eval-20261204-4993c70 completed 1/1 in about 3 minutes 9 seconds using source image 4993c70cfa6e236c281ea23a0ce15c9a35c6a2f0. Both local model regressions matched their experimental baselines. A separate read-only Pod read the persisted evaluation report, and its public HTTPS attempt timed out. The temporary reader was then removed; the PVC and Job evidence remain. See docs/evidence/scoring/kubernetes-evaluation.json. The results still record release_ready=false.
