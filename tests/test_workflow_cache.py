@@ -105,6 +105,7 @@ def test_identical_inputs_reuse_retrieval_scores_and_verdict_with_new_run_identi
     }
     spend = next(e for e in events if e["kind"] == "spend")
     assert spend["data"]["tokens_in"] == 0 and spend["data"]["tokens_out"] == 0
+    assert spend["data"]["cost_usd"] == 0 and spend["data"]["cost_measured"]
     assert set(flow.cache.ttls) == {300, 600}
 
 

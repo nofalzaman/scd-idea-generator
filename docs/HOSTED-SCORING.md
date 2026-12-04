@@ -29,3 +29,7 @@ Gemini generation now receives the same JSON Schema via responseJsonSchema, incl
 ## Prompt scoring@v6 and completed comparison
 
 The current prompt keeps the same source text as Unicode rather than expanding multilingual excerpts into ASCII escapes. New benchmark identities prevent mixing cached v5/v6 results. The fresh v6 comparison completed all 60 rows through M5 (40 role responses), after resuming a local port-forward failure through a tools-only Kubernetes service proxy. Final structure/citation checks passed, but numeric human-label coverage remained zero; correct abstention was 41/47. Historical pre-calibration results and unchanged human labels remain intact.
+
+## Cost observation coverage
+
+A scoring reply retains the legacy numeric cost carrier for compatibility, but it is not a bill measurement unless cost_measured is explicitly true. Missing provider pricing, failures and Gemini draft/evaluation calls remain unmeasured. M9 returns a null aggregate when any role is unmeasured; workflow events and M13 traces preserve that absence. Only a no-call score-cache reuse marks the additional model charge as a measured zero. This does not estimate electricity, hardware or total operating cost. Gemini attempt traces carry their actual provider instead of being labelled Ollama. Prompts, scoring rules and reserved human labels are unchanged.
