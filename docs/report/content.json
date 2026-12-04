@@ -68,8 +68,8 @@
       "title": "Workflows and verdict rules",
       "paragraphs": [
         "Validate persists checkpoints, retrieves evidence and runs four scorer roles in parallel. Demand covers demand and pain; competition covers competition and differentiation; feasibility covers feasibility and learning; risk covers risk. Unsupported scores abstain. Clarification is requested when missing customer or effort information can affect the outcome. Budget reservations, approval decline, bounded retries and failure states prevent silent substitution with fixtures.",
-        "Discover implements bounded ideation and critique with at most three debate rounds. Its actual recorded search returned no verified candidates. This is an honest missing-evidence result, not successful ranked recommendation acceptance. What-if creates a new evaluation version, and history compares all six dimensions. The supplied challenge screenshot shows an unverified objection with no score reduction; the cache screenshot shows a retrieval hit alongside a scoring miss.",
-        "M11 evaluates four hard gates: sufficient independent evidence across platforms; effort within profile capacity; no identified legal or safety blocker; and no same-user/core-feature clone without sufficient differentiation. Unknown required facts abstain. Available effort equals hours per week times weeks times team size.",
+        "Discover implements bounded ideation and critique with at most three debate rounds. Its actual recorded search returned no verified candidates. This is an honest missing-evidence result, not successful ranked recommendation acceptance. M11 uses constrained optimization to minimize hypothetical upward score changes; it cannot repair missing evidence or legal blockers. Applying a concrete what-if creates a new evaluation version, and history compares all six dimensions. The supplied challenge screenshot shows an unverified objection with no score reduction; the cache screenshot shows a retrieval hit alongside a scoring miss.",
+        "M11 evaluates four hard gates: at least three independent sources across at least two platforms; effort within profile capacity; no identified legal or safety blocker; and no same-user/core-feature clone without a supported differentiation score of at least three. Unknown required facts abstain. Available effort equals hours per week times weeks times team size.",
         "Scores range from zero to five. Goal-specific weights sum to 100, and the weighted total is sum of weight times score divided by five. GO requires at least 70 and the first-five dimension floor of 1.5; PIVOT starts at 50 or a floor breach, and lower totals yield NO-GO. Overall confidence below 0.5 yields INSUFFICIENT EVIDENCE. BORDERLINE is a stability flag, not a fifth verdict. The documented portfolio worked example yields 70.5 and GO with a BORDERLINE flag.",
         "Portfolio weights are demand 15, competition 15, differentiation 15, feasibility 25, risk 10 and learning 20. Confidence is 0.7 times mean dimension confidence plus 0.3 times min(1, independent sources divided by five). Stability checks use twelve proportional weight perturbations of plus or minus 20 percent and two plus or minus one shifts of the least-confident score. Each accepted evidence-backed objection lowers its dimension by 0.5, capped at one total, and confidence by 0.1; original scores remain preserved."
       ],
@@ -107,7 +107,7 @@
       "paragraphs": [
         "The base, tuned and Gemini variants used the same 60 reserved inputs and unchanged human labels. This was a post-calibration comparison; original pre-calibration Gemini evidence is retained. Thirteen human labels are numeric and 47 are abstentions. Missing or invalid outputs remain in rate denominators.",
         "The tuned model improved final structural validity and numeric coverage but reduced correct abstention. For HR01 demand and pain, the human and base abstained because tool descriptions did not establish student pain. The tuned model assigned three and inferred recurring exercise-search pain from an OpenAI library listing. This is a concrete case where tuning did not improve the result.",
-        "MAE values use different valid-pair subsets and cannot be compared without coverage. Valid cited IDs establish attribution to existing cards, not semantic entailment. Mean latency is the observed role-call latency associated with each dimension. Billing and full operating cost were not measured, so cost remains unavailable rather than zero.",
+        "MAE values use different valid-pair subsets and cannot be compared without coverage. Valid cited IDs establish attribution to existing cards, not semantic entailment. Mean latency is the observed role-call latency associated with each dimension. Billing and full operating cost were not measured, so cost remains unavailable rather than zero. Raw local provider JSON parsed on 61 of 64 base attempts and 51 of 51 tuned attempts; final schema validation remains a separate check.",
         "FILL: both students independently label the separate VR01 to VR12 whole-idea cases, reconcile disagreements, and provide the completed packet. Before/after verdict confusion matrices, threshold and weight tuning, and the count of human NO-GO cases classified as GO cannot be claimed before those labels exist."
       ],
       "table": [
@@ -128,6 +128,12 @@
           "2 / 13",
           "8 / 13",
           "0 / 13"
+        ],
+        [
+          "Real cited ID share on valid rows",
+          "100%",
+          "100%",
+          "100%"
         ],
         [
           "MAE on valid pairs",
