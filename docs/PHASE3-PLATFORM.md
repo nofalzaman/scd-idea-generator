@@ -114,3 +114,20 @@ Six changed modules (UI, AgenticOps, orchestrator, validators, scorer and tools)
 Actual API checks used disposable synthetic transport records without generating model responses. Empty-evidence scoring retained `cost_usd: null` and `cost_measured: false` with zero attempts. POST and persisted GET preserved nested spaces/newlines, an identical retry retained its timestamp, a whitespace-only mutation returned 409, a structured synthetic key was redacted, and a different owner received 404. The queued diagnostic was cancelled and its session logged out. These checks establish transport behavior rather than model quality.
 
 The actual served production UI bundle includes the unmeasured-cost and measured-increment labels and excludes the historical false-zero spend label. UI components separately test partial measurement and cache semantics. Preview: http://127.0.0.1:18092/. No provider price or billed cost is inferred from a local call, absent price data, or a default numeric zero. Historical screenshot values of $0 remain historical and are not billing measurements.
+
+## Actual cached native Validate capture and replay — 5 December 2026
+
+Nofal ran the committed native supervisor against the real project-cluster store, KB and verdict services with a disposable diagnostic account and process-memory cache. The 1000-hour diagnostic intentionally exceeded 240 available hours, made zero model-generation/hosted calls and returned NO-GO. The cold run recorded four cache operations, zero hits, one KB call and one verdict call. The warm run recorded two retrieval/verdict hits and zero KB, validator or verdict calls. Both bundles exactly matched expected outcomes offline with HTTP/socket/Redis constructors blocked and then passed the source-checked replay CLI. Session logout completed. Public proof contains hashes and counts only: `docs/evidence/agentops/live-cached-validate-replay.json`.
+
+This is a native cached workflow diagnostic, not gateway throughput, production Redis expiry, a scoring-quality pass or final release. Scoring-cache transport paths are separately covered by fixtures; no live scoring-cache acceptance is inferred.
+
+To reproduce from the captured implementation commit, first open four project-only loopback tunnels, each in its own terminal:
+
+```powershell
+kubectl --context scd-idea-generator -n idea-validator port-forward service/store 18221:8000 --address 127.0.0.1
+kubectl --context scd-idea-generator -n idea-validator port-forward service/kb 18222:8000 --address 127.0.0.1
+kubectl --context scd-idea-generator -n idea-validator port-forward service/verdict 18223:8000 --address 127.0.0.1
+kubectl --context scd-idea-generator -n idea-validator port-forward service/validators 18224:8000 --address 127.0.0.1
+```
+
+Run `python -m scripts.cache_replay_probe --out outputs/cache-NEW` from the project root with clean implementation files. The command refuses an existing output directory or a destination outside ignored outputs, checks the expected service modules, reads only the project service token in memory, creates a synthetic account/profile and logs out. Private bundles contain profile/source data; do not commit them. Run `python -m jobs.replay_validate --bundle outputs/cache-NEW/cold-bundle.json --out outputs/cache-NEW/cold-cli.json`, and similarly for warm. Keep the exact captured source commit checked out. Original observations are never overwritten. Close only these four diagnostic tunnels afterward; keep the UI preview connection.
