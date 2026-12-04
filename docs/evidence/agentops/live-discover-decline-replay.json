@@ -1,0 +1,22 @@
+{
+  "source_commit": "055f5a68701ec8257c42d3f60b9eae5af42e2849",
+  "status": "DECLINED",
+  "matches_expected": true,
+  "actions_replayed": 2,
+  "children_created": 0,
+  "forbidden_dependency_calls": 0,
+  "dependency_calls": {
+    "kb": 1,
+    "validators": 0,
+    "verdict": 0,
+    "ideation": 0
+  },
+  "hosted_calls": 0,
+  "live_clients_blocked_during_replay": true,
+  "session_logged_out": true,
+  "bundle_sha256": "0dcc05786a154ad3fab539559986b17f2066de28480a4fc79f5341bfba7d0103",
+  "scope": "Native Discover parent with real cluster store/KB and diagnostic allowance decline; ideation/scoring/verdict clients blocked, no positive Discover or child-model acceptance",
+  "cli_replay_verified": true,
+  "cli_result_sha256": "11e03024276d0d15f987b1d16829a8d38e2d513dbffca8bdaa70a4736e5e80bd",
+  "child_graph_evidence": "Transport fixtures only; actual capture exercises parent approval decline without children"
+}
