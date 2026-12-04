@@ -14,6 +14,7 @@ from pydantic import TypeAdapter
 
 from jobs.replay_validate import ReplayAction, ReplayStore
 from services.agentops.records import TraceRecord, scrub
+from services.agentops.replay import same_json
 from services.orchestrator.discover import DiscoverWorkflow
 from services.orchestrator.real import ValidateWorkflow
 from shared.application import TERMINAL, ApprovalInput, ClarificationInput, RunCreate, RunSnapshot, RunUpdate
@@ -168,12 +169,15 @@ class DiscoveryService:
             self.mismatch = True
             raise ValueError("Unrecorded Discover dependency call; live fallback forbidden")
         row = self.records[self.position]
-        if row.run_id != self.store.active or row.input != {
-            "method": method,
-            "path": path,
-            "body": body,
-            "params": params,
-        }:
+        if row.run_id != self.store.active or not same_json(
+            row.input,
+            {
+                "method": method,
+                "path": path,
+                "body": body,
+                "params": params,
+            },
+        ):
             self.mismatch = True
             raise ValueError("Mismatched dependency request or active run")
         self.position += 1
@@ -270,7 +274,7 @@ def replay_discover(
         raise ValueError("Expected parent and every child need explicit terminal outcome fields")
     return {
         "scope": "Actual Discover/Validate supervisors with recorded dependencies and in-memory run graph",
-        "matches_expected": actual == expected,
+        "matches_expected": same_json(actual, expected),
         "actual": actual,
         "dependency_calls": {name: service.position for name, service in services.items()},
         "actions_replayed": len(actions) if actions is not None else 1,
