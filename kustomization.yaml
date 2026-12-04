@@ -17,6 +17,7 @@ resources:
 - k8s/agentops.yaml
 - k8s/hosted-scoring.yaml
 - k8s/drift.yaml
+- k8s/evaluation.yaml
 configMapGenerator:
 - name: verdict-config
   files:
