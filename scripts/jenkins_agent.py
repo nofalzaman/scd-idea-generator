@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -48,25 +49,65 @@ def agent_secret(xml: str) -> str:
     return arguments[0]
 
 
+def existing_agent(root: Path) -> int | None:
+    pid_file = root / "agent.pid"
+    if not pid_file.exists():
+        return None
+    pid = int(pid_file.read_text(encoding="ascii"))
+    jar = str(root / "agent.jar").replace("'", "''")
+    code = (
+        f"$ErrorActionPreference='Stop'; $p=Get-CimInstance Win32_Process -Filter 'ProcessId={pid}'; "
+        f"if ($p -and $p.CommandLine.IndexOf('{jar}',[StringComparison]::OrdinalIgnoreCase) -ge 0) "
+        "{ 'True' } else { 'False' }"
+    )
+    active = (
+        subprocess.check_output(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", code],
+            text=True,
+            stderr=subprocess.PIPE,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        ).strip()
+        == "True"
+    )
+    if active:
+        return pid
+    pid_file.unlink()
+    return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--runtime", type=Path, required=True)
     parser.add_argument("--agent-root", type=Path, required=True)
+    parser.add_argument("--account-file", type=Path)
+    parser.add_argument("--java", type=Path)
     args = parser.parse_args()
     if os.name != "nt":
-        raise ValueError("The platform agent must run on Nofalâ€™s Windows laptop")
+        raise ValueError("The platform agent must run on NofalÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Windows laptop")
     root = args.agent_root.resolve()
     if not root.is_relative_to((Path.home() / "Documents/Codex").resolve()):
         raise ValueError("Agent directory must stay inside the Codex workspace")
     root.mkdir(parents=True, exist_ok=True)
     pid_file = root / "agent.pid"
-    if pid_file.exists():
-        raise ValueError("An agent PID is already recorded; verify its state before restarting")
+    active = existing_agent(root)
+    if active is not None:
+        print(json.dumps({"node": NODE, "pid": active, "already_running": True}))
+        return
     runtime = args.runtime.resolve()
-    account = json.loads((runtime / "home/local-account.json").read_text(encoding="utf-8"))
-    java = list((runtime / "jre").glob("*/bin/java.exe"))
-    if len(java) != 1:
-        raise ValueError("One verified portable Java runtime required")
+    account_file = args.account_file or runtime / "home/local-account.json"
+    account = json.loads(account_file.read_text(encoding="utf-8"))
+    portable = list((runtime / "jre").glob("*/bin/java.exe"))
+    java = args.java or (portable[0] if len(portable) == 1 else shutil.which("java"))
+    if not java or not Path(java).is_file():
+        raise ValueError("Java 21 or the verified portable runtime is required")
+    version = subprocess.check_output(
+        [str(java), "-version"],
+        stderr=subprocess.STDOUT,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+        text=True,
+    )
+    if not re.search(r'version "21[.]', version):
+        raise ValueError("Use Java 21 for the pinned Jenkins controller")
     with httpx.Client(
         base_url=BASE, auth=(account["username"], account["password"]), trust_env=False, timeout=30
     ) as c:
@@ -80,7 +121,7 @@ def main() -> None:
     secret_file = root / "agent-secret"
     secret_file.write_text(secret, encoding="ascii")
     args_list = [
-        str(java[0]),
+        str(java),
         "-Xms64m",
         "-Xmx512m",
         "-jar",

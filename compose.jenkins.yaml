@@ -11,6 +11,7 @@ services:
       SCD_AGENT_ROOT: ${SCD_AGENT_ROOT:?Set the project-owned Windows agent path}
     volumes:
       - ${SCD_JENKINS_HOME:?Set the private controller data path}:/var/jenkins_home
+      - ./infra/jenkins/security.groovy:/var/jenkins_home/init.groovy.d/00-security.groovy:ro
       - ./infra/jenkins/controller-agent.groovy:/var/jenkins_home/init.groovy.d/02-controller-agent.groovy:ro
     security_opt:
       - no-new-privileges:true
