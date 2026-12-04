@@ -26,8 +26,19 @@ def clean_environment(source: dict[str, str]) -> dict[str, str]:
         "DOCKER_AUTH_CONFIG",
         "GIT_ASKPASS",
         "SSH_ASKPASS",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "SSH_AUTH_SOCK",
+        "KUBECONFIG",
     }
-    return {k: v for k, v in source.items() if not k.startswith("GIT_CONFIG_") and k not in private}
+    return {
+        k: v
+        for k, v in source.items()
+        if not k.startswith("GIT_CONFIG_")
+        and k not in private
+        and not k.endswith(("_TOKEN", "_API_KEY", "_SECRET", "_PASSWORD"))
+    }
 
 
 def agent_secret(xml: str) -> str:
@@ -43,7 +54,7 @@ def main() -> None:
     parser.add_argument("--agent-root", type=Path, required=True)
     args = parser.parse_args()
     if os.name != "nt":
-        raise ValueError("The platform agent must run on Nofal’s Windows laptop")
+        raise ValueError("The platform agent must run on Nofalâ€™s Windows laptop")
     root = args.agent_root.resolve()
     if not root.is_relative_to((Path.home() / "Documents/Codex").resolve()):
         raise ValueError("Agent directory must stay inside the Codex workspace")
