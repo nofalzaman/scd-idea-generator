@@ -57,3 +57,21 @@ The MAEs use different valid-pair subsets and must not be compared without cover
 Tuning improved structural validity and numeric coverage but reduced abstention correctness. For HR01-demand_pain, the human and base abstained because library descriptions did not establish student pain; the tuned model assigned 3 and inferred recurring exercise-search pain from an OpenAI library listing. This is a concrete non-improvement case. The deployment smoke also returned learning confidence 0.8 despite the prompt's caution about indirect evidence: confidence calibration and semantic support remain limitations. **Do not promote this experiment as release-ready.**
 
 The isolated Kubernetes M10 container returned actual tuned-model scores with the recorded model digest and no Gemini fallback. Its external HTTPS attempt timed out. This verifies serving and isolation, not answer quality. See docs/evidence/scoring/local-lora for training, import, model comparison, non-improvement and container evidence.
+
+
+## Offline M10t module image
+
+`jobs/finetune/Dockerfile` packages the trainer separately from M10 serving. Its default is CUDA Torch 2.11.0+cu128. It includes the frozen training/validation files and reserved-input audit file, but no model weights, API credentials or previous outputs. Mount only the verified `data/models` directory read-only and a new training output directory writable. Network access is unnecessary and must remain disabled.
+
+```powershell
+$sha = git rev-parse HEAD
+docker build -f jobs/finetune/Dockerfile --build-arg VCS_REF=$sha -t scd/finetune:$sha .
+docker run --rm --network none --read-only --tmpfs /tmp scd/finetune:$sha --experimental-allow-coverage-gaps --preflight-only --out /tmp/check
+docker run --rm --gpus all --network none --read-only --tmpfs /tmp --mount "type=bind,source=$((Resolve-Path data/models).Path),target=/app/data/models,readonly" --mount "type=bind,source=$((Resolve-Path outputs/finetune-container-smoke).Path),target=/data/training" scd/finetune:$sha --experimental-allow-coverage-gaps --max-steps 2 --out /data/training/run
+```
+
+Create the smoke output parent first; the run directory must not already exist. The two-step smoke verifies container/GPU execution only. It must never replace the completed native two-epoch experiment or its comparison results. The coverage override is explicit because the draft labels lack required score-level diversity; release readiness stays false. A default training run without that override rejects these gaps.
+
+Hosted Actions uses a CPU Torch build of the same Dockerfile for offline dataset validation and vulnerability scanning. It cannot demonstrate GPU training. Laptop delivery builds the default CUDA artifact and scans that exact SHA-labelled image before any registry publication, failing on critical vulnerabilities or scanner failure.
+
+Actual CUDA image smoke on source `713db90fcfc9181783e9509782e489f5095e5ac2` completed two steps offline in **135.53 seconds**, peaking at **6,551,944,192 GPU bytes**. The exact 11,777,999,432-byte artifact passed Trivy 0.77.0 with **zero CRITICAL findings**; this does not claim that lower severities or every security risk are absent. Source, image identity, packages and console hashes are in `docs/evidence/scoring/finetune-container.json`. The smoke remains experimental and release_ready=false.
