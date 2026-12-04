@@ -94,3 +94,17 @@ def test_checkout_normalization_changes_only_line_endings(tmp_path):
     path.write_bytes(b"body { color: blue; }\r\n")
     with pytest.raises(ValueError, match="semantic source change"):
         normalize(path, expected)
+
+
+def test_cuda_training_image_is_scanned_as_the_exact_local_artifact(monkeypatch):
+    from scripts import delivery
+
+    checked = []
+    verified = []
+    monkeypatch.setattr(delivery, "verify_image", lambda image, sha: verified.append((image, sha)))
+    monkeypatch.setattr(delivery, "checked", lambda args: checked.append(args))
+    delivery.scan_training_image("fixture/finetune:" + "a" * 40, "a" * 40)
+    assert verified == [("fixture/finetune:" + "a" * 40, "a" * 40)]
+    assert checked[0][-1] == "fixture/finetune:" + "a" * 40
+    assert "CRITICAL" in checked[0] and "--exit-code" in checked[0]
+    assert any("@sha256:" in arg for arg in checked[0])

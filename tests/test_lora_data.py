@@ -32,3 +32,13 @@ def test_assistant_mask_and_overlength_are_checked_without_truncation():
     assert assistant_tokens(Tokenizer(), chat, 4)["labels"] == [-100, -100, 3, 4]
     with pytest.raises(ValueError, match="no truncation"):
         assistant_tokens(Tokenizer(), chat, 3)
+
+
+def test_training_container_requires_a_real_source_identity(monkeypatch):
+    from training.train_lora import source_commit
+
+    monkeypatch.setenv("SOURCE_COMMIT", "a" * 40)
+    assert source_commit() == "a" * 40
+    monkeypatch.setenv("SOURCE_COMMIT", "main")
+    with pytest.raises(ValueError, match="full source commit"):
+        source_commit()
