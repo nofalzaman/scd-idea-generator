@@ -18,7 +18,7 @@ RecordedService implements the normal service-call interface using a single owne
 
 `python -m services.agentops.replay --trace outputs/trace.jsonl --calls outputs/calls.json --tool kb --out outputs/replay.json`
 
-Each calls.json entry has method, path, body and params. Record input has the same four keys. Trace JSONL uses TraceRecord. The CLI replays recorded service calls, not an entire agent run or model computation; full orchestrator replay is still pending. Synthetic tests cover invalid scorer JSON, timeout, empty-source and poisoned-text recordings; an actual live trace/replay demonstration is still required. No human scoring labels are needed for this work.
+Each calls.json entry has method, path, body and params. Record input has the same four keys. Trace JSONL uses TraceRecord. The CLI replays recorded service calls, not an entire agent run or model computation; supervisor replay uses the separate bundle CLIs below. Synthetic tests cover invalid scorer JSON, timeout, empty-source and poisoned-text recordings; actual native captures are documented in the retained evidence summaries. No human scoring labels are needed for this work.
 
 
 ## Validate supervisor replay
@@ -27,7 +27,7 @@ Each calls.json entry has method, path, body and params. Record input has the sa
 
 The JSON bundle contains `source_commit`, the fresh QUEUED `initial` RunSnapshot, `records` as TraceRecord objects, `expected` with explicit status/result/error, and the recorded `token_budget`/`hard_token_limit`. Keep it under ignored outputs: profiles, source excerpts and model replies are private data. Never put cookies, tokens or provider headers in the bundle. The output includes the replayed result and must also remain private unless reviewed for publication. Choose a new output filename; previous results are not overwritten.
 
-This covers uncached Validate execution, including bounded recorded clarification and approval continuations when their actions are supplied. Recorded dependencies (including M11) are substituted, so matching a verdict does not revalidate scorer semantics or independently rerun the verdict engine. Recorded cache activity is supported when a complete cache recording accompanies the bundle; Discover and what-if/challenge entry points remain excluded. Five fixture tests exercise success, timeout, empty source, malformed scorer output, mismatched/redacted data and owner/continuation rejection; live clients are blocked during replay. These are reproducibility tests, not new live model acceptance evidence.
+This covers uncached Validate execution, including bounded recorded clarification and approval continuations when their actions are supplied. Recorded dependencies (including M11) are substituted, so matching a verdict does not revalidate scorer semantics or independently rerun the verdict engine. Recorded cache activity is supported when a complete cache recording accompanies the bundle; Discover graphs are supported separately below; what-if/challenge entry points remain excluded. Five fixture tests exercise success, timeout, empty source, malformed scorer output, mismatched/redacted data and owner/continuation rejection; live clients are blocked during replay. These are reproducibility tests, not new live model acceptance evidence.
 
 
 ## Recorded decisions and exact trace text
@@ -50,3 +50,21 @@ Recordings are limited to eight identity observations and one hundred operations
 Complete original service responses are necessary for exact cold-cache writes. Ordinary M13 validator parent records omit provider `call_history`; they may be insufficient even if child traces exist. Do not reconstruct or fill missing fields merely to make replay pass. A fresh private recorder must retain the actual original result within the size/privacy limits, or that run cannot establish exact cached replay. Existing incomplete recordings correctly fail.
 
 Fixture tests cover warm, cold and failed cache paths, blocked HTTP/socket/Redis construction, changed keys/values/TTL/identity, extra/missing operations, owner mismatch, text preservation and credential/non-finite rejection. These are protocol and reproducibility tests, not model quality or live cache acceptance evidence.
+
+
+## Discover parent and child replay
+
+`python -m jobs.replay_discover --bundle outputs/private-discover-bundle.json --out outputs/private-discover-result.json` executes the actual Discover supervisor and its child Validate supervisors without constructing live clients or cache. It substitutes recorded dependency responses and uses a bounded in-memory M2 run graph. It does not rerun scorer semantics or the verdict service implementation.
+
+The private bundle contains the captured `source_commit`, fresh QUEUED Discover `initial`, `children` (up to three original QUEUED snapshots returned by the first child creation requests), ordered dependency-only `records` as TraceRecord objects, explicit `token_budget` and `hard_token_limit`, and `expected`. Expected has `parent` and `children` (keyed by every created child run ID); each outcome contains exactly `status`, `result`, `discovery` and `error`. Optional `actions` use the same recorded aware times/responses as Validate replay, with one initial execution and at most seven continuations. The offline clocks are substituted for both supervisors. Do not edit recorded times to force an approval or expiry.
+
+Each tool observation retains its actual parent/child run ID and owner. Order the dependency rows as they were observed; do not merge trace pages by local step number across different runs. The replay accepts only complete, credential-free kb/ideation/validators/verdict tool-call rows, with unique (run, step) pairs. The active run must match each dependency call, and the exact method/path/body/params must match. Every recorded call and child snapshot must be consumed; caught workflow failures cannot hide a mismatch.
+
+The run graph validates owned profile/request identity, idempotent child creation, expected state updates, child verdict/scoring snapshot identity and terminal candidate references. A declined child can remain listed as a hypothesis with its actual declined status and no verdict, matching the application contract. This never creates a GO for that child. No authentication routes, database or live HTTP fallback exist in the replay store.
+
+Fresh capture is required: retain the original initial snapshots and all necessary dependency responses when the run executes. Ordinary existing M13 pages may omit the initial Discover KB response or child creation snapshots. Do not fabricate them or rewind an old terminal snapshot and claim it was observed QUEUED. Raw bundles include private profile/source/model data and remain under ignored outputs. The CLI requires the exact clean source commit, a new output file and a bundle no larger than 10 MiB; at most 100 dependency calls are accepted.
+
+Fixtures cover an empty shortlist, complete one/two-child graphs, parent approval decline/expiry, child clarification and decline, timeouts, malformed replies and poisoned attribution, with HTTP/socket/Redis construction blocked. These prove state-machine reproducibility, not model quality, byte-exact event timing or production scheduling. Discover cache, M2 transport/database failures and what-if/challenge entry-point replay remain excluded.
+
+
+Replay request, cache-write and terminal-outcome comparisons use canonical JSON rather than Python dictionary equality. Object key order is ignored, but numeric representation, booleans, list order and nested string whitespace are preserved: a recorded true cannot match 1. This is JSON-value matching, not a claim about byte-identical HTTP encoding. Non-finite/non-JSON values cannot establish a match.
