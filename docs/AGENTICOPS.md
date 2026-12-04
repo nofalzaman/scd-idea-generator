@@ -68,3 +68,14 @@ Fixtures cover an empty shortlist, complete one/two-child graphs, parent approva
 
 
 Replay request, cache-write and terminal-outcome comparisons use canonical JSON rather than Python dictionary equality. Object key order is ignored, but numeric representation, booleans, list order and nested string whitespace are preserved: a recorded true cannot match 1. This is JSON-value matching, not a claim about byte-identical HTTP encoding. Non-finite/non-JSON values cannot establish a match.
+
+
+## Challenge and what-if revision replay
+
+`python -m jobs.replay_revision --bundle outputs/private-revision-bundle.json --out outputs/private-revision-result.json` executes the actual Challenge or Validate supervisor for a fresh, already-created revision. The bundle contains `source_commit`, `initial` (the original QUEUED revision snapshot), `base` (the owned completed Validate snapshot), `base_evaluation` (its original ScoredEvaluation, required for a challenge; null is allowed for what-if), dependency-only `records`, `expected`, explicit token budgets and optional recorded `actions`.
+
+Expected contains exactly status, result, error and evaluation, including null when no new scoring snapshot was saved. Replay compares the complete new snapshot, including challenge status, original scores and accepted objections. The base snapshot is immutable. Owner/idea identity, later version, base verdict/scoring identity, unchanged challenge profile/idea and known cited evidence are checked. What-if intentionally permits a revised idea and current saved profile. A later version need not be adjacent: other saved versions may exist. This consumes a captured revision; it does not recreate M2 version allocation or test request idempotency.
+
+Fresh captures must preserve the original initial revision and base scoring data; do not rewind terminal runs, invent missing data, or substitute a redacted model result. Complete critic and verdict replies are needed even where normal trace collectors omit them. At most 100 complete owned tool-call rows and eight execution/decision actions are accepted. The CLI requires the exact clean source commit, a new output path and a bundle under 10 MiB. Keep private profiles, source excerpts, model replies and output snapshots under ignored outputs; no credentials belong in a bundle.
+
+Fixtures cover accepted, defended, unverified, malformed and timed-out critic results; approval, decline and expiry; what-if; changed owners, base/version/profile/evidence; incomplete/extra calls and structured secrets. HTTP/socket/Redis construction is blocked in replay tests. These are state-machine reproducibility checks, not an actual local revision capture or semantic model validation. Live revision capture, cache/TTL expiry, M2 creation/database failures and production scheduling remain outside this evidence.
