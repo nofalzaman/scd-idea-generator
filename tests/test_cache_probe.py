@@ -4,10 +4,10 @@ import sys
 
 import pytest
 
-from scripts import cache_replay_probe, discover_replay_probe
+from scripts import cache_replay_probe, discover_replay_probe, revision_replay_probe
 
 
-@pytest.mark.parametrize("probe", [cache_replay_probe, discover_replay_probe])
+@pytest.mark.parametrize("probe", [cache_replay_probe, discover_replay_probe, revision_replay_probe])
 def test_probe_refuses_non_output_destination_before_external_commands(tmp_path, monkeypatch, probe):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/cache_replay_probe.py"))
@@ -22,7 +22,7 @@ def test_probe_refuses_non_output_destination_before_external_commands(tmp_path,
         probe.main()
 
 
-@pytest.mark.parametrize("probe", [cache_replay_probe, discover_replay_probe])
+@pytest.mark.parametrize("probe", [cache_replay_probe, discover_replay_probe, revision_replay_probe])
 def test_probe_refuses_existing_output_before_reading_secret(tmp_path, monkeypatch, probe):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/cache_replay_probe.py"))
