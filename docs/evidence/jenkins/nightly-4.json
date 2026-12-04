@@ -1,0 +1,52 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "artifacts": [
+    {
+      "relativePath": "outputs/nightly/4/base/report.json"
+    },
+    {
+      "relativePath": "outputs/nightly/4/base-regression.json"
+    },
+    {
+      "relativePath": "outputs/nightly/4/tuned/report.json"
+    },
+    {
+      "relativePath": "outputs/nightly/4/tuned-regression.json"
+    },
+    {
+      "relativePath": "outputs/nightly/retrieval.json"
+    },
+    {
+      "relativePath": "outputs/nightly/tests.xml"
+    }
+  ],
+  "building": false,
+  "duration": 375911,
+  "number": 4,
+  "result": "SUCCESS",
+  "url": "http://127.0.0.1:18080/job/scd-nightly/4/",
+  "source_commit": "d3e3712fcc7390434959defb2105bb6404eebff7",
+  "console_sha256": "fcd244df2b0417348c70e6cfbcd7be1842ea913af347a282999c274714307831",
+  "scope": "Actual feature-branch diagnostic retry with 325 tests, frozen model regressions and human retrieval baseline; not final release or model-quality acceptance",
+  "tests": {
+    "tests": 325,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "future_job_branch": "dev",
+  "ignored_historical_artifact_count": 4,
+  "retrieval": {
+    "artifact_sha256": "e2d5802e5ef64711c21070c9f345a53b1e8270c990301a7fb3249b36df660280",
+    "regression_pass": true,
+    "metrics": {
+      "recall_at_3": 0.525,
+      "recall_at_5": 0.6333333333333333,
+      "mrr": 0.6766666666666666,
+      "ndcg_at_5": 0.5996751459513202,
+      "covered": 0.8,
+      "latency_p50_seconds": 0.7984222499944735,
+      "latency_p95_seconds": 0.8595116299984511
+    }
+  }
+}
