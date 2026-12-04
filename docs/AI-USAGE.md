@@ -113,3 +113,6 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 
 
 2026-12-05: Nofal: AI-assisted bounded native cache capture against the existing project-cluster store/KB/verdict services, using process-memory cache and a diagnostic over-capacity estimate. Actual cold/warm recordings reproduced exact outcomes with live clients blocked and passed the source-checked CLI. No generation/hosted call occurred; session logout completed. Public proof contains counts and hashes, while raw bundles remain private. Aoun integrated this evidence into the report; no Redis-expiry, live scoring-cache or model-quality acceptance is claimed.
+
+
+2026-12-05: Aoun: AI-assisted offline Discover parent/child replay. Actual supervisors execute against recorded dependency responses and an owner-scoped in-memory run graph, including bounded recorded decisions and idempotent child creation. Fixture child verdicts are explicitly transport fixtures. Missing initial snapshots or dependency observations are rejected rather than reconstructed as claimed measurements; no human label or release decision changed.
