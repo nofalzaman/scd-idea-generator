@@ -1,0 +1,38 @@
+{
+  "nofal": {
+    "source_filename": "nofal review.docx",
+    "source_sha256": "e07fd1949422d5e254e9c548a4fc0bb0d4bf90f2c9993166de6cadaa71df5b36",
+    "formatted_filename": "nofal-review.docx",
+    "formatted_sha256": "400cf733834d78f2258d55d7a2bf1763beb9414f6a1a61fa257525bc92ee38f2",
+    "written_text_preserved": true,
+    "formatted_repository_path": "docs/evidence/verdict-reviews/exploratory-20261205/nofal-review.docx"
+  },
+  "reconciled": {
+    "source_filename": "Final_Review_Verdicts_VR01-VR12.docx",
+    "source_sha256": "f1f55dd90b46c2201ae77231dee3f45e2d163ee9ab977ac648425cf8d4063a50",
+    "formatted_filename": "reconciled-review.docx",
+    "formatted_sha256": "0402263ece4d8f1c0e5f34b68d330dbec6233dc4e40abee89dff481d997a4b47",
+    "written_text_preserved": true,
+    "formatted_repository_path": "docs/evidence/verdict-reviews/exploratory-20261205/reconciled-review.docx"
+  },
+  "aoun": {
+    "source_filename": "Aoun review.docx",
+    "source_sha256": "240d64e28c277b11bec87a49b8e5b192aa99b37464b86dcbd1a2122d2fdd66e6",
+    "formatted_filename": "aoun-review.docx",
+    "formatted_sha256": "609d9510c158531aeb92a7d94c4a22cc9dc2c76bc682dc95141627e6457a2231",
+    "written_text_preserved": true,
+    "formatted_repository_path": "docs/evidence/verdict-reviews/exploratory-20261205/aoun-review.docx"
+  },
+  "scope": "Exploratory reviews only, explicitly confirmed by user 5 December 2026; not official M11 ground truth or release acceptance",
+  "limitations": [
+    "Review definitions permit GO with two comparison subjects, unlike official M11",
+    "Review documents state excerpts only; supplied profile context not consistently recognised",
+    "Human process is student-declared, not verified by importer",
+    "Original body text preserved, including differing judgments and assumptions"
+  ],
+  "frozen_packet_sha256": "139727aad8e089822c84017acb37dcbad7c23638c61661a0486853e305de1955",
+  "source_mapping": {
+    "Review A": "Nofal",
+    "Review B": "Aoun"
+  }
+}

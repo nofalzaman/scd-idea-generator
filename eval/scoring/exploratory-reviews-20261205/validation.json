@@ -1,0 +1,19 @@
+{
+  "cases": 12,
+  "aoun_labels": 12,
+  "nofal_labels": 12,
+  "reconciled": 12,
+  "ready": true,
+  "reconciled_class_counts": {
+    "GO": 2,
+    "PIVOT": 1,
+    "NO-GO": 5,
+    "INSUFFICIENT_EVIDENCE": 4
+  },
+  "missing_verdict_classes": [],
+  "class_coverage_complete": true,
+  "scope": "Review completeness and class coverage; not a scoring-quality or release pass",
+  "evaluation_scope": "Exploratory labels only; owner confirmed alternative criteria",
+  "official_rubric_aligned": false,
+  "release_ready": false
+}
