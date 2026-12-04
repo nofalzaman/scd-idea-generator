@@ -1,0 +1,18 @@
+{
+  "http_status": 200,
+  "fastapi": "0.165.0",
+  "opentelemetry_api": "1.45.2",
+  "pip_check": true,
+  "source_commit": "c0aff682e8c38a0c143351ea212c20dbae06ad3f",
+  "image": "scd/gateway:c0aff682e8c38a0c143351ea212c20dbae06ad3f",
+  "image_id": "sha256:6f4c4ee22b96822f39490710f3d3a964e689aac07afa678047b4541f19f8cc6f",
+  "build_console_sha256": "8889d631c22a62dfb2cd33ad896a6cc3dedac038d15f95036eeab17412fd81eb",
+  "network": "none",
+  "scope": "Fresh gateway image dependency compatibility smoke using an explicit minimal FastAPI transport fixture; not a deployed release",
+  "failed_ci_run": "https://github.com/nofalzaman/scd-idea-generator/actions/runs/47416398111",
+  "failed_ci_tests": {
+    "failed": 90,
+    "passed": 238
+  },
+  "cause": "FastAPI 0.165.0 invokes positional logging API incompatible with newly resolved opentelemetry-api 1.46.0"
+}
