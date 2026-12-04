@@ -77,3 +77,12 @@ Cache hit:
 4. Re-enter the exact same fields in normal Validate and submit within five minutes. The 1000-hour hard gate can avoid model scoring; no positive verdict is implied.
 5. Scroll to Run activity above the verdict. Capture a row literally saying retrieval cache hit or verdict cache hit, with the cache tag and completed status. A cache miss, faster response or reopening history is not a hit screenshot.
 6. If only misses appear, verify inputs/profile are unchanged and repeat a new request promptly. Evidence/model changes, unavailable metadata/cache or expiry cause legitimate misses. Transient scorer failures are deliberately not cached as reusable verdicts, so the original 40-hour insufficient-evidence run may not produce a verdict hit.
+
+
+## Bounded authenticated gateway measurement — 4 December 2026
+
+`python -m scripts.gateway_load --base-url http://127.0.0.1:18112/api --out outputs/gateway-load-NEW.json` runs at most 100 profile reads with five concurrent requests through a loopback UI proxy. It creates one throwaway diagnostic account, saves a profile and logs out; credentials/cookies and response bodies are excluded from the report. It makes no model or hosted-provider call. Keep existing results and choose a new output filename.
+
+Actual run: **100/100 valid HTTP 200 responses**, five concurrent requests, 1.995 seconds total, 50.14 requests/second, nearest-rank p50 **97.1 ms**, p95 **131.1 ms**, maximum **152.0 ms**. The timestamped report includes raw pod CPU/memory samples and gateway HPA state before and after. All 15 service deployments were ready before the run.
+
+This short, shared-session read burst does not demonstrate full workflow throughput, inference capacity, distinct simultaneous students or HPA scale-out. Metrics-server samples can overlap during such a short run; resources remain provisional rather than being reduced from idle observations. Screenshot: show the saved measurement fields with the scope/limitations, then `kubectl --context scd-idea-generator -n idea-validator top pods` and `get hpa gateway`. Do not describe one replica at low CPU as a scale-out demonstration.
