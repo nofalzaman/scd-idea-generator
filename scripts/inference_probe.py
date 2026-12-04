@@ -184,6 +184,21 @@ def main():
         flow.execute(run)
         elapsed = time.perf_counter() - started
         terminal = services["store"].call("GET", f"/runs/{run['run_id']}", params={"user_id": owner})
+        events = services["store"].call("GET", f"/runs/{run['run_id']}/events", params={"user_id": owner})
+        spend = [
+            {
+                key: row["data"].get(key)
+                for key in (
+                    "cost_usd",
+                    "cost_measured",
+                    "tokens_in",
+                    "tokens_out",
+                    "hosted_fallback_used",
+                )
+            }
+            for row in events
+            if row["kind"] == "spend"
+        ]
     finally:
         stop.set()
         if worker.ident is not None:
@@ -203,6 +218,7 @@ def main():
         "scoring_calls": scorer.rows,
         "all_four_roles_exercised": complete,
         "all_roles_valid": all_valid,
+        "spend_observations": spend,
         "samples": samples,
         "quality_acceptance": False,
         "limitations": [
