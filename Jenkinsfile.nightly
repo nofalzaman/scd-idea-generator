@@ -11,6 +11,7 @@ pipeline {
         OMP_NUM_THREADS = '1'
         OPENBLAS_NUM_THREADS = '1'
         TOKENIZERS_PARALLELISM = 'false'
+        PYTHONUNBUFFERED = '1'
     }
     stages {
         stage('Checkout') {
@@ -30,8 +31,9 @@ pipeline {
             }
         }
         stage('Behaviour and scoring regressions') {
+            options { timeout(time: 8, unit: 'MINUTES') }
             steps {
-                powershell './.venv-jenkins312/Scripts/python.exe -m pytest -q --junitxml=outputs/nightly/tests.xml; exit $LASTEXITCODE'
+                powershell './.venv-jenkins312/Scripts/python.exe -m pytest -vv -o faulthandler_timeout=120 --junitxml=outputs/nightly/tests.xml; exit $LASTEXITCODE'
             }
         }
         stage('Local model baseline comparison') {
