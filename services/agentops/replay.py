@@ -11,6 +11,16 @@ from fastapi import HTTPException
 from services.agentops.records import TraceRecord
 
 
+def same_json(left: Any, right: Any) -> bool:
+    """Compare canonical JSON without Python's boolean/number equality coercion."""
+    try:
+        return json.dumps(left, sort_keys=True, separators=(",", ":"), allow_nan=False) == json.dumps(
+            right, sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+    except (TypeError, ValueError):
+        return False
+
+
 class RecordedService:
     def __init__(self, records: list[TraceRecord], tool: str):
         # One bundle must represent one owner/run; mixing runs could replay somebody else's data.
@@ -31,7 +41,7 @@ class RecordedService:
             raise ValueError("No recorded call remains; live fallback is forbidden")
         record = self.records[self.position]
         expected = {"method": method, "path": path, "body": body, "params": params}
-        if record.redacted or record.input != expected:
+        if record.redacted or not same_json(record.input, expected):
             raise ValueError("Redacted or mismatched recorded request cannot be replayed")
         self.position += 1
         if record.error in ("timeout", "unavailable", "rejected", "exception"):

@@ -14,7 +14,7 @@ from pydantic import AwareDatetime
 
 from services.agentops.cache_replay import CacheRecording, RecordedCache
 from services.agentops.records import TraceRecord, scrub
-from services.agentops.replay import RecordedService
+from services.agentops.replay import RecordedService, same_json
 from services.orchestrator.real import ValidateWorkflow
 from shared.application import ApprovalInput, ClarificationInput, EventInput, RunSnapshot, RunUpdate
 from shared.contracts import Contract
@@ -160,7 +160,7 @@ def replay(
         raise ValueError("Expected outcome must explicitly include status, result and error")
     return {
         "scope": "Real Validate supervisor, recorded dependencies, in-memory store; no model re-execution",
-        "matches_expected": actual == expected,
+        "matches_expected": same_json(actual, expected),
         "actual": actual,
         "event_kinds": [e["kind"] for e in store.events],
         "dependency_calls": {name: len(service.records) for name, service in services.items()},

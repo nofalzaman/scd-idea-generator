@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import ConfigDict, Field, JsonValue, model_validator
 
 from services.agentops.records import scrub
+from services.agentops.replay import same_json
 from shared.contracts import Contract
 
 
@@ -69,7 +70,7 @@ class RecordedCache:
             raise ValueError("Unrecorded cache operation")
         observed = self.recording.operations[self.position]
         if (observed.method, observed.key) != (method, key) or (
-            method == "put" and (observed.value != value or observed.ttl != ttl)
+            method == "put" and (not same_json(observed.value, value) or observed.ttl != ttl)
         ):
             self.mismatch = True
             raise ValueError("Mismatched cache key, value, TTL or operation order")
