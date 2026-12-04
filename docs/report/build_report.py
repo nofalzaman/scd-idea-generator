@@ -85,9 +85,19 @@ def main():
             story.append(Paragraph(escape(paragraph), styles["BodyReport"]))
         if index == 0:
             story.append(Architecture())
-        if rows := page.get("table"):
+        tables = ([{"rows": page["table"]}] if page.get("table") else []) + page.get("tables", [])
+        for item in tables:
+            rows = item["rows"]
+            if item.get("caption"):
+                story.append(Paragraph(escape(item["caption"]), styles["Heading2"]))
             columns = len(rows[0])
-            widths = [105, 399] if columns == 2 else [189, 105, 105, 105]
+            widths = (
+                [105, 399]
+                if columns == 2
+                else [144, 60, 60, 60, 180]
+                if columns == 5
+                else [189, 105, 105, 105]
+            )
             data = [
                 [
                     Paragraph(escape(str(cell)), styles["HeaderReport" if i == 0 else "TableReport"])
@@ -116,7 +126,7 @@ def main():
 
     def footer(canvas, doc):
         canvas.setFont("Helvetica", 9)
-        canvas.drawString(54, 29, "CS4032  |  4 December 2026  |  DRAFT HOLD")
+        canvas.drawString(54, 29, "CS4032  |  5 December 2026  |  DRAFT HOLD")
         canvas.drawRightString(558, 29, str(doc.page))
 
     destination = ROOT / "Idea-Generator-Report-DRAFT.pdf"

@@ -276,3 +276,9 @@ Read the complete evidence in the JSONL packet; excerpts below are a preview, no
 - [hackernews:50624684](https://news.ycombinator.com/item?id=50624684) — hackernews; independence key `rchive.computer`. Excerpt: Show HN: Rchive – Every drive I've owned since the 90s, searchable in one window RCHIVE is a cross-platform desktop app for cataloging, searching and reorganizing files on your computers and drives. Like, all of 'em: internal, external, network shares, USB sticks, loose SD cards, weird CD-R's, DVDs, floppy disks, Zip disks, and everything in between. I built this thing because my digital archives
 
 Your verdict: FILL. Your reason: FILL.
+
+## Supplied exploratory reviews — 5 December 2026
+
+The students supplied two complete independent Word reviews and a reconciled document. They were imported with exact case context and unchanged decisions, and formatted copies are retained under docs/evidence/verdict-reviews/exploratory-20261205. After being shown the differences from the official rubric, the owner explicitly chose exploratory-only use. The canonical official packet remains unlabelled. See eval/scoring/exploratory-reviews-20261205/README.md for provenance and limits; do not substitute these alternative criteria for official acceptance labels.
+
+The actual local base and tuned verdict diagnostic records both matrices, 50% agreement each and 0/5 human NO-GO predicted GO each. Ten cases per model were stopped by deterministic gates and only two reached scoring, so this is neither broad scoring coverage nor evidence that fine tuning improved verdicts. No thresholds or weights were fitted to this set.

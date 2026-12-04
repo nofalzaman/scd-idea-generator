@@ -1,14 +1,14 @@
 {
   "title": "Idea Generator Project Report",
-  "status": "DRAFT HOLD pending human labels and final release",
+  "status": "DRAFT HOLD pending rubric aligned verdict labels and final release",
   "pages": [
     {
       "title": "Project scope and architecture",
       "paragraphs": [
-        "Idea Generator with Go or No Go supports student project discovery and validation using a saved skills, time and goal profile, public-source retrieval, bounded agents and a deterministic verdict engine. This report is a submission draft dated 4 December 2026. It preserves measured limitations rather than treating a completed pipeline as proof of model quality.",
+        "Idea Generator with Go or No Go supports student project discovery and validation using a saved skills, time and goal profile, public-source retrieval, bounded agents and a deterministic verdict engine. This report is a submission draft updated 5 December 2026. It preserves measured limitations rather than treating a completed pipeline as proof of model quality.",
         "Authors: Nofal Zaman, 24I-3117, and Aoun Muhammad, 24I-3065. Repository: https://github.com/nofalzaman/scd-idea-generator. Work is integrated through issue-linked feature PRs into protected dev. Final promotion to main remains pending.",
         "M1 and M2 provide the interface, authenticated gateway, profile persistence and history. M3 and M9 supervise workflows. M4 scouts fetch only through M5 tools. M6i ingests verified cards into M6 retrieval. M7 provides niche features; M8 and M12 propose, debate and challenge ideas. M10 serves scores; M10t trains offline. M11 alone computes verdicts. M13 stores observations and replay inputs; M14 builds and deploys.",
-        "Release status is HOLD. Independent whole-idea verdict labels and reconciliation, complete score-level training coverage, useful Discover acceptance, accepted live challenge evidence, Discover and cached-workflow replay and final main-SHA deployment are incomplete. Human signatures and actual effort must also be supplied."
+        "Release status is HOLD. Official rubric aligned whole-idea verdict labels and reconciliation, complete score-level training coverage, useful Discover acceptance, accepted live challenge evidence, Discover and cached-workflow replay and final main-SHA deployment are incomplete. Human signatures and actual effort must also be supplied."
       ],
       "table": [
         [
@@ -108,7 +108,7 @@
         "The base, tuned and Gemini variants used the same 60 reserved inputs and unchanged human labels. This was a post-calibration comparison; original pre-calibration Gemini evidence is retained. Thirteen human labels are numeric and 47 are abstentions. Missing or invalid outputs remain in rate denominators.",
         "The tuned model improved final structural validity and numeric coverage but reduced correct abstention. For HR01 demand and pain, the human and base abstained because tool descriptions did not establish student pain. The tuned model assigned three and inferred recurring exercise-search pain from an OpenAI library listing. This is a concrete case where tuning did not improve the result.",
         "MAE values use different valid-pair subsets and cannot be compared without coverage. Valid cited IDs establish attribution to existing cards, not semantic entailment. Mean latency is the observed role-call latency associated with each dimension. Billing and full operating cost were not measured, so cost remains unavailable rather than zero. Raw local provider JSON parsed on 61 of 64 base attempts and 51 of 51 tuned attempts; final schema validation remains a separate check.",
-        "FILL: both students independently label the separate VR01 to VR12 whole-idea cases, reconcile disagreements, and provide the completed packet. Before/after verdict confusion matrices, threshold and weight tuning, and the count of human NO-GO cases classified as GO cannot be claimed before those labels exist."
+        "On 5 December, both student reviews and explicit VR01 to VR12 reconciliation were imported unchanged. The owner confirmed exploratory-only use because their two-comparator GO definition differs from official M11. The following page reports actual base and tuned diagnostic matrices. Official rubric aligned threshold and weight calibration remains pending; no exploratory label was changed or used to fit the decision rules."
       ],
       "table": [
         [
@@ -168,6 +168,99 @@
       ]
     },
     {
+      "title": "Exploratory whole idea verdict review",
+      "paragraphs": [
+        "The three supplied Word reviews were formatted without changing their text or decisions. Each independent review covers all twelve cases; agreement was 9/12 (75%). Explicit reconciliation yields GO 2, PIVOT 1, NO-GO 5 and INSUFFICIENT EVIDENCE 4. Ideas, profiles, facts and evidence match the frozen packet.",
+        "These are exploratory labels by explicit owner decision. The reviews accept a learning notebook with two comparison subjects; official M11 requires three independent sources across two platforms and supported scores. They also disclose preview-only review. The labels therefore do not establish official rubric ground truth.",
+        "Actual local base and tuned evaluations used the same frozen cases and unchanged M11. Both gave NO-GO for VR03 and VR12 and INSUFFICIENT EVIDENCE for the other ten. Agreement is 6/12 (50%) for each; human NO-GO predicted GO is 0/5 for each. There is no verdict improvement on this set. Rows below are supplied exploratory human labels; columns are actual predictions."
+      ],
+      "tables": [
+        {
+          "caption": "Base model before fine tuning",
+          "rows": [
+            [
+              "Human label versus predicted",
+              "GO",
+              "PIVOT",
+              "NO-GO",
+              "INSUFFICIENT EVIDENCE"
+            ],
+            [
+              "GO",
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              "PIVOT",
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              "NO-GO",
+              0,
+              0,
+              2,
+              3
+            ],
+            [
+              "INSUFFICIENT EVIDENCE",
+              0,
+              0,
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "caption": "Tuned model after fine tuning",
+          "rows": [
+            [
+              "Human label versus predicted",
+              "GO",
+              "PIVOT",
+              "NO-GO",
+              "INSUFFICIENT EVIDENCE"
+            ],
+            [
+              "GO",
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              "PIVOT",
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              "NO-GO",
+              0,
+              0,
+              2,
+              3
+            ],
+            [
+              "INSUFFICIENT EVIDENCE",
+              0,
+              0,
+              0,
+              4
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Only VR02 and VR06 reached scoring; ten cases per model were gated. Neither model produced GO. No hosted calls or rule tuning. Full outcomes and provenance accompany the matrices in the repository."
+      ]
+    },
+    {
       "title": "AgenticOps and platform evidence",
       "paragraphs": [
         "M13 exposes owner-scoped trace and metric routes through the authenticated gateway. Observations retain model, prompt and rubric versions, exact bounded inputs and outputs, retries, cache/fallback/approval/injection indicators and measured latency/tokens. Missing costs remain null. Structured credentials are redacted; redacted records cannot establish exact replay, and free text still requires privacy review. Explicit cost-measured flags distinguish unknown billing from measured zero additional cost. The deployed UI labels unmeasured and partially measured cost; historical $0 screenshots do not establish free provider use.",
@@ -182,7 +275,7 @@
       "paragraphs": [
         "The pinned Jenkins container has zero executors and no Docker socket. A single native Windows agent performs laptop Docker and minikube work. Authentication is required; private controller files, model keys and scoped Kubernetes credentials stay outside Git. Build 9 passed application and retrieval checks plus 16 module image builds, with publishing, deployment and release smoke disabled. Earlier successful preview 7 and intentionally rejected non-main deployment 8 remain preserved.",
         "Nightly run 2 passed through the container controller and native Windows agent. Run 3 stalled during tests and was aborted; its exact cause is unproven. A diagnostic pipeline added named tests, timed thread dumps and an eight-minute test-stage bound. Actual feature-branch retry 4 passed all 325 tests, both frozen model regressions and retrieval in 375.9 seconds; future scheduled checkouts are restored to dev. Final main-SHA publishing, deployment and smoke remain pending. Cross-account AI reviews are disclosed, not independent human sign-off.",
-        "FILL before submission: independent whole-idea labels and reconciliation; report their matrices and unsafe-GO count; resolve or explicitly assess data/model quality gaps; complete useful Discover and challenge acceptance; representative workflow load; final main-SHA delivery and smoke; final screenshots; both contribution signatures and actual effort. A draft with these omissions is not a completed release.",
+        "FILL before submission: official rubric aligned whole-idea labels and reconciliation; exploratory matrices are available but do not satisfy that acceptance requirement; resolve or explicitly assess data/model quality gaps; complete useful Discover and challenge acceptance; representative workflow load; final main-SHA delivery and smoke; final screenshots; both contribution signatures and actual effort. A draft with these omissions is not a completed release.",
         "Read the three initial design decisions and the fourth native-agent decision under docs/decisions. The AI-use log records generated code/data, user review declarations, measured failures and attribution corrections. Unmerged author metadata was corrected with identical source trees and an original-history evidence tag; merged history was not rewritten."
       ],
       "table": [
