@@ -34,3 +34,24 @@ def test_controller_is_pinned_loopback_and_has_no_host_docker_socket():
     assert all("docker.sock" not in item for item in controller["volumes"])
     bootstrap = Path("infra/jenkins/controller-agent.groovy").read_text()
     assert "setNumExecutors(0)" in bootstrap and "setAllowAnonymousRead(false)" in bootstrap
+
+
+def test_minified_kubeconfig_export_rejects_other_contexts_or_remote_endpoints(monkeypatch):
+    import json
+    import subprocess
+
+    from scripts.jenkins_kubeconfig import scoped_config
+
+    value = {
+        "contexts": [{"name": "scd-idea-generator"}],
+        "clusters": [{"cluster": {"server": "https://127.0.0.1:6443"}}],
+        "users": [{"name": "fixture-only"}],
+    }
+    monkeypatch.setattr(subprocess, "check_output", lambda args: json.dumps(value).encode())
+    assert json.loads(scoped_config())["current-context"] == "scd-idea-generator"
+    value["clusters"][0]["cluster"]["server"] = "https://public.example.com"
+    with pytest.raises(ValueError, match="nonlocal"):
+        scoped_config()
+    value["contexts"].append({"name": "other-project"})
+    with pytest.raises(ValueError, match="Exactly"):
+        scoped_config()

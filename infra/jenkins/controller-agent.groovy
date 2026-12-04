@@ -1,5 +1,6 @@
 import groovy.json.JsonSlurper
 import hudson.model.Node
+import hudson.plugins.git.GitTool
 import hudson.security.FullControlOnceLoggedInAuthorizationStrategy
 import hudson.security.HudsonPrivateSecurityRealm
 import hudson.slaves.DumbSlave
@@ -38,4 +39,7 @@ if (node == null) {
     node.setRetentionStrategy(new RetentionStrategy.Always())
     instance.addNode(node)
 }
+def gitTools = instance.getDescriptorByType(GitTool.DescriptorImpl)
+gitTools.setInstallations([new GitTool('Default', 'git', [])] as GitTool[])
+gitTools.save()
 instance.save()

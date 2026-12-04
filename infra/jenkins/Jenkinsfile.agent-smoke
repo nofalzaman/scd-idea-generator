@@ -1,0 +1,51 @@
+pipeline {
+    agent { label 'nofal-laptop' }
+    options {
+        skipDefaultCheckout(true)
+        timeout(time: 5, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+    stages {
+        stage('Native tools') {
+            steps {
+                powershell '''
+                    $ErrorActionPreference = 'Stop'
+                    if ([Environment]::OSVersion.Platform -ne 'Win32NT') { throw 'Windows agent required' }
+                    git --version
+                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                    py -3.12 --version
+                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                    docker version --format '{{.Server.Version}}'
+                    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                    kubectl version --client
+                    exit $LASTEXITCODE
+                '''
+            }
+        }
+        stage('Managed project credential') {
+            steps {
+                withCredentials([file(credentialsId: 'scd-kubeconfig', variable: 'KUBECONFIG')]) {
+                    powershell '''
+                        $ErrorActionPreference = 'Stop'
+                        $context = kubectl config current-context
+                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                        if ($context -ne 'scd-idea-generator') { throw 'Unexpected cluster context' }
+                        $raw = kubectl --context scd-idea-generator -n idea-validator get deployments -o json
+                        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                        $items = ($raw | ConvertFrom-Json).items
+                        $notReady = @($items | Where-Object { $_.status.readyReplicas -lt $_.spec.replicas })
+                        if ($notReady.Count -ne 0) { throw 'A deployment is not ready' }
+                        New-Item -ItemType Directory -Force outputs | Out-Null
+                        @{ node = 'nofal-laptop'; platform = 'Windows'; context = $context;
+                           deployment_count = $items.Count; ready = $true;
+                           credential_binding = 'Jenkins secret file'; mutation = $false } |
+                            ConvertTo-Json | Set-Content outputs/controller-agent-smoke.json
+                    '''
+                }
+            }
+        }
+    }
+    post {
+        always { archiveArtifacts artifacts: 'outputs/controller-agent-smoke.json', allowEmptyArchive: true }
+    }
+}
