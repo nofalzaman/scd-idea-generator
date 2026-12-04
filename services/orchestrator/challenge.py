@@ -138,7 +138,8 @@ class ChallengeWorkflow:
                     {
                         "tokens_in": reply.tokens_in,
                         "tokens_out": reply.tokens_out,
-                        "cost_usd": 0,
+                        "cost_usd": None,
+                        "cost_measured": False,
                         "model": reply.model,
                         "attempts": reply.attempts,
                         "error": reply.error,

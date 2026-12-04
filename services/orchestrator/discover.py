@@ -128,7 +128,8 @@ class DiscoverWorkflow:
                         "tokens_in": result.tokens_in,
                         "tokens_out": result.tokens_out,
                         "reserved_tokens": context["spent_reservation"],
-                        "cost_usd": 0,
+                        "cost_usd": None,
+                        "cost_measured": False,
                         "hosted_provider_configured": False,
                     },
                 )

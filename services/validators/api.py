@@ -40,7 +40,10 @@ class Validators:
             "agents": {role: replies[role].model_dump(mode="json") for role in ROLES},
             "tokens_in": sum(r.tokens_in for r in replies.values()),
             "tokens_out": sum(r.tokens_out for r in replies.values()),
-            "cost_usd": sum(r.cost_usd for r in replies.values()),
+            "cost_usd": sum(r.cost_usd for r in replies.values())
+            if all(r.cost_measured for r in replies.values())
+            else None,
+            "cost_measured": all(r.cost_measured for r in replies.values()),
         }
 
 

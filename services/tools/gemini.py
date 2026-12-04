@@ -91,10 +91,12 @@ def score(value: ScoreRequest, key: str, model: str) -> ScoreReply:
     provider_identity = identity(model)
     result = result.model_copy(
         update={
+            "cost_measured": False,
+            "call_history": [{**attempt, "provider": "gemini"} for attempt in result.call_history],
             "scores": [
                 s.model_copy(update={"features": {**s.features, "hosted_identity": provider_identity}})
                 for s in result.scores
-            ]
+            ],
         }
     )
     if result.error:

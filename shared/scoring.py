@@ -36,6 +36,8 @@ class ScoreReply(Contract):
     tokens_in: int = Field(default=0, ge=0)
     tokens_out: int = Field(default=0, ge=0)
     cost_usd: float = Field(default=0, ge=0, allow_inf_nan=False)
+    # Keep the legacy numeric carrier compatible; false means its value is not a bill measurement.
+    cost_measured: bool = False
     fallback: Literal["not_needed", "unavailable", "used"] = "not_needed"
     error: str | None = None
     validation_errors: list[str] = Field(default_factory=list, max_length=2)
