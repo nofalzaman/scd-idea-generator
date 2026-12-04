@@ -1,0 +1,11 @@
+{
+  "url": "http://127.0.0.1:18092/",
+  "http_status": 200,
+  "asset": "/assets/index-CkOMz30B.js",
+  "asset_sha256": "c4cbbd178a9338e94927a8aab87ce4314b267d10ab80c3550a2b8b5cd87e0732",
+  "unmeasured_cost_label_present": true,
+  "measured_increment_label_present": true,
+  "legacy_false_zero_label_removed": true,
+  "scope": "Actual served production application bundle; component semantics separately tested",
+  "source_commit": "09185d00e4c5fa294896ee313a2499e000ce2200"
+}

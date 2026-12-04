@@ -1,0 +1,561 @@
+{
+  "source_commit": "09185d00e4c5fa294896ee313a2499e000ce2200",
+  "images": [
+    {
+      "module": "validators",
+      "image": "scd/validators:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "local_id": "sha256:0d4e87e8923fcf15668892a3fabdffedf6a86090eb701c89c33c00d4dbc98b81"
+    },
+    {
+      "module": "scorer",
+      "image": "scd/scorer:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "local_id": "sha256:a00bda2b54630ee462f47299216728a93c44ada5b525928f33a9efb503ff91b7"
+    },
+    {
+      "module": "tools",
+      "image": "scd/tools:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "local_id": "sha256:1b33e38b381cf636316eb4db4198768562393dd1752072b0beec0b24f2cdc775"
+    },
+    {
+      "module": "orchestrator",
+      "image": "scd/orchestrator:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "local_id": "sha256:3a40e0ebf695d496ac48332b3966de5de05cac4acc4c73d0089c7731877ebd54"
+    },
+    {
+      "module": "agentops",
+      "image": "scd/agentops:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "local_id": "sha256:870d8b5ebfe4b2577c10a9dffed0170a7f8581d9b7814f554768f7491eccde2b"
+    },
+    {
+      "module": "ui",
+      "image": "scd/ui:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "local_id": "sha256:7cc2c109107847d18ee9f50addf98a2c9893033aaf78544d0cdb8fe67423fa23"
+    }
+  ],
+  "at": "2026-12-04T13:29:53.076816+00:00",
+  "status": "complete",
+  "before": {
+    "ui": {
+      "name": "ui",
+      "image": "scd/ui:d203af6f186179638f5d0f5c8805c882dfc554ff",
+      "ready": 1,
+      "desired": 1,
+      "revision": "9"
+    },
+    "agentops": {
+      "name": "agentops",
+      "image": "scd/agentops:007b218ba55cd8cf0a4aca656670873e29e37b77",
+      "ready": 1,
+      "desired": 1,
+      "revision": "2"
+    },
+    "orchestrator": {
+      "name": "orchestrator",
+      "image": "scd/orchestrator:9fae88218404d6810022da6c5e28ec0fcdaf70d9",
+      "ready": 1,
+      "desired": 1,
+      "revision": "17"
+    },
+    "validators": {
+      "name": "validators",
+      "image": "scd/validators:9fae88218404d6810022da6c5e28ec0fcdaf70d9",
+      "ready": 1,
+      "desired": 1,
+      "revision": "4"
+    },
+    "scorer": {
+      "name": "scorer",
+      "image": "scd/scorer:c9a85133fcaa5b460130662acd1cbc2e2a93e86b",
+      "ready": 1,
+      "desired": 1,
+      "revision": "8"
+    },
+    "tools": {
+      "name": "tools",
+      "image": "scd/tools:98c4213badb544653dac13cd0bcf76b684c495e5",
+      "ready": 1,
+      "desired": 1,
+      "revision": "11"
+    }
+  },
+  "after": {
+    "ui": {
+      "name": "ui",
+      "image": "scd/ui:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "ready": 1,
+      "desired": 1,
+      "revision": "10"
+    },
+    "agentops": {
+      "name": "agentops",
+      "image": "scd/agentops:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "ready": 1,
+      "desired": 1,
+      "revision": "3"
+    },
+    "orchestrator": {
+      "name": "orchestrator",
+      "image": "scd/orchestrator:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "ready": 1,
+      "desired": 1,
+      "revision": "18"
+    },
+    "validators": {
+      "name": "validators",
+      "image": "scd/validators:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "ready": 1,
+      "desired": 1,
+      "revision": "5"
+    },
+    "scorer": {
+      "name": "scorer",
+      "image": "scd/scorer:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "ready": 1,
+      "desired": 1,
+      "revision": "9"
+    },
+    "tools": {
+      "name": "tools",
+      "image": "scd/tools:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "ready": 1,
+      "desired": 1,
+      "revision": "12"
+    }
+  },
+  "default_model": "llama3.2:3b",
+  "tuned_model_promoted": false,
+  "rollback": [],
+  "commands": [
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "ui",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "agentops",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "orchestrator",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "validators",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "scorer",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "tools",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "configmap",
+        "runtime-settings",
+        "-o",
+        "jsonpath={.data.SCORING_MODEL}"
+      ],
+      "exit_code": 0,
+      "stdout": "llama3.2:3b",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "set",
+        "image",
+        "deployment/ui",
+        "ui=scd/ui:09185d00e4c5fa294896ee313a2499e000ce2200"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/ui image updated\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/ui",
+        "--timeout=240s"
+      ],
+      "exit_code": 0,
+      "stdout": "Waiting for deployment \"ui\" rollout to finish: 1 old replicas are pending termination...\nWaiting for deployment \"ui\" rollout to finish: 1 old replicas are pending termination...\ndeployment \"ui\" successfully rolled out\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "set",
+        "image",
+        "deployment/agentops",
+        "agentops=scd/agentops:09185d00e4c5fa294896ee313a2499e000ce2200"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/agentops image updated\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/agentops",
+        "--timeout=240s"
+      ],
+      "exit_code": 0,
+      "stdout": "Waiting for deployment \"agentops\" rollout to finish: 1 old replicas are pending termination...\nWaiting for deployment \"agentops\" rollout to finish: 1 old replicas are pending termination...\ndeployment \"agentops\" successfully rolled out\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "set",
+        "image",
+        "deployment/orchestrator",
+        "orchestrator=scd/orchestrator:09185d00e4c5fa294896ee313a2499e000ce2200"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/orchestrator image updated\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/orchestrator",
+        "--timeout=240s"
+      ],
+      "exit_code": 0,
+      "stdout": "Waiting for deployment \"orchestrator\" rollout to finish: 1 old replicas are pending termination...\nWaiting for deployment \"orchestrator\" rollout to finish: 1 old replicas are pending termination...\ndeployment \"orchestrator\" successfully rolled out\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "set",
+        "image",
+        "deployment/validators",
+        "validators=scd/validators:09185d00e4c5fa294896ee313a2499e000ce2200"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/validators image updated\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/validators",
+        "--timeout=240s"
+      ],
+      "exit_code": 0,
+      "stdout": "Waiting for deployment \"validators\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"validators\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"validators\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"validators\" rollout to finish: 0 of 1 updated replicas are available...\ndeployment \"validators\" successfully rolled out\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "set",
+        "image",
+        "deployment/scorer",
+        "scorer=scd/scorer:09185d00e4c5fa294896ee313a2499e000ce2200"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/scorer image updated\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/scorer",
+        "--timeout=240s"
+      ],
+      "exit_code": 0,
+      "stdout": "Waiting for deployment \"scorer\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"scorer\" rollout to finish: 0 of 1 updated replicas are available...\ndeployment \"scorer\" successfully rolled out\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "set",
+        "image",
+        "deployment/tools",
+        "tools=scd/tools:09185d00e4c5fa294896ee313a2499e000ce2200"
+      ],
+      "exit_code": 0,
+      "stdout": "deployment.apps/tools image updated\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "rollout",
+        "status",
+        "deployment/tools",
+        "--timeout=240s"
+      ],
+      "exit_code": 0,
+      "stdout": "Waiting for deployment \"tools\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"tools\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"tools\" rollout to finish: 0 out of 1 new replicas have been updated...\nWaiting for deployment \"tools\" rollout to finish: 0 of 1 updated replicas are available...\ndeployment \"tools\" successfully rolled out\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "ui",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "agentops",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "orchestrator",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "validators",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "scorer",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "deployment",
+        "tools",
+        "-o",
+        "json"
+      ],
+      "exit_code": 0,
+      "stdout": "Selected fields retained separately",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "kubectl",
+        "--context",
+        "scd-idea-generator",
+        "-n",
+        "idea-validator",
+        "get",
+        "configmap",
+        "runtime-settings",
+        "-o",
+        "jsonpath={.data.SCORING_MODEL}"
+      ],
+      "exit_code": 0,
+      "stdout": "llama3.2:3b",
+      "stderr": ""
+    }
+  ],
+  "scope": "Changed-module test-cluster rollout only, not main-SHA release"
+}
