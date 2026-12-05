@@ -241,6 +241,7 @@ services:
       VERDICT_URL: http://verdict:8000
       SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
       TOOL_STATE_PATH: /data/tools.sqlite
+      HOSTED_BUDGET_POLICY: /etc/hosted-budget/policy.json
     read_only: true
     tmpfs:
     - /tmp
@@ -261,6 +262,7 @@ services:
     depends_on: {}
     volumes:
     - tools-data:/data
+    - ${HOSTED_BUDGET_POLICY_FILE:-./config/hosted-budget.example.json}:/etc/hosted-budget/policy.json:ro
   scouts:
     image: scd/scouts:${IMAGE_TAG:?Set the full commit SHA}
     build:

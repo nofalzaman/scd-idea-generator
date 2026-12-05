@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import threading
 
 import httpx
 
@@ -13,6 +14,7 @@ from shared.scoring import ScoreReply, ScoreRequest, abstain
 def identity(model: str) -> dict[str, str]:
     files = [
         "services/tools/gemini.py",
+        "services/tools/budget.py",
         "services/tools/policy.py",
         "services/scorer/api.py",
         "shared/scoring.py",
@@ -32,13 +34,20 @@ def identity(model: str) -> dict[str, str]:
 
 
 class GeminiTransport(httpx.BaseTransport):
-    def __init__(self, key: str, model: str):
+    def __init__(self, key: str, model: str, max_input_tokens: int | None = None):
         if not re.fullmatch(r"gemini-[a-zA-Z0-9.\-]+", model):
             raise ValueError("Invalid configured Gemini model")
         self.key = key
+        self.max_input_tokens = max_input_tokens
         self.model = model
+        self.attempts = 0
+        self.lock = threading.Lock()
 
     def handle_request(self, request: httpx.Request) -> httpx.Response:
+        with self.lock:
+            if self.attempts >= 2:
+                return httpx.Response(429, json={"error": "Reserved provider attempt bound reached"})
+            self.attempts += 1
         value = json.loads(request.read())
         messages = value["messages"]
         payload = {
@@ -53,10 +62,18 @@ class GeminiTransport(httpx.BaseTransport):
             "generationConfig": {
                 "temperature": 0,
                 "maxOutputTokens": 700,
+                "candidateCount": 1,
                 "responseMimeType": "application/json",
                 "responseJsonSchema": value["format"],
             },
         }
+        # Byte-conservative text/schema envelope plus fixed protocol allowance.
+        # This is an admission bound, never reported as measured token usage.
+        if (
+            self.max_input_tokens is not None
+            and len(json.dumps(payload).encode()) + 512 > self.max_input_tokens
+        ):
+            return httpx.Response(413, json={"error": "Configured input envelope exceeded"})
         try:
             with httpx.Client(timeout=60, trust_env=False) as client:
                 reply = client.post(
@@ -86,8 +103,10 @@ class GeminiTransport(httpx.BaseTransport):
             return httpx.Response(503, json={"error": "Hosted provider unavailable"})
 
 
-def score(value: ScoreRequest, key: str, model: str) -> ScoreReply:
-    result = LocalScorer("http://gemini-adapter", model, GeminiTransport(key, model)).score(value)
+def score(value: ScoreRequest, key: str, model: str, max_input_tokens: int | None = None) -> ScoreReply:
+    result = LocalScorer("http://gemini-adapter", model, GeminiTransport(key, model, max_input_tokens)).score(
+        value
+    )
     provider_identity = identity(model)
     result = result.model_copy(
         update={

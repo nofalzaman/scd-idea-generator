@@ -1,10 +1,12 @@
 import os
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException
 
+from services.tools.budget import BudgetDenied, BudgetUnavailable, load_policy, reserve
 from services.tools.fetch import Fetcher, ToolError
 from services.tools.gemini import identity as gemini_identity
 from services.tools.gemini import score as gemini_score
@@ -47,6 +49,26 @@ def create_app(settings: Settings | None = None, fetcher: Fetcher | None = None)
         key = os.environ.get("GEMINI_API_KEY", "")
         if not key:
             raise HTTPException(503, "Hosted provider is not configured")
-        return gemini_score(value, key, os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"))
+        model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+        try:
+            now = datetime.now(UTC)
+            policy = load_policy(
+                Path(os.environ.get("HOSTED_BUDGET_POLICY", "config/hosted-budget.json")), model, now
+            )
+            receipt = reserve(fetcher.path, policy, value, settings.service_token, now)
+        except BudgetUnavailable as error:
+            raise HTTPException(503, str(error)) from None
+        except BudgetDenied as error:
+            raise HTTPException(429, str(error)) from None
+        # Never release a reservation on ambiguous provider failure or retry.
+        result = gemini_score(value, key, model, max_input_tokens=policy.model_max_input_tokens)
+        return result.model_copy(
+            update={
+                "scores": [
+                    score.model_copy(update={"features": {**score.features, "hosted_budget": receipt}})
+                    for score in result.scores
+                ]
+            }
+        )
 
     return app

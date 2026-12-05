@@ -45,6 +45,8 @@ spec:
               key: SERVICE_TOKEN
         - name: TOOL_STATE_PATH
           value: /data/tools.sqlite
+        - name: HOSTED_BUDGET_POLICY
+          value: /etc/hosted-budget/policy.json
         - name: GEMINI_API_KEY
           valueFrom:
             secretKeyRef:
@@ -91,10 +93,17 @@ spec:
           mountPath: /tmp
         - name: data
           mountPath: /data
+        - name: hosted-budget
+          mountPath: /etc/hosted-budget
+          readOnly: true
       volumes:
       - name: tmp
         emptyDir:
           sizeLimit: 128Mi
+      - name: hosted-budget
+        configMap:
+          name: hosted-budget-policy
+          optional: true
       - name: data
         persistentVolumeClaim:
           claimName: tools-data
