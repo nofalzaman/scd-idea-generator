@@ -126,7 +126,7 @@ def main():
 
     def footer(canvas, doc):
         canvas.setFont("Helvetica", 9)
-        canvas.drawString(54, 29, "CS4032  |  5 December 2026  |  DRAFT HOLD")
+        canvas.drawString(54, 29, "CS4032  |  6 December 2026  |  DRAFT HOLD")
         canvas.drawRightString(558, 29, str(doc.page))
 
     destination = ROOT / "Idea-Generator-Report-DRAFT.pdf"
