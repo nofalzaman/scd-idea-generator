@@ -126,3 +126,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 
 - 5 December 2026: Nofal-account AI-assisted platform work captured actual fresh what-if version 2 (1,000 to 900 hours) with real local store/KB/verdict, no model/hosted calls and matching offline/source-checked CLI replay. Both outcomes honestly remain NO-GO; original run unchanged. Full private recordings stay ignored.
 - 5 December 2026: Aoun-account AI-assisted report work inspected and attached 15 supplied final PNGs without image edits, retaining SHA-256/byte provenance and captions distinguishing historical saved results from live displays. User confirmed the dashboard observation issue was resolved; no trace-recording change was made.
+
+- 5 December 2026: Aoun-account AI-assisted UI work exposed already-recorded fallback, approval, decline and blocked-instruction metrics, preserved missing-versus-zero semantics and corrected replacement-character separators. Three component regressions verify nonzero/zero, invalid/missing data and failed-refresh reset. No human acceptance or trace-collection change is claimed.
