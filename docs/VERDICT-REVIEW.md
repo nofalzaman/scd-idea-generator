@@ -1,4 +1,14 @@
-# Whole-idea verdict review — Aoun and Nofal
+# Final supplied verdict reviews
+
+On 6 December 2026 the owner finalized the three supplied review documents unchanged and accepted the documented limitations. All 12 cases have Aoun/Nofal decisions and explicit reconciliation. Independent agreement is 9/12 (75%); reconciled counts are GO 2, PIVOT 1, NO-GO 5 and INSUFFICIENT_EVIDENCE 4. No replacement labels or new review are requested.
+
+Use `eval/scoring/final-submitted-verdict-reviews.jsonl` as the final supplied packet. Its sibling manifest records unchanged source hashes and the owner's finalization decision. Validate with `python -m jobs.verdict_review validate --original eval/scoring/final-submitted-verdict-reviews.jsonl`. `docs/evidence/verdict-reviews/final-submitted-comparison.json` recomputes the same actual saved prediction matrices; no new model run or human decision is invented.
+
+The two-comparator interpretation differs from official M11's three-independent-source/two-platform rule; the documents also disclose preview-only review. Results remain a limited exploratory comparison against finalized supplied labels, not official-rubric ground truth or completed official threshold calibration. Original review files, Word provenance, blank reference template and historical comparison are retained unchanged.
+
+## Original review handout (historical, not a new action request)
+
+### Original whole-idea review procedure
 
 These 12 ideas are AI-authored hypotheses supported by actual frozen public excerpts. No human verdict has been filled. They are separate from the 300 training rows and 60 dimension-score reviews. Shared background sources do not make an idea a training example.
 
@@ -282,3 +292,7 @@ Your verdict: FILL. Your reason: FILL.
 The students supplied two complete independent Word reviews and a reconciled document. They were imported with exact case context and unchanged decisions, and formatted copies are retained under docs/evidence/verdict-reviews/exploratory-20261205. After being shown the differences from the official rubric, the owner explicitly chose exploratory-only use. The canonical official packet remains unlabelled. See eval/scoring/exploratory-reviews-20261205/README.md for provenance and limits; do not substitute these alternative criteria for official acceptance labels.
 
 The actual local base and tuned verdict diagnostic records both matrices, 50% agreement each and 0/5 human NO-GO predicted GO each. Ten cases per model were stopped by deterministic gates and only two reached scoring, so this is neither broad scoring coverage nor evidence that fine tuning improved verdicts. No thresholds or weights were fitted to this set.
+
+## Finalization superseding the review action request — 6 December 2026
+
+The owner finalized the supplied reviews unchanged due to time constraints and asked for the rubric mismatch to be stated as a limitation. The blank canonical file and FILL prompts above are historical reference material, not a request to repeat the review. Use the final-submitted packet and manifest identified at the top. Original5 December provenance and matrices remain intact; the final comparison preserves the exact same outcomes without rerunning models or fitting thresholds.

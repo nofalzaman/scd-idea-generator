@@ -1,0 +1,74 @@
+{
+  "cases": 12,
+  "independent_agreement": 0.75,
+  "versions": {
+    "scd-qwen-base:experiment-v1": {
+      "confusion_matrix_actual_rows_predicted_columns": {
+        "GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 2
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 2,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 4
+        }
+      },
+      "agreement": 0.5,
+      "human_no_go_predicted_go": 0
+    },
+    "scd-qwen-tuned:experiment-v1": {
+      "confusion_matrix_actual_rows_predicted_columns": {
+        "GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 2
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 2,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 4
+        }
+      },
+      "agreement": 0.5,
+      "human_no_go_predicted_go": 0
+    }
+  },
+  "review_status": "final_supplied_reviews",
+  "official_rubric_aligned": false,
+  "threshold_tuning_performed": false,
+  "prediction_provenance_path": "docs/evidence/verdict-reviews/exploratory-20261205/predictions.json",
+  "prediction_sha256": "8a9321552374935cb25da44ee5882f887a7a8109326198534fe5cbcc258f4a65",
+  "models_rerun": false,
+  "scope": "Recomputed from unchanged final supplied labels and saved actual predictions; limited exploratory comparison, not official M11 calibration",
+  "release_ready": false
+}
