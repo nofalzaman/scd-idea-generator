@@ -5,10 +5,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from scripts import redis_expiry_probe as probe
+from scripts import decision_metrics_probe, redis_expiry_probe
+
+probe = redis_expiry_probe
 
 
-def test_probe_rejects_non_output_destination_before_commands(tmp_path, monkeypatch):
+@pytest.mark.parametrize("probe", [redis_expiry_probe, decision_metrics_probe])
+def test_probe_rejects_non_output_destination_before_commands(tmp_path, monkeypatch, probe):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/probe.py"))
     monkeypatch.setattr(sys, "argv", ["probe", "--out", str(tmp_path / "outside")])
@@ -19,7 +22,8 @@ def test_probe_rejects_non_output_destination_before_commands(tmp_path, monkeypa
     command.assert_not_called()
 
 
-def test_probe_preserves_existing_outputs_before_cluster_access(tmp_path, monkeypatch):
+@pytest.mark.parametrize("probe", [redis_expiry_probe, decision_metrics_probe])
+def test_probe_preserves_existing_outputs_before_cluster_access(tmp_path, monkeypatch, probe):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(probe, "__file__", str(tmp_path / "scripts/probe.py"))
     target = tmp_path / "outputs/existing"
