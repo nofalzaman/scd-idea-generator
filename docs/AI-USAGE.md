@@ -139,3 +139,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 - 5 December 2026: Nofal-account AI-assisted M5 work added expiring explicit spending policy, atomic persistent conservative reservations and request caps, distinct from actual billing. Testing uses only mocks and fixture rates. User confirmed free-tier-only authorization; no paid configuration or provider call is authorized by fixture prices. Active policy remains separate from the disabled source template.
 
 - Recorded the actual zero-dollar free-tier M5 policy rollout and no-provider admission check. AI-assisted cross-account review is disclosed in PR159; no independent human release acceptance or billed-cost measurement is asserted.
+
+- Added a bounded two-owner real local-inference contention diagnostic; retained failing before/after model outcomes. Added explicit pre-generation local-capacity-only backoff with tests proving provider quota/timeouts are not retried. No human labels, quality acceptance or hosted-call evidence synthesized.
