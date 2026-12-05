@@ -1,0 +1,20 @@
+{
+  "started_at": "2026-12-05T17:37:08.986976+00:00",
+  "completed_at": "2026-12-05T17:37:11.019714+00:00",
+  "short_ttl_seconds": 2,
+  "control_ttl_seconds": 30,
+  "observed_initial_pttl_ms": 1997,
+  "poll_elapsed_seconds": 2.0142811159894336,
+  "hit_before_expiry": true,
+  "miss_after_expiry": true,
+  "control_survived": true,
+  "keys_created": 2,
+  "adapter_sha256_lf": "694db5322936f17146b544ce84b13ed18a5a56ce178d3b86d7f5d735e602b7ec",
+  "redis_version": "7.4.12",
+  "diagnostic_keys_absent_after_cleanup": true,
+  "source_commit": "3c7b29999ea1e5a391eaa4cf8fc1f0f19fec429f",
+  "deployed_image": "scd/orchestrator:09185d00e4c5fa294896ee313a2499e000ce2200",
+  "scope": "Actual project RedisCache hit/TTL expiry/control/cleanup; not workflow quality or load",
+  "model_calls": 0,
+  "hosted_calls": 0
+}
