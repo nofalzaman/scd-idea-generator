@@ -1,0 +1,21 @@
+{
+  "number": 6,
+  "result": "ABORTED",
+  "building": false,
+  "url": "http://127.0.0.1:18080/job/scd-nightly/6/",
+  "duration": 553359,
+  "timestamp": 1796507041673,
+  "console_sha256": "dc37b013e88b75e2b377559caa18598917e086be1479ea241cc341265e3b1201",
+  "source_commits": [
+    "67d49947880a81e69aeda036fc3744a6c566f5c6"
+  ],
+  "passed_test_counts": [],
+  "scope": "Actual diagnostic retry stalled in nested native test clients and was aborted after timed stack capture; no model/retrieval pass",
+  "release_ready": false,
+  "artifacts": {},
+  "ignored_stale_artifacts": [
+    "Root tests.xml and retrieval.json did not establish current completion; not counted"
+  ],
+  "stall_test": "tests.test_fixture_workflow.test_native_four_service_fixture_path_and_profile_change",
+  "diagnostic": "Timed stacks showed nested TestClient/AnyIO blocking portals; Aoun follow-up manages all four client contexts. Root cause assessment remains bounded to captured test harness."
+}

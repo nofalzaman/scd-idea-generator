@@ -141,3 +141,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 - Recorded the actual zero-dollar free-tier M5 policy rollout and no-provider admission check. AI-assisted cross-account review is disclosed in PR159; no independent human release acceptance or billed-cost measurement is asserted.
 
 - Added a bounded two-owner real local-inference contention diagnostic; retained failing before/after model outcomes. Added explicit pre-generation local-capacity-only backoff with tests proving provider quota/timeouts are not retried. No human labels, quality acceptance or hosted-call evidence synthesized.
+
+- Recorded failed nightly5, aborted diagnostic6/7 and actual successful nightly8 without counting stale files. Nofal scoped every nightly output/archive to its build number; Aoun made only test-clock and test-client lifetime repairs. All427 tests and both model/retrieval regression checks passed in actual recovery, with model-quality/release limitations retained.
