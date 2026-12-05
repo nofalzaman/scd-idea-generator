@@ -1,0 +1,22 @@
+{
+  "before_image": "scd/ui:09185d00e4c5fa294896ee313a2499e000ce2200",
+  "target_image": "scd/ui:865b534e84bcaeb09b9070b90eb58ac5272c7cbb",
+  "source_commit": "865b534e84bcaeb09b9070b90eb58ac5272c7cbb",
+  "ready_replicas": 1,
+  "updated_replicas": 1,
+  "observed_generation": 11,
+  "generation": 11,
+  "scope": "Actual local UI preview rollout and served application bundle identity; not final main release or personal browser acceptance",
+  "asset": "/assets/index-Bb34XeB5.js",
+  "asset_sha256": "bdc7efa714504fdffac41f2ce7d55cb1945b51d6bbe7ba1afadf1bf96613d644",
+  "served_counter_labels": [
+    "Fallbacks used",
+    "Fallbacks unavailable",
+    "Approval requests",
+    "Approvals recorded",
+    "Declines recorded",
+    "Blocked instructions"
+  ],
+  "unknown_label_present": true,
+  "ready_http": 200
+}
