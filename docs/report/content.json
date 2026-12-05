@@ -293,7 +293,7 @@
         ]
       ],
       "after": [
-        "Evidence index: docs/REQUIREMENTS.md; docs/LOCAL-FINETUNING.md; docs/JENKINS-DELIVERY.md; docs/PHASE3-PLATFORM.md; docs/evidence. Manual screenshots still needed: current Jenkins controller/agent, final main release stages, model import/training comparison, evaluation Job, dashboard/drift and representative platform checks. Existing UI screenshots preserve their original limited outcomes."
+        "Evidence index: docs/REQUIREMENTS.md; docs/LOCAL-FINETUNING.md; docs/JENKINS-DELIVERY.md; docs/PHASE3-PLATFORM.md; docs/evidence. Fifteen additional student screenshots now cover Jenkins nodes/preview/rejection/nightly, model training/import, ready workloads/storage, saved rollback/network/source-drift checks, populated dashboard, actual replay and passing Actions. The model-comparison and evaluation-Job captures are not in the supplied folder; final main-release stages also remain unavailable until release. Existing UI screenshots preserve their original limited outcomes."
       ]
     }
   ]

@@ -1,5 +1,6 @@
 """Append only existing student captures, with limits visible in each caption."""
 
+import json
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -71,6 +72,13 @@ CAPTURES = (
 )
 
 
+FINAL_MANIFEST = EVIDENCE / "final-captures/manifest.json"
+CAPTURES += tuple(
+    (f"final-captures/{row['file']}", row["title"], row["caption"])
+    for row in json.loads(FINAL_MANIFEST.read_text(encoding="utf-8"))["captures"]
+)
+
+
 def main() -> None:
     styles = getSampleStyleSheet()
     story = []
@@ -89,9 +97,9 @@ def main() -> None:
         story.append(Paragraph(escape(relative), styles["BodyText"]))
         story.append(
             Paragraph(
-                "Original student image retained. Historical $0 spend labels are not measured "
-                "billing. Further platform, model, Jenkins and dashboard screenshots remain "
-                "pending.",
+                "Original student image retained unchanged. Historical $0 spend labels are not "
+                "measured billing. Captions distinguish saved measurements, live displays and "
+                "unverified acceptance claims.",
                 styles["BodyText"],
             )
         )
