@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -273,7 +274,11 @@ def test_readiness_is_not_just_liveness(stack: tuple[TestClient, TestClient, Set
 
 def test_rotating_cookies_cannot_bypass_auth_rate_limit_and_password_is_not_echoed(
     stack: tuple[TestClient, TestClient, Settings],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # All requests belong to one minute. Wall-clock rollover is tested separately;
+    # crossing it here would legitimately reset the limiter during a slow CI run.
+    monkeypatch.setattr("services.gateway.limits.time", SimpleNamespace(time=lambda: 1200.0))
     gateway, _, _ = stack
     for n in range(20):
         response = gateway.post(
