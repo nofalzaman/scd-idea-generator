@@ -56,9 +56,11 @@ def student(services, barrier, number):
         store.call('POST', '/auth/logout', {'token': account['token']})
         result['session_logged_out'] = True
     result['scoring_calls'] = observer.rows
+    final = {r['role']: r for r in observer.rows}
+    result['capacity_rejections'] = sum(r['status'] == 429 for r in observer.rows)
     result['all_roles_valid'] = (
-        len(observer.rows) == 4 and {r['role'] for r in observer.rows} == set(ROLES)
-        and all(r['status'] == 200 and not r['error'] for r in observer.rows)
+        set(final) == set(ROLES)
+        and all(r['status'] == 200 and not r['error'] for r in final.values())
     )
     return result
 

@@ -1,4 +1,5 @@
 import hashlib
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
@@ -16,8 +17,19 @@ class Validators:
 
     def one(self, request: ScoreRequest) -> ScoreReply:
         try:
+            # Only this explicit pre-generation denial is safe to retry. Never
+            # retry an ambiguous timeout, failed provider call or invalid reply.
+            for delay in (2, 4, 8, 16, None):
+                try:
+                    raw = self.scorer.call("POST", "/score", request.model_dump(mode="json"))
+                    break
+                except HTTPException as error:
+                    if (error.status_code != 429 or delay is None
+                        or error.detail != "Local scoring capacity reached; retry this run later"):
+                        raise
+                    time.sleep(delay)
             result = ScoreReply.model_validate(
-                self.scorer.call("POST", "/score", request.model_dump(mode="json"))
+                raw
             )
             validate_scores(request, result.scores)
             return result
