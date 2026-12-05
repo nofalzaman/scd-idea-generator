@@ -1,0 +1,7 @@
+{
+  "validators_sha256_lf": "0ac70a7cc94f137f8fc9990722a29238bf202dad7aaf2b2df30af971777506d6",
+  "image": "scd/validators:25ff35865a06d9ed82faceb14df6d9736aae8952",
+  "ready": 1,
+  "generation": 6,
+  "scope": "Actual test-cluster validator rollout and source identity; no generation call, not final release"
+}
