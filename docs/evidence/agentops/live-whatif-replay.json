@@ -1,0 +1,32 @@
+{
+  "source_commit": "8652628b6304fc4b227cd0692bfeffca8c1c4731",
+  "scope": "Native real-cluster store/KB/verdict with synthetic over-capacity idea; bounded revision, not accepted-objection/model-quality evidence",
+  "base_status": "SUCCEEDED",
+  "base_verdict": "NO-GO",
+  "revision_status": "SUCCEEDED",
+  "revision_version": 2,
+  "action": "whatif",
+  "challenge_status": null,
+  "base_estimated_hours": 1000.0,
+  "revision_estimated_hours": 900.0,
+  "revision_verdict": "NO-GO",
+  "base_unchanged": true,
+  "scores_unchanged": false,
+  "matches_expected": true,
+  "dependency_calls": {
+    "kb": 1,
+    "validators": 0,
+    "verdict": 1,
+    "critic": 0
+  },
+  "base_dependency_calls": {
+    "kb": 1,
+    "verdict": 1
+  },
+  "model_generation_calls": 0,
+  "hosted_calls": 0,
+  "live_clients_blocked_during_replay": true,
+  "bundle_sha256": "3bb774cef3bfd1cd99917519420ca9c968eaf73111dbbe1acffa9a5cbc0c613f",
+  "session_logged_out": true,
+  "source_checked_cli_matched": true
+}
