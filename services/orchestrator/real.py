@@ -149,6 +149,15 @@ class ValidateWorkflow:
             stage = details.get("stage")
             if stage in ("retrieval", "scores", "verdict"):
                 record["output"]["stage"] = stage
+        if kind == "approval":
+            if details.get("approval") == "requested" and "approved" not in details:
+                record["approval"] = "requested"
+            elif type(details.get("approved")) is bool:
+                record["approval"] = "approved" if details["approved"] else "declined"
+        if details.get("injection_blocked") is True:
+            record["injection_blocked"] = True
+        if kind == "agent" and details.get("fallback") in ("used", "unavailable", "not_needed"):
+            record["fallback"] = details["fallback"]
         try:
             self.trace_sink.call("POST", "/trace", record)
         except HTTPException as error:
@@ -224,6 +233,16 @@ class ValidateWorkflow:
                                 for role, reply in agents.items()
                             },
                         }
+                    if tool == "validators" and isinstance(output, dict):
+                        for role, reply in output.get("agents", {}).items():
+                            if reply.get("fallback") in ("used", "unavailable", "not_needed"):
+                                self.event(
+                                    run,
+                                    "agent",
+                                    role,
+                                    "Scorer fallback decision recorded",
+                                    {"fallback": reply["fallback"]},
+                                )
                     record = {
                         "user_id": run["user_id"],
                         "run_id": run["run_id"],
@@ -270,7 +289,14 @@ class ValidateWorkflow:
         }
         self.update(run, "WAITING_" + kind.upper(), pending=pending)
         self.event(
-            run, kind, "supervisor", prompt["message"], {k: v for k, v in pending.items() if k != "context"}
+            run,
+            kind,
+            "supervisor",
+            prompt["message"],
+            {
+                **{k: v for k, v in pending.items() if k != "context"},
+                **({"approval": "requested"} if kind == "approval" else {}),
+            },
         )
 
     def execute(self, run: dict[str, Any], response: dict[str, Any] | None = None) -> None:
@@ -282,7 +308,13 @@ class ValidateWorkflow:
                 return
             if expected == "WAITING_APPROVAL" and not (response or {}).get("approved"):
                 self.update(run, "DECLINED", expected)
-                self.event(run, "state", "supervisor", "Approval declined; no model call was made")
+                self.event(
+                    run,
+                    "approval",
+                    "supervisor",
+                    "Approval declined; no model call was made",
+                    {"approved": False},
+                )
                 return
         try:
             # Unique lease data makes a racing duplicate claim conflict rather than replay work.
@@ -325,6 +357,13 @@ class ValidateWorkflow:
                     },
                 )
             if sanitize(idea.text)[0] != idea.text:
+                self.event(
+                    run,
+                    "error",
+                    "input-guard",
+                    "Model-directed idea instructions rejected",
+                    {"injection_blocked": True},
+                )
                 raise ValueError("Remove model-directed instructions from the idea before validating")
             profile = Profile.model_validate(run["input"]["profile"])
             metadata = identity(self.kb, self.validators, self.verdict) if self.cache is not None else None

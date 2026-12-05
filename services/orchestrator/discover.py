@@ -33,7 +33,11 @@ class DiscoverWorkflow:
                 if not (response or {}).get("approved"):
                     flow.update(run, "DECLINED", expected)
                     flow.event(
-                        run, "approval", "supervisor", "Discover allowance declined; no model call made"
+                        run,
+                        "approval",
+                        "supervisor",
+                        "Discover allowance declined; no model call made",
+                        {"approved": False},
                     )
                     return
         try:
