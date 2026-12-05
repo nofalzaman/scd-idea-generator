@@ -89,3 +89,10 @@ Reproduce from a clean project checkout with `python -m scripts.redis_expiry_pro
 ## Student dashboard observation counters
 
 The history dashboard displays the existing owner-scoped counters for used/unavailable fallbacks, approval requests, recorded approvals/declines and blocked instructions. Missing or invalid counters display unmeasured; measured zero remains zero. Refresh removes old values before requesting new data, so an error cannot leave a stale successful count on screen. These counters reflect stored observations, not proof that all events were collected. The resolved populated-observation screenshot remains unchanged; no collector changes were made.
+
+
+## Explicit workflow decision observations
+
+Fresh workflow traces now populate approval requested/approved/declined from structured server events. Validate, Discover and Challenge declines include explicit false decisions, and approval pauses include a requested marker. Human-readable message text is never parsed to infer a decision. Actual model-directed idea/objection rejection records injection_blocked=true without copying the rejected instructions into its decision trace. This covers these input guards, not every upstream source sanitizer.
+
+Each recorded validator response emits one fallback decision per role when its returned summary explicitly supplies used/unavailable/not_needed, including unavailable fallbacks with no provider attempts. The metrics aggregator counts these decision observations as well as legacy flagged calls; monetary costs still count only call records. No LLM attempt or price is invented from a fallback summary. Old immutable traces are not rewritten, so historical counts may be incomplete. Component/dashboard counters remain limited to stored observations.
