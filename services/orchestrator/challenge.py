@@ -31,7 +31,13 @@ class ChallengeWorkflow:
                 return
             if not (response or {}).get("approved"):
                 flow.update(run, "DECLINED", expected)
-                flow.event(run, "approval", "supervisor", "Challenge declined; no critic model call made")
+                flow.event(
+                    run,
+                    "approval",
+                    "supervisor",
+                    "Challenge declined; no critic model call made",
+                    {"approved": False},
+                )
                 return
         try:
             flow.update(run, "RUNNING", expected, pending={"lease": uuid.uuid4().hex})
@@ -44,6 +50,13 @@ class ChallengeWorkflow:
             assert origin.challenge is not None
             objection = origin.challenge
             if sanitize(objection.objection)[0] != objection.objection:
+                flow.event(
+                    run,
+                    "error",
+                    "input-guard",
+                    "Model-directed objection instructions rejected",
+                    {"injection_blocked": True},
+                )
                 raise ValueError("Model-directed instructions cannot be submitted as an objection")
             snapshot = ScoredEvaluation.model_validate(
                 flow.store.call(
