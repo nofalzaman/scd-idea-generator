@@ -1,0 +1,17 @@
+{
+  "source_commit": "70439e603d415dc90e81bf6603dcac4f4d96ed7d",
+  "deployments": {
+    "agentops": {
+      "before_image": "scd/agentops:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "image": "scd/agentops:70439e603d415dc90e81bf6603dcac4f4d96ed7d",
+      "ready": 1,
+      "observed_generation": 4
+    },
+    "orchestrator": {
+      "before_image": "scd/orchestrator:09185d00e4c5fa294896ee313a2499e000ce2200",
+      "image": "scd/orchestrator:70439e603d415dc90e81bf6603dcac4f4d96ed7d",
+      "ready": 1,
+      "observed_generation": 19
+    }
+  }
+}
