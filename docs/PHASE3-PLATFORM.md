@@ -158,3 +158,10 @@ Reproduce using `python -m scripts.revision_replay_probe --action whatif --out o
 ## Dashboard counter preview rollout — 5 December 2026
 
 After reviewed PR152 passed all required checks, Nofal built the exact Aoun source UI865b534e84bcaeb09b9070b90eb58ac5272c7cbb, loaded the SHA-labelled image into the test cluster and rolled out only ui. It reached one updated/ready replica at observed generation11. The actual application bundle served through the restored localhost18092 preview contains all six counter labels and unmeasured semantics; /ready returned200. Image, asset hash and readiness proof are in docs/evidence/platform/dashboard-counters-rollout.json. The original preview forward expired with its old pod and was restored; no unrelated process was stopped. This is test-preview verification, not final main-SHA publication, personal browser acceptance or model quality.
+
+
+## Actual decision observations — 5 December 2026
+
+After joint PR155 passed all22 required checks, the full-SHA orchestrator and agentops images from70439e603d415dc90e81bf6603dcac4f4d96ed7d were loaded and rolled out on the local test cluster; both reached1/1 ready. A bounded native workflow diagnostic executed inside the deployed supervisor with real store/KB/AgenticOps services and model clients blocked. Its synthetic account recorded2 runs/7 observations/1 tool call, exactly1 approval request/1 decline/1 blocked input, zero approvals/fallbacks/model/hosted calls and unmeasured cost. The session was logged out. This is actual no-generation decision recording, not a human acceptance or live fallback success claim. Historical traces were not rewritten.
+
+Use `python -m scripts.decision_metrics_probe --out outputs/NEW` from a clean exact implementation checkout. It validates fixed dependency hosts, ready deployed image identities and matching normalized workflow source hash. Credentials stay in the pod environment; raw private failure output is not published. Retained proof: docs/evidence/agentops/live-decision-observations.json and docs/evidence/platform/decision-metrics-rollout.json. Normal server budgets were not changed.

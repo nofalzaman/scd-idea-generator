@@ -1,0 +1,27 @@
+{
+  "scope": "Actual deployed native workflow/store/KB/AgenticOps; synthetic decline/input guard",
+  "declined_status": "DECLINED",
+  "input_rejected_status": "FAILED",
+  "observed_metrics": {
+    "runs": 2,
+    "records": 7,
+    "calls": 1,
+    "approval_requests": 1,
+    "approvals": 0,
+    "declines": 1,
+    "blocked_injections": 1,
+    "fallbacks_used": 0,
+    "fallback_unavailable": 0,
+    "cost_measurements": 0,
+    "observed_cost_usd": null
+  },
+  "model_calls": 0,
+  "hosted_calls": 0,
+  "workflow_sha256_lf": "b6c5be2517288e8de8dea11c855227697ca2b378b8c4c9016c26a020ec1bf582",
+  "session_logged_out": true,
+  "source_commit": "36334077b267fb8bb1de187cdf2103796627230c",
+  "deployed_images": {
+    "orchestrator": "scd/orchestrator:70439e603d415dc90e81bf6603dcac4f4d96ed7d",
+    "agentops": "scd/agentops:70439e603d415dc90e81bf6603dcac4f4d96ed7d"
+  }
+}
