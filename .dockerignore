@@ -41,3 +41,6 @@ docs/evidence/scoring/local-lora/*
 
 # Active local operator policy is mounted; never baked into an image.
 config/hosted-budget.json
+
+!docs/evidence/scoring/budget-refresh-20261205/
+!docs/evidence/scoring/budget-refresh-20261205/*.json
