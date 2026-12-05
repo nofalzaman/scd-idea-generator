@@ -137,3 +137,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 - 5 December 2026: Nofal deployed the reviewed joint decision collector/aggregation fix and verified actual no-generation requested/declined/input-guard metrics using a fresh diagnostic account inside the supervisor pod. Two runs and seven records yielded exactly1 request/1 decline/1 blocked input; source/image hashes and logout retained. Historical rows and real student accounts were untouched.
 
 - 5 December 2026: Nofal-account AI-assisted M5 work added expiring explicit spending policy, atomic persistent conservative reservations and request caps, distinct from actual billing. Testing uses only mocks and fixture rates. User confirmed free-tier-only authorization; no paid configuration or provider call is authorized by fixture prices. Active policy remains separate from the disabled source template.
+
+- Recorded the actual zero-dollar free-tier M5 policy rollout and no-provider admission check. AI-assisted cross-account review is disclosed in PR159; no independent human release acceptance or billed-cost measurement is asserted.

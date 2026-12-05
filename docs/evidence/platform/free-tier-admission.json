@@ -1,0 +1,20 @@
+{
+  "scope": "Live M5 admission, empty evidence, no provider generation; not account billing verification",
+  "tier": "free",
+  "daily_usd_limit": "0",
+  "idea_usd_limit": "0",
+  "daily_request_limit": 20,
+  "idea_request_limit": 8,
+  "expires_at": "2026-12-06T19:01:48.101110+00:00",
+  "policy_digest": "67dc00236f8593cdc74b43f1d95f5f601191697c5f05d2fc6f091962df3c3836",
+  "provider_attempts_observed": 0,
+  "cost_measured": false,
+  "receipt": {
+    "kind": "conservative_reservation_not_billing",
+    "policy_digest": "67dc00236f8593cdc74b43f1d95f5f601191697c5f05d2fc6f091962df3c3836",
+    "reserved_usd": "0",
+    "reserved_provider_attempts": 2,
+    "utc_day": "2026-12-05"
+  },
+  "source_sha256": "cfc07f7fe3670651baef38401284422b0a9de659fbb74b15751b6f6c60a0910f"
+}
