@@ -123,3 +123,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 - 5 December 2026: Aoun-account AI-assisted work added bounded offline challenge/what-if revision replay with immutable owned base snapshots and complete terminal scoring comparisons. Transport fixtures are separate from actual model acceptance and live captures. No human labels or decisions were generated.
 
 - 5 December 2026: Nofal-account AI-assisted platform work captured an actual local no-generation version-2 unverified challenge, preserved the base run/scores, and matched offline/source-checked CLI replay. A sanitized summary is committed; full private data and credentials are excluded.
+
+- 5 December 2026: Nofal-account AI-assisted platform work captured actual fresh what-if version 2 (1,000 to 900 hours) with real local store/KB/verdict, no model/hosted calls and matching offline/source-checked CLI replay. Both outcomes honestly remain NO-GO; original run unchanged. Full private recordings stay ignored.
