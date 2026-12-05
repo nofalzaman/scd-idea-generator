@@ -38,3 +38,9 @@ docs/evidence/scoring/*
 docs/evidence/scoring/local-lora/*
 !docs/evidence/scoring/local-lora/qwen-base-comparison.json
 !docs/evidence/scoring/local-lora/qwen-tuned-comparison.json
+
+# Active local operator policy is mounted; never baked into an image.
+config/hosted-budget.json
+
+!docs/evidence/scoring/budget-refresh-20261205/
+!docs/evidence/scoring/budget-refresh-20261205/*.json

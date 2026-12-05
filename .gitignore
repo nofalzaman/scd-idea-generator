@@ -26,3 +26,6 @@ kubeconfig*
 outputs/
 
 .venv-jenkins312/
+
+# Active local operator policy is mounted; never baked into an image.
+config/hosted-budget.json

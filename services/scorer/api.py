@@ -362,7 +362,12 @@ def create_app(settings: Settings | None = None, scorer: LocalScorer | None = No
                         }
                     )
                 except (HTTPException, ValueError):
-                    pass
+                    return result.model_copy(
+                        update={
+                            "fallback": "unavailable",
+                            "error": "Hosted fallback unavailable or blocked by spending policy",
+                        }
+                    )
             return result
         finally:
             slots.release()

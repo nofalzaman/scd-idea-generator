@@ -16,6 +16,7 @@ resources:
 - k8s/revisions.yaml
 - k8s/agentops.yaml
 - k8s/hosted-scoring.yaml
+- k8s/hosted-budget.yaml
 - k8s/drift.yaml
 - k8s/evaluation.yaml
 configMapGenerator:
