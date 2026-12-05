@@ -1,0 +1,31 @@
+{
+  "number": 5,
+  "result": "FAILURE",
+  "building": false,
+  "url": "http://127.0.0.1:18080/job/scd-nightly/5/",
+  "duration": 227231,
+  "timestamp": 1796506656671,
+  "console_sha256": "f41d512f2fdd75ed2e06c77301dc12a86915bd6ee27a297ed7713d6ae9a0943c",
+  "source_commits": [
+    "46c446d6f3b3aaad2714063c81122accffd4a254"
+  ],
+  "passed_test_counts": [
+    "425"
+  ],
+  "scope": "Actual failed nightly on merged dev:425 pass/1 fail; model and retrieval stages skipped",
+  "release_ready": false,
+  "artifacts": {
+    "tests.xml": "a00b1fe567aa3352d59a020776e5f46966c312ab06f3f0d998574225b0136c41"
+  },
+  "ignored_stale_artifacts": [
+    "Archived root retrieval.json is from an older run, not fresh execution"
+  ],
+  "tests": {
+    "tests": 426,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "failed_test": "tests.test_application.test_rotating_cookies_cannot_bypass_auth_rate_limit_and_password_is_not_echoed",
+  "failure_summary": "Expected429 after20 attempts but got401; real fixed-minute clock could roll between attempts. Production limiter unchanged; deterministic-clock test fix follows."
+}

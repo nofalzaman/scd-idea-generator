@@ -21,3 +21,7 @@ Manual screenshots: open local Jenkins â†’ scd-nightly â†’ 1 and captu
 ## Actual cluster execution — 4 December 2026
 
 Job model-eval-20261204-4993c70 completed 1/1 in about 3 minutes 9 seconds using source image 4993c70cfa6e236c281ea23a0ce15c9a35c6a2f0. Both local model regressions matched their experimental baselines. A separate read-only Pod read the persisted evaluation report, and its public HTTPS attempt timed out. The temporary reader was then removed; the PVC and Job evidence remain. See docs/evidence/scoring/kubernetes-evaluation.json. The results still record release_ready=false.
+
+## Nightly5 authentication test boundary failure
+
+The actual merged-dev run5 completed with425 passing tests and1 failure out of426. Its rotating-cookie login-limit assertion used real wall-clock time and could cross the fixed-minute boundary, where the limiter resets. Aoun's test-only follow-up pins that test's limiter-module clock and separately verifies1259.999 ->1260 rollover; production limits and authentication behavior are unchanged. The failure is retained at docs/evidence/jenkins/nightly-5.json. Model/retrieval stages did not execute after the failure. Jenkins archived an older root retrieval.json from its persistent workspace; it is explicitly excluded from new-pass evidence.
