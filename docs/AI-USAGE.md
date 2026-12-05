@@ -126,3 +126,5 @@ human labels, actual effort declarations or signatures. No evaluation measuremen
 
 - 5 December 2026: Nofal-account AI-assisted platform work captured actual fresh what-if version 2 (1,000 to 900 hours) with real local store/KB/verdict, no model/hosted calls and matching offline/source-checked CLI replay. Both outcomes honestly remain NO-GO; original run unchanged. Full private recordings stay ignored.
 - 5 December 2026: Aoun-account AI-assisted report work inspected and attached 15 supplied final PNGs without image edits, retaining SHA-256/byte provenance and captions distinguishing historical saved results from live displays. User confirmed the dashboard observation issue was resolved; no trace-recording change was made.
+
+- 5 December 2026: Nofal-account AI-assisted verification used only two random temporary diagnostic Redis keys through the deployed adapter, measured actual hit/expiry/control survival and cleanup, and retained adapter/image identity. Four guard tests reject unrelated hosts/paths and ensure a colliding existing key is never deleted. No user cache enumeration or model request occurred.
