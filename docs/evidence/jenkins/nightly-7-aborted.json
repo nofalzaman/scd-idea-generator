@@ -1,0 +1,13 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "building": false,
+  "duration": 272179,
+  "number": 7,
+  "result": "ABORTED",
+  "timestamp": 1796507346673,
+  "url": "http://127.0.0.1:18080/job/scd-nightly/7/",
+  "scope": "Superseded queued diagnostic stopped while repairing nested test clients; no model/retrieval acceptance",
+  "console_sha256": "9d2c9aee490d298362a4c167aab49ed4905ed9ca07ac7c2094c29f2672db4699",
+  "source_commits": [],
+  "release_ready": false
+}

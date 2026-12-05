@@ -25,3 +25,11 @@ Job model-eval-20261204-4993c70 completed 1/1 in about 3 minutes 9 seconds using
 ## Nightly5 authentication test boundary failure
 
 The actual merged-dev run5 completed with425 passing tests and1 failure out of426. Its rotating-cookie login-limit assertion used real wall-clock time and could cross the fixed-minute boundary, where the limiter resets. Aoun's test-only follow-up pins that test's limiter-module clock and separately verifies1259.999 ->1260 rollover; production limits and authentication behavior are unchanged. The failure is retained at docs/evidence/jenkins/nightly-5.json. Model/retrieval stages did not execute after the failure. Jenkins archived an older root retrieval.json from its persistent workspace; it is explicitly excluded from new-pass evidence.
+
+## Actual nightly recovery — 6 December 2026
+
+Retry6 reached a nested in-process fixture-client portal wait and was aborted after timed thread dumps; superseded diagnostic7 was stopped before a source checkout. Both statuses and exclusions are retained, not replaced by later success. Aoun's reviewed PR165 manages the four native service TestClient lifetimes with ExitStack; the two implicated tests passed five consecutive collections before full verification.
+
+Actual diagnostic nightly8 succeeded in480.479 seconds with427 tests, zero failures/errors/skips, both strict local base/tuned regression checks and the human retrieval baseline. The exact source commit8a0460ab8128ac6938dede7048057050d9477c60 has the identical complete Git tree as integrated dev d5f2b1f (full commit/tree identity in docs/evidence/jenkins/nightly-8.json). Retrieval Recall@5 remains0.63333; covered fraction0.8. These are no-regression results, not sufficient model quality or final human acceptance.
+
+All six archived files in run8 are under outputs/nightly/8/. Test XML, retrieval, both reports and both regression summaries are build-specific; no older root artifact is counted. The scheduled job was restored to dev after diagnostic checkout. No hosted API key, publication, deployment or main-release smoke was used by this nightly. Evidence includes sanitized abort summaries6/7 and success8 plus actual model/regression reports. Original failing5, prior successful4 and known model failures remain available. Source-owned scripts and public evidence contain no Jenkins account or model key.
