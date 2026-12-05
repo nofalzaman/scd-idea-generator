@@ -1,4 +1,4 @@
-"""Fixed local-cluster unverified challenge probe; generation is forbidden."""
+"""Fixed local-cluster revision probe; generation is forbidden."""
 
 import argparse
 import base64
@@ -24,6 +24,7 @@ from shared.runtime import ServiceClient
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--action", choices=("challenge", "whatif"), default="challenge")
     args = parser.parse_args()
     repo, root = Path(__file__).resolve().parents[1], args.out.resolve()
     if Path.cwd().resolve() != repo or not root.is_relative_to((repo / "outputs").resolve()):
@@ -166,29 +167,45 @@ def main() -> None:
             "/runs",
             {
                 **base["input"],
-                "idea": evaluation["idea"],
+                "idea": evaluation["idea"]
+                if args.action == "challenge"
+                else {**evaluation["idea"], "estimated_hours": 900},
                 "idea_id": base["idea_id"],
-                "request_id": f"revision-challenge-{secrets.token_hex(8)}",
-                "origin": {"action": "challenge", "base_run_id": base["run_id"], "challenge": challenge},
+                "request_id": f"revision-{args.action}-{secrets.token_hex(8)}",
+                "origin": {
+                    "action": args.action,
+                    "base_run_id": base["run_id"],
+                    **({"challenge": challenge} if args.action == "challenge" else {}),
+                },
             },
         )
         initial = copy.deepcopy(revision)
         records = []
         flow = ValidateWorkflow(
-            store, Recorder(clients["verdict"], "verdict", revision, records), blocked, blocked
+            store,
+            Recorder(clients["verdict"], "verdict", revision, records),
+            Recorder(clients["kb"], "kb", revision, records),
+            blocked,
         )
         at = datetime.now(UTC)
-        ChallengeWorkflow(flow, blocked).execute(revision)
+        worker = ChallengeWorkflow(flow, blocked) if args.action == "challenge" else flow
+        worker.execute(revision)
         terminal = store.call("GET", f"/runs/{revision['run_id']}", params=params)
         revised = store.call("GET", f"/runs/{revision['run_id']}/evaluation", params=params)
         if (
             terminal["status"] != "SUCCEEDED"
-            or revised["challenge"]["status"] != "unverified"
+            or (args.action == "challenge" and revised["challenge"]["status"] != "unverified")
             or blocked.calls
         ):
-            raise RuntimeError("Expected an unverified no-generation challenge")
-        if revised["input"]["scores"] != evaluation["input"]["scores"]:
+            raise RuntimeError("Expected a completed no-generation revision")
+        if args.action == "challenge" and revised["input"]["scores"] != evaluation["input"]["scores"]:
             raise RuntimeError("Unverified challenge changed saved scores")
+        if args.action == "whatif" and (
+            revised["idea"]["estimated_hours"] != 900
+            or terminal["result"]["verdict"] != "NO-GO"
+            or revised["challenge"] is not None
+        ):
+            raise RuntimeError("What-if must apply the changed estimate without inventing a positive verdict")
         if store.call("GET", f"/runs/{base['run_id']}", params=params) != base:
             raise RuntimeError("Original run changed during revision")
         expected = {k: terminal.get(k) for k in ("status", "result", "error")}
@@ -223,15 +240,19 @@ def main() -> None:
             "source_commit": source,
             "scope": (
                 "Native real-cluster store/KB/verdict with synthetic over-capacity idea; "
-                "unverified no-numeric-claim challenge, not accepted-objection/model-quality evidence"
+                "bounded revision, not accepted-objection/model-quality evidence"
             ),
             "base_status": base["status"],
             "base_verdict": base["result"]["verdict"],
             "revision_status": terminal["status"],
             "revision_version": terminal["version"],
-            "challenge_status": revised["challenge"]["status"],
+            "action": args.action,
+            "challenge_status": revised["challenge"]["status"] if revised["challenge"] else None,
+            "base_estimated_hours": evaluation["idea"]["estimated_hours"],
+            "revision_estimated_hours": revised["idea"]["estimated_hours"],
+            "revision_verdict": terminal["result"]["verdict"],
             "base_unchanged": True,
-            "scores_unchanged": True,
+            "scores_unchanged": revised["input"]["scores"] == evaluation["input"]["scores"],
             "matches_expected": True,
             "dependency_calls": result["dependency_calls"],
             "base_dependency_calls": {
