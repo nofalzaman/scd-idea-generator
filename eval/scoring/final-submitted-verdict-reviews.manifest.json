@@ -1,0 +1,39 @@
+{
+  "status": "final_supplied_reviews",
+  "owner_instruction_date": "2026-12-06",
+  "owner_decision": "Finalize supplied reviews due to time constraint and state the rubric limitation",
+  "final_packet": "eval/scoring/final-submitted-verdict-reviews.jsonl",
+  "final_packet_sha256": "3f584c6818a4cbcc3f4ced18111ab046fddb65713a82dfad0b64d4e5eff3c0a9",
+  "source_review_sha256": {
+    "aoun.jsonl": "dc999c939fab3b9d1119ee540ce74884c271dc6f170f8841f1d5040b5be879bd",
+    "nofal.jsonl": "5544f831429c672e9d475022c223142a596cd7c354036ac4a003694105c8704d",
+    "reconciled.jsonl": "3f584c6818a4cbcc3f4ced18111ab046fddb65713a82dfad0b64d4e5eff3c0a9"
+  },
+  "source_provenance_sha256": "1369e8081b0b01d51ff6ed5bc1087d4a19cd16bfccc30124849a3f24fa8136b0",
+  "human_decisions_changed": false,
+  "new_human_review_claimed": false,
+  "official_rubric_aligned": false,
+  "threshold_tuning_performed": false,
+  "summary": {
+    "cases": 12,
+    "aoun_labels": 12,
+    "nofal_labels": 12,
+    "reconciled": 12,
+    "ready": true,
+    "reconciled_class_counts": {
+      "GO": 2,
+      "PIVOT": 1,
+      "NO-GO": 5,
+      "INSUFFICIENT_EVIDENCE": 4
+    },
+    "missing_verdict_classes": [],
+    "class_coverage_complete": true,
+    "scope": "Review completeness and class coverage; not a scoring-quality or release pass"
+  },
+  "limitations": [
+    "Supplied two-comparator GO interpretation differs from official M11 three-independent-source/two-platform rule",
+    "Documents disclose preview-only review and do not consistently recognize the supplied profile",
+    "Twelve AI-authored idea cases are a small declared human-labelled reference set",
+    "Finalizing the submitted packet is not official-rubric calibration or release acceptance"
+  ]
+}

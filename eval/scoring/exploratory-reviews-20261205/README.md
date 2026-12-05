@@ -1,4 +1,6 @@
-# Exploratory human verdict reviews
+# Supplied verdict reviews: finalized with declared limitations
+
+On 6 December 2026 the owner finalized these already-supplied reviews due to time constraints and requested the rubric mismatch be stated as a limitation. Decisions/reasons were not changed and no new human review is claimed. The final byte-identical reconciled packet is eval/scoring/final-submitted-verdict-reviews.jsonl; its manifest freezes source hashes and finalization scope. The comparison remains exploratory in method, while the supplied review deliverable is final. Replacement reviews are not being requested.
 
 Imported on 5 December 2026 from the three student-supplied Word documents. The owner explicitly chose **exploratory reviews only** after the review criteria were compared with the official rubric. The canonical unlabelled official packet remains unchanged.
 
