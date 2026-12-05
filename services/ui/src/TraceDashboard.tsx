@@ -10,6 +10,12 @@ type Metrics = {
   cache_lookups: number;
   cache_hit_rate: number | null;
   truncated: boolean;
+  fallbacks_used?: number | null;
+  fallback_unavailable?: number | null;
+  approval_requests?: number | null;
+  approvals?: number | null;
+  declines?: number | null;
+  blocked_injections?: number | null;
   agents: Record<
     string,
     {
@@ -19,6 +25,12 @@ type Metrics = {
     }
   >;
 };
+
+function count(value: number | null | undefined) {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0
+    ? String(value)
+    : "unmeasured";
+}
 
 export function TraceDashboard() {
   const [value, setValue] = useState<Metrics | null>(null);
@@ -40,7 +52,7 @@ export function TraceDashboard() {
     <section className="card" aria-label="Workflow observations">
       <h2>Workflow observations</h2>
       <button disabled={busy} onClick={() => void refresh()}>
-        {busy ? "Loading�" : "Load my metrics"}
+        {busy ? "Loading..." : "Load my metrics"}
       </button>
       {error && <p role="alert">{error}</p>}
       {value && (
@@ -49,7 +61,7 @@ export function TraceDashboard() {
             <p>Showing the first 10,000 stored observations.</p>
           )}
           <p>
-            {value.runs} runs � {value.records} observations � {value.calls}{" "}
+            {value.runs} runs; {value.records} observations; {value.calls}{" "}
             recorded tool/model calls
           </p>
           <p>
@@ -66,13 +78,31 @@ export function TraceDashboard() {
               : "$" + value.observed_cost_usd.toFixed(4)}{" "}
             across {value.cost_measurements} measured calls.
           </p>
+          <dl aria-label="Recorded workflow decisions">
+            <dt>Fallbacks used</dt>
+            <dd>{count(value.fallbacks_used)}</dd>
+            <dt>Fallbacks unavailable</dt>
+            <dd>{count(value.fallback_unavailable)}</dd>
+            <dt>Approval requests</dt>
+            <dd>{count(value.approval_requests)}</dd>
+            <dt>Approvals recorded</dt>
+            <dd>{count(value.approvals)}</dd>
+            <dt>Declines recorded</dt>
+            <dd>{count(value.declines)}</dd>
+            <dt>Blocked instructions</dt>
+            <dd>{count(value.blocked_injections)}</dd>
+          </dl>
+          <p>
+            Counts reflect stored observations for your account. Missing records
+            are not proof that an event never happened.
+          </p>
           {Object.entries(value.agents).map(([name, agent]) => (
             <p key={name}>
-              {name} � {agent.observed_calls} calls � p95{" "}
+              {name}; {agent.observed_calls} calls; p95{" "}
               {agent.p95_latency_ms === null
                 ? "unmeasured"
                 : agent.p95_latency_ms.toFixed(0) + " ms"}{" "}
-              � {agent.latency_measurements} latency measurements
+              ; {agent.latency_measurements} latency measurements
             </p>
           ))}
         </>
