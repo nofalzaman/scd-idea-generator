@@ -22,3 +22,5 @@ COPY data/snapshots/public-cards.jsonl ./data/snapshots/public-cards.jsonl
 COPY docs/evidence/scoring/local-lora/qwen-base-comparison.json docs/evidence/scoring/local-lora/qwen-tuned-comparison.json ./docs/evidence/scoring/local-lora/
 USER 10001:10001
 CMD ["python", "-m", "jobs.evaluation.run"]
+
+COPY docs/evidence/scoring/budget-refresh-20261205/ ./docs/evidence/scoring/budget-refresh-20261205/

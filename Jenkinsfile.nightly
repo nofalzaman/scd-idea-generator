@@ -44,9 +44,9 @@ pipeline {
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
                     ./.venv-jenkins312/Scripts/python.exe -m jobs.local_scoring_benchmark --model scd-qwen-tuned:experiment-v1 --out "\$scdNightlyRun/tuned"
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv-jenkins312/Scripts/python.exe -m jobs.scoring_regression --baseline docs/evidence/scoring/local-lora/qwen-base-comparison.json --candidate "\$scdNightlyRun/base/report.json" --out "\$scdNightlyRun/base-regression.json"
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.scoring_regression --baseline docs/evidence/scoring/budget-refresh-20261205/base-report.json --candidate "\$scdNightlyRun/base/report.json" --out "\$scdNightlyRun/base-regression.json"
                     if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
-                    ./.venv-jenkins312/Scripts/python.exe -m jobs.scoring_regression --baseline docs/evidence/scoring/local-lora/qwen-tuned-comparison.json --candidate "\$scdNightlyRun/tuned/report.json" --out "\$scdNightlyRun/tuned-regression.json"
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.scoring_regression --baseline docs/evidence/scoring/budget-refresh-20261205/tuned-report.json --candidate "\$scdNightlyRun/tuned/report.json" --out "\$scdNightlyRun/tuned-regression.json"
                     exit \$LASTEXITCODE
                 """
             }

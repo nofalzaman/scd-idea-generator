@@ -55,7 +55,7 @@ def run_evaluation(root: Path, run_id: str, url: str) -> dict[str, Any]:
             )
             candidate = json.loads((destination / "report.json").read_text(encoding="utf-8"))
             baseline = json.loads(
-                Path(f"docs/evidence/scoring/local-lora/qwen-{kind}-comparison.json").read_text(
+                Path(f"docs/evidence/scoring/budget-refresh-20261205/{kind}-report.json").read_text(
                     encoding="utf-8"
                 )
             )

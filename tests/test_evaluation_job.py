@@ -18,7 +18,7 @@ def test_real_execution_is_required_and_existing_runs_are_not_overwritten(tmp_pa
         destination = Path(args[args.index("--out") + 1])
         destination.mkdir()
         kind = destination.name
-        baseline = Path(f"docs/evidence/scoring/local-lora/qwen-{kind}-comparison.json")
+        baseline = Path(f"docs/evidence/scoring/budget-refresh-20261205/{kind}-report.json")
         (destination / "report.json").write_text(baseline.read_text(), encoding="utf-8")
 
     monkeypatch.setattr(subprocess, "run", execute)
