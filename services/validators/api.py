@@ -24,13 +24,14 @@ class Validators:
                     raw = self.scorer.call("POST", "/score", request.model_dump(mode="json"))
                     break
                 except HTTPException as error:
-                    if (error.status_code != 429 or delay is None
-                        or error.detail != "Local scoring capacity reached; retry this run later"):
+                    if (
+                        error.status_code != 429
+                        or delay is None
+                        or error.detail != "Local scoring capacity reached; retry this run later"
+                    ):
                         raise
                     time.sleep(delay)
-            result = ScoreReply.model_validate(
-                raw
-            )
+            result = ScoreReply.model_validate(raw)
             validate_scores(request, result.scores)
             return result
         except (HTTPException, ValueError, ValidationError):

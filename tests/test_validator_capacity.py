@@ -4,12 +4,12 @@ from services.validators.api import Validators
 from shared.scoring import ScoreReply, abstain
 from tests.test_real_validation import request
 
-CAPACITY = 'Local scoring capacity reached; retry this run later'
+CAPACITY = "Local scoring capacity reached; retry this run later"
 
 
 def test_capacity_denial_retries_before_generation_and_returns_valid_reply(monkeypatch):
     waits = []
-    monkeypatch.setattr('services.validators.api.time.sleep', waits.append)
+    monkeypatch.setattr("services.validators.api.time.sleep", waits.append)
     value = request()
 
     class Scorer:
@@ -19,7 +19,7 @@ def test_capacity_denial_retries_before_generation_and_returns_valid_reply(monke
             self.calls += 1
             if self.calls < 3:
                 raise HTTPException(429, CAPACITY)
-            return ScoreReply(scores=abstain(value, 'No supported claim'), attempts=1).model_dump()
+            return ScoreReply(scores=abstain(value, "No supported claim"), attempts=1).model_dump()
 
     scorer = Scorer()
     reply = Validators(scorer).one(value)
@@ -29,7 +29,7 @@ def test_capacity_denial_retries_before_generation_and_returns_valid_reply(monke
 
 def test_capacity_retry_is_bounded_and_other_failures_are_never_retried(monkeypatch):
     waits = []
-    monkeypatch.setattr('services.validators.api.time.sleep', waits.append)
+    monkeypatch.setattr("services.validators.api.time.sleep", waits.append)
 
     class Scorer:
         def __init__(self, status, detail):
@@ -42,7 +42,7 @@ def test_capacity_retry_is_bounded_and_other_failures_are_never_retried(monkeypa
     scorer = Scorer(429, CAPACITY)
     assert Validators(scorer).one(request()).error is not None
     assert scorer.calls == 5 and waits == [2, 4, 8, 16]
-    for status, detail in [(429, 'Provider quota'), (502, 'Timeout'), (503, CAPACITY)]:
+    for status, detail in [(429, "Provider quota"), (502, "Timeout"), (503, CAPACITY)]:
         waits.clear()
         scorer = Scorer(status, detail)
         assert Validators(scorer).one(request()).error is not None
