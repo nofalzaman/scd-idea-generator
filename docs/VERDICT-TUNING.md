@@ -1,0 +1,11 @@
+# Offline verdict settings experiment
+
+The final supplied reviews retain their declared mismatch with official M11. This is an in-sample settings search, not unseen validation or a claim of official rubric alignment. Human labels and original frozen contexts are unchanged.
+
+Run `python -m jobs.verdict_tuning --out outputs/NEW` from a clean committed source tree. It refuses an existing destination and verifies final cases, public journal, configuration and LF-normalized engine identity. The private original journal hash is retained in tuning-input-provenance.json. Public observations are summarized, so only the M11 snapshots and remaining top-level fields were checked for exact equality against the raw archive; no raw-model replay is asserted. Every recorded baseline is reproduced before searching. No live model or provider is called.
+
+The actual grid has five GO thresholds60/65/70/75/80, five NO-GO thresholds40/45/50/55/60, floors1/1.5/2 and15 portfolio weight vectors (three presets plus12 proportional perturbations). The fixed evidence, feasibility, risk, duplicate and confidence gates cannot be relaxed by the search. Selection minimizes human NO-GO predicted GO first, then total errors, then deviation from baseline; ties retain baseline.
+
+All1,125 candidates produced the same outputs. Per model,10 cases were hard-gated and2 lacked supported dimensions, leaving zero fully supported threshold-eligible cases. Agreement stayed6/12 (50%) and human NO-GO predicted GO stayed0/5. Current70/50/floor1.5, confidence0.5 and portfolio15/15/15/25/10/20 remain the selected settings. The current deployed ConfigMap was checked equal. This negative result demonstrates that changing thresholds cannot replace missing evidence.
+
+Actual source/input hashes, before/after matrices and grid summary: docs/evidence/verdict-tuning/settings-search.json. Full numeric grid: settings-search.csv; weights are generated in deterministic order by the published code. The complete local candidate audit also remains in the ignored experiment output directory. Original pre-experiment comparisons and finalization manifests remain historical records; this later experiment does not alter their old claims or labels.

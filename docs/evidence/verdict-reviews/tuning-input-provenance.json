@@ -1,0 +1,96 @@
+{
+  "cases": 12,
+  "independent_agreement": 0.75,
+  "versions": {
+    "scd-qwen-base:experiment-v1": {
+      "confusion_matrix_actual_rows_predicted_columns": {
+        "GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 2
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 2,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 4
+        }
+      },
+      "agreement": 0.5,
+      "human_no_go_predicted_go": 0
+    },
+    "scd-qwen-tuned:experiment-v1": {
+      "confusion_matrix_actual_rows_predicted_columns": {
+        "GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 2
+        },
+        "PIVOT": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 1
+        },
+        "NO-GO": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 2,
+          "INSUFFICIENT_EVIDENCE": 3
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "GO": 0,
+          "PIVOT": 0,
+          "NO-GO": 0,
+          "INSUFFICIENT_EVIDENCE": 4
+        }
+      },
+      "agreement": 0.5,
+      "human_no_go_predicted_go": 0
+    }
+  },
+  "source_commit": "2766a1e1a02c2b6a408c3f25d8234942a713989f",
+  "benchmark_sha256": "fc3fd984cfc8de536904e1e0b135e75bb364c0cd9ebceeed6327780d82d03ead",
+  "engine_sha256": "f70cef2cc48bfd5ff2d867ac785c700ddf009919d26d99f65b10fd44e845fbca",
+  "cases_sha256": "3f584c6818a4cbcc3f4ced18111ab046fddb65713a82dfad0b64d4e5eff3c0a9",
+  "reference_sha256": "139727aad8e089822c84017acb37dcbad7c23638c61661a0486853e305de1955",
+  "config_sha256": "82aa4c057fcd556e14926f54d287a9d7f3b911c198bf04ec7d38b49bda080ac1",
+  "scorer_sha256": "10ad6d3433862a77c8493af8459a94afdb4b5601ae3a2994afa596bf228f49a3",
+  "prompt_version": "scoring@v6",
+  "model_digests": {
+    "scd-qwen-base:experiment-v1": "030d30545bfdaefb89bdfd76f0ea9cac780e510db11846dbe1a57649f24d6c07",
+    "scd-qwen-tuned:experiment-v1": "cefb45627f6deb017572f300e1d734a532a9db79dfa1a9b6869e7f1ebee81f3d"
+  },
+  "scope": "Exploratory-label diagnostic against unchanged official M11; not rubric acceptance",
+  "hosted_calls": 0,
+  "threshold_tuning_performed": false,
+  "release_ready": false,
+  "journal_sha256": "5a883fec295d20867f12d9cb91a8a76a4fddff5e193ecc0636aa5009249e1fbe",
+  "limits": [
+    "Alternative exploratory criteria, not official rubric ground truth",
+    "Ten of twelve cases per model skipped inference under deterministic gates",
+    "Only two cases per model exercised scoring; no thresholds or weights tuned",
+    "Zero unsafe GO is not evidence of overall quality or statistical safety"
+  ],
+  "public_journal_sha256": "b7e1cb22ddd9a658d8584b40a3683c2c022b958d79ed161039c5e847738c8925",
+  "canonical_m11_snapshot_sha256": "d41f36f4ded4958680af776b77523c8f7a61da554b3bffd7c25b57ab8fed43de",
+  "raw_public_m11_snapshot_equivalence_verified": true,
+  "projection_excludes_fields": [
+    "observations"
+  ],
+  "provenance_note": "Public observation summaries differ from the private raw reply archive. Every M11 snapshot and all other top-level values match exactly; this experiment reuses scores, not raw model replay."
+}
