@@ -1,0 +1,17 @@
+{
+  "mode": "fixture",
+  "synthetic": true,
+  "ready": true,
+  "registration": "passed",
+  "profile_versions": [
+    1,
+    2
+  ],
+  "first_run": "run_a79f1d24cb024a2888f1a17f49909e05",
+  "first_verdict": "GO",
+  "first_score": 70.5,
+  "changed_run": "run_d7a6996c89f544729d1b8de520f60b20",
+  "changed_verdict": "NO-GO",
+  "hours_gap": 80,
+  "elapsed_seconds": 1.604
+}

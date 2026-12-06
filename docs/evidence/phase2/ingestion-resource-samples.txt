@@ -1,0 +1,13 @@
+2026-11-30T18:01:00.4894457Z
+NAME                            CPU(cores)   MEMORY(bytes)
+analyst-6c7bc8485f-cn8vc        3m           96Mi
+gateway-7f887787d4-nxdx6        7m           63Mi
+kb-6fb986d6f5-fddfc             1998m        945Mi
+orchestrator-7d4fbbc5fd-97xxg   8m           61Mi
+postgres-0                      20m          37Mi
+redis-0                         14m          16Mi
+scouts-7c77588f99-q8v5g         4m           67Mi
+store-6894d5c6dd-2zs6j          5m           99Mi
+tools-6f48c686ff-52nb2          3m           51Mi
+ui-7884cb84b5-vtnxz             1m           19Mi
+verdict-55d64cddc4-v555k        3m           155Mi

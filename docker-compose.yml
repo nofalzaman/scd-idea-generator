@@ -1,0 +1,539 @@
+services:
+  gateway:
+    image: scd/gateway:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Generate secrets}@redis:6379/0
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    ports:
+    - 127.0.0.1:18090:8000
+    depends_on:
+      store:
+        condition: service_healthy
+      orchestrator:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  store:
+    image: scd/store:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/store/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      DATABASE_URL: postgresql+psycopg://idea:${POSTGRES_PASSWORD:?Generate secrets}@postgres:5432/ideas
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+  orchestrator:
+    image: scd/orchestrator:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      RUN_TOKEN_BUDGET: ${RUN_TOKEN_BUDGET:-80000}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Generate secrets}@redis:6379/0
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      store:
+        condition: service_healthy
+      verdict:
+        condition: service_healthy
+      validators:
+        condition: service_healthy
+      ideation:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      critic:
+        condition: service_healthy
+  verdict:
+    image: scd/verdict:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/verdict/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      VERDICT_CONFIG: /app/config/verdict-v1.json
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+  postgres:
+    image: postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_DB: ideas
+      POSTGRES_USER: idea
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate secrets}
+    volumes:
+    - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U idea -d ideas
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-bookworm@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Generate secrets}
+    command:
+    - sh
+    - -c
+    - exec redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy allkeys-lru
+      --requirepass "$$REDIS_PASSWORD"
+    volumes:
+    - redis-data:/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  ui:
+    image: scd/ui:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/ui/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    ports:
+    - 127.0.0.1:18091:8080
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:8080/ready
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  tools:
+    image: scd/tools:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/tools/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      TOOL_STATE_PATH: /data/tools.sqlite
+      HOSTED_BUDGET_POLICY: /etc/hosted-budget/policy.json
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on: {}
+    volumes:
+    - tools-data:/data
+    - ${HOSTED_BUDGET_POLICY_FILE:-./config/hosted-budget.example.json}:/etc/hosted-budget/policy.json:ro
+  scouts:
+    image: scd/scouts:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/scouts/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      SCOUT_DATA_PATH: /data/scouts
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      tools:
+        condition: service_healthy
+    volumes:
+    - scouts-data:/data
+  kb:
+    image: scd/kb:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/kb/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      DATABASE_URL: postgresql+psycopg://idea:${POSTGRES_PASSWORD:?Generate secrets}@postgres:5432/ideas
+      EMBED_MODEL_DIR: /models/bge
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      postgres:
+        condition: service_healthy
+  analyst:
+    image: scd/analyst:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/analyst/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      WORKFLOW_MODE: ${WORKFLOW_MODE:-real}
+      COOKIE_SECURE: 'false'
+      GATEWAY_URL: http://gateway:8000
+      STORE_URL: http://store:8000
+      ORCHESTRATOR_URL: http://orchestrator:8000
+      VERDICT_URL: http://verdict:8000
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      ANALYST_CACHE_PATH: /data/analysis.json
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      kb:
+        condition: service_healthy
+    volumes:
+    - analyst-data:/data
+  ingestion:
+    image: scd/ingestion:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: jobs/ingestion/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      KB_INGEST_URL: http://kb:8000
+    profiles:
+    - maintenance
+    read_only: true
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    depends_on:
+      kb:
+        condition: service_healthy
+  scorer:
+    image: scd/scorer:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/scorer/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      SCORING_MODEL: ${SCORING_MODEL:-llama3.2:3b}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on: {}
+    mem_limit: 384m
+    cpus: '1'
+    extra_hosts:
+    - host.docker.internal:host-gateway
+  validators:
+    image: scd/validators:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/validators/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      scorer:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: '1'
+  ideation:
+    image: scd/ideation:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/ideation/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      scorer:
+        condition: service_healthy
+      critic:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: '1'
+  critic:
+    image: scd/critic:${IMAGE_TAG:?Set the full commit SHA}
+    build:
+      context: .
+      dockerfile: services/critic/Dockerfile
+      args:
+        VCS_REF: ${IMAGE_TAG}
+    environment:
+      ENVIRONMENT: production
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?Run scripts/init_local.py}
+    read_only: true
+    tmpfs:
+    - /tmp
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      scorer:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: '1'
+volumes:
+  postgres-data: {}
+  redis-data: {}
+  tools-data: {}
+  scouts-data: {}
+  analyst-data: {}

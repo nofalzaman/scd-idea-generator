@@ -1,0 +1,26 @@
+{
+  "scope": "Actual local-only repeat after fallback admission change; original baseline retained",
+  "release_ready": false,
+  "models": {
+    "base": {
+      "old_report_sha256": "3adbefd592b06ad26d126310beb0b3c7a1d35210612f03e4bb36313f1791a6c6",
+      "new_report_sha256": "2eb2a5801d8fed361d59bbabda02c1fc8d497f95a3ee0b76c6ad7f6055d0e52d",
+      "old_implementation_digest": "10ad6d3433862a77c8493af8459a94afdb4b5601ae3a2994afa596bf228f49a3",
+      "new_implementation_digest": "92f1eea24d5c869ca21ffb9949738a13a3fe0d9442b65fa3ca02ecc40b8b4cb1",
+      "quality_metrics_identical": true,
+      "old_mean_latency_ms": 3674.9514183344822,
+      "new_mean_latency_ms": 3505.195133337596,
+      "latency_claim": "Observed repeat only; no improvement claim"
+    },
+    "tuned": {
+      "old_report_sha256": "0a77edc0e47268674c91f9b39b29abc9b354c50a6dff9954a52e3186e346860a",
+      "new_report_sha256": "6a95fbaa0873a6c50450171742c1208e2cbbff646ee2a8b04ce4aefc88925717",
+      "old_implementation_digest": "10ad6d3433862a77c8493af8459a94afdb4b5601ae3a2994afa596bf228f49a3",
+      "new_implementation_digest": "92f1eea24d5c869ca21ffb9949738a13a3fe0d9442b65fa3ca02ecc40b8b4cb1",
+      "quality_metrics_identical": true,
+      "old_mean_latency_ms": 2387.5506516662426,
+      "new_mean_latency_ms": 2628.278926667796,
+      "latency_claim": "Observed repeat only; no improvement claim"
+    }
+  }
+}

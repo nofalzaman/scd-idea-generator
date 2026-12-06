@@ -1,0 +1,71 @@
+pipeline {
+    agent { label 'nofal-laptop' }
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        timeout(time: 30, unit: 'MINUTES')
+        buildDiscarder(logRotator(numToKeepStr: '14'))
+    }
+    triggers { cron('TZ=Asia/Karachi\nH 2 * * *') }
+    environment {
+        OMP_NUM_THREADS = '1'
+        OPENBLAS_NUM_THREADS = '1'
+        TOKENIZERS_PARALLELISM = 'false'
+        PYTHONUNBUFFERED = '1'
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                powershell 'py -3.12 -m scripts.normalize_checkout; exit $LASTEXITCODE'
+            }
+        }
+        stage('Prepare') {
+            steps {
+                powershell """
+                    py -3.12 -m venv .venv-jenkins312
+                    if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+                    ./.venv-jenkins312/Scripts/python.exe -m pip install -r requirements-dev.txt
+                    exit \$LASTEXITCODE
+                """
+            }
+        }
+        stage('Behaviour and scoring regressions') {
+            options { timeout(time: 8, unit: 'MINUTES') }
+            steps {
+                powershell './.venv-jenkins312/Scripts/python.exe -m pytest -vv -o faulthandler_timeout=120 --junitxml="outputs/nightly/$env:BUILD_NUMBER/tests.xml"; exit $LASTEXITCODE'
+            }
+        }
+        stage('Local model baseline comparison') {
+            steps {
+                powershell """
+                    \$scdNightlyRun = "outputs/nightly/\$env:BUILD_NUMBER"
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.local_scoring_benchmark --model scd-qwen-base:experiment-v1 --out "\$scdNightlyRun/base"
+                    if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.local_scoring_benchmark --model scd-qwen-tuned:experiment-v1 --out "\$scdNightlyRun/tuned"
+                    if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.scoring_regression --baseline docs/evidence/scoring/budget-refresh-20261205/base-report.json --candidate "\$scdNightlyRun/base/report.json" --out "\$scdNightlyRun/base-regression.json"
+                    if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.scoring_regression --baseline docs/evidence/scoring/budget-refresh-20261205/tuned-report.json --candidate "\$scdNightlyRun/tuned/report.json" --out "\$scdNightlyRun/tuned-regression.json"
+                    exit \$LASTEXITCODE
+                """
+            }
+        }
+        stage('Human retrieval baseline') {
+            steps {
+                powershell """
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.prepare_embedding --output data/models/jenkins-bge
+                    if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
+                    ./.venv-jenkins312/Scripts/python.exe -m jobs.retrieval_benchmark --model-dir data/models/jenkins-bge --output "outputs/nightly/\$env:BUILD_NUMBER/retrieval.json"
+                    exit \$LASTEXITCODE
+                """
+            }
+        }
+    }
+    post {
+        always {
+            junit testResults: "outputs/nightly/${env.BUILD_NUMBER}/tests.xml", allowEmptyResults: true
+            archiveArtifacts artifacts: "outputs/nightly/${env.BUILD_NUMBER}/**/report.json,outputs/nightly/${env.BUILD_NUMBER}/*-regression.json,outputs/nightly/${env.BUILD_NUMBER}/tests.xml,outputs/nightly/${env.BUILD_NUMBER}/retrieval.json", allowEmptyArchive: true
+        }
+    }
+}

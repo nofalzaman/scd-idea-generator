@@ -1,0 +1,63 @@
+{
+  "runtime_source_sha": "5519ef93bb4458f305595ba94b4f030fac6d74e3",
+  "updated_modules": [
+    "gateway",
+    "store",
+    "ui",
+    "scorer",
+    "critic",
+    "ideation",
+    "orchestrator"
+  ],
+  "images": {
+    "analyst": [
+      "scd/analyst:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+    ],
+    "critic": [
+      "scd/critic:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+    ],
+    "gateway": [
+      "scd/gateway:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+    ],
+    "ideation": [
+      "scd/ideation:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+    ],
+    "kb": [
+      "scd/kb:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+    ],
+    "orchestrator": [
+      "scd/orchestrator:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+    ],
+    "scorer": [
+      "scd/scorer:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+    ],
+    "scouts": [
+      "scd/scouts:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+    ],
+    "store": [
+      "scd/store:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+    ],
+    "tools": [
+      "scd/tools:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+    ],
+    "ui": [
+      "scd/ui:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+    ],
+    "validators": [
+      "scd/validators:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+    ],
+    "verdict": [
+      "scd/verdict:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+    ]
+  },
+  "schema_before": "001",
+  "schema_after": "002",
+  "backup": {
+    "private_dump_not_committed": true,
+    "bytes": 12058708,
+    "header_valid": true,
+    "restore_tested": false
+  },
+  "resources": "One post-run sample; not peak/load evidence",
+  "limitation": "Real approved search completed with no verified candidates; gap analyst could not verify premises. No model-quality pass claimed."
+}

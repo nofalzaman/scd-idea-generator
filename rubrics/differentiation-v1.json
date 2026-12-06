@@ -1,0 +1,15 @@
+{
+  "dimension": "differentiation",
+  "version": "differentiation@v1",
+  "higher_is_better": true,
+  "anchors": {
+    "0": "Exact same core features and target customer as an existing product.",
+    "1": "Cosmetic changes only.",
+    "2": "Minor useful change already partly covered.",
+    "3": "Clear evidenced feature or workflow improvement.",
+    "4": "Important evidenced gap and a credible distinct solution.",
+    "5": "Multiple important evidenced gaps solved in a clearly distinct way."
+  },
+  "evidence_rule": "Cite only supplied evidence IDs. Every numeric score needs supporting evidence; otherwise return score=null and confidence=0. Distinguish descriptions from observed demand. Never infer absence of competitors or risks from missing records. Profile and a student estimate can inform feasibility/learning but do not replace external citations.",
+  "origin": "AI-assisted initial rubric; human calibration and held-out evaluation pending Phase 4."
+}

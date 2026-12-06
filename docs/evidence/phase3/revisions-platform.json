@@ -1,0 +1,167 @@
+{
+  "runtime_source": "b8a15ba697553ab7a895fce3d72064f96979cae4",
+  "schema_after": "003",
+  "backup": {
+    "private_dump_not_committed": true,
+    "bytes": 12061282,
+    "format_header_valid": true,
+    "restore_tested": false,
+    "schema_before": "002"
+  },
+  "deployments": [
+    {
+      "name": "analyst",
+      "ready": 1,
+      "images": [
+        "scd/analyst:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+      ]
+    },
+    {
+      "name": "critic",
+      "ready": 1,
+      "images": [
+        "scd/critic:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "gateway",
+      "ready": 1,
+      "images": [
+        "scd/gateway:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "ideation",
+      "ready": 1,
+      "images": [
+        "scd/ideation:5519ef93bb4458f305595ba94b4f030fac6d74e3"
+      ]
+    },
+    {
+      "name": "kb",
+      "ready": 1,
+      "images": [
+        "scd/kb:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "orchestrator",
+      "ready": 1,
+      "images": [
+        "scd/orchestrator:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "scorer",
+      "ready": 1,
+      "images": [
+        "scd/scorer:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "scouts",
+      "ready": 1,
+      "images": [
+        "scd/scouts:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+      ]
+    },
+    {
+      "name": "store",
+      "ready": 1,
+      "images": [
+        "scd/store:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "tools",
+      "ready": 1,
+      "images": [
+        "scd/tools:dc1dfe7a419b27507a761e11a5e7c20ba79ea353"
+      ]
+    },
+    {
+      "name": "ui",
+      "ready": 1,
+      "images": [
+        "scd/ui:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "validators",
+      "ready": 1,
+      "images": [
+        "scd/validators:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    },
+    {
+      "name": "verdict",
+      "ready": 1,
+      "images": [
+        "scd/verdict:b8a15ba697553ab7a895fce3d72064f96979cae4"
+      ]
+    }
+  ],
+  "running_pods": [
+    {
+      "name": "analyst-8658fcf88b-nk774",
+      "ready": true
+    },
+    {
+      "name": "critic-6597948fd8-9w4fc",
+      "ready": true
+    },
+    {
+      "name": "gateway-6cb7cf98d5-zb4kn",
+      "ready": true
+    },
+    {
+      "name": "ideation-fb4796cd-l7dtn",
+      "ready": true
+    },
+    {
+      "name": "kb-5c7b956d95-mlpcw",
+      "ready": true
+    },
+    {
+      "name": "orchestrator-cb8669b57-k9wdg",
+      "ready": true
+    },
+    {
+      "name": "postgres-0",
+      "ready": true
+    },
+    {
+      "name": "redis-0",
+      "ready": true
+    },
+    {
+      "name": "scorer-6c6b94cd87-8ztn7",
+      "ready": true
+    },
+    {
+      "name": "scouts-7fd4944974-5b5sd",
+      "ready": true
+    },
+    {
+      "name": "store-55f4db5b45-98z26",
+      "ready": true
+    },
+    {
+      "name": "tools-986f7b5c4-q8rkz",
+      "ready": true
+    },
+    {
+      "name": "ui-6b5dc5b7fb-rwpvj",
+      "ready": true
+    },
+    {
+      "name": "validators-5dd585cc9d-r764c",
+      "ready": true
+    },
+    {
+      "name": "verdict-7585d8996c-42ljs",
+      "ready": true
+    }
+  ],
+  "scope": "Actual local cluster after Docker recovery; historical failed Jobs retained, not release acceptance"
+}

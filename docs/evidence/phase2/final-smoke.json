@@ -1,0 +1,43 @@
+{
+  "scope": "Real deployed pipeline; AI-generated smoke queries, not the human benchmark",
+  "cards": 2966,
+  "chunks": 3006,
+  "sources": {
+    "github": 2839,
+    "hackernews": 112,
+    "ycombinator": 15
+  },
+  "snapshot": "14a674369de60a5c71315ac61a1e9660ec16fb084b5f0517f52e8d3255718960",
+  "embedding": "bge-small-en-v1.5:5c3a5c6cd05440e40f541a03b4bf8a967a2fefaf042a411f6165a741edd87ff4",
+  "niches": 12,
+  "source_filter": "passed",
+  "publication_dates": "passed",
+  "named_niche_filter": "passed",
+  "reingestion": "idempotent; zero repeated embeddings",
+  "analyst_cache_and_map_republication": "passed",
+  "source_command_audit": "passed",
+  "sample_citations": [
+    {
+      "id": "ycombinator:airbnb#68f468378e159461",
+      "url": "https://www.ycombinator.com/companies/airbnb"
+    },
+    {
+      "id": "ycombinator:brex#2267ce3d70de47cc",
+      "url": "https://www.ycombinator.com/companies/brex"
+    },
+    {
+      "id": "ycombinator:rippling#d51a584005d60d48",
+      "url": "https://www.ycombinator.com/companies/rippling"
+    },
+    {
+      "id": "ycombinator:vanta#7dbf1f99a9eea087",
+      "url": "https://www.ycombinator.com/companies/vanta"
+    },
+    {
+      "id": "ycombinator:segment#8f2f939cb5d7e041",
+      "url": "https://www.ycombinator.com/companies/segment"
+    }
+  ],
+  "human_benchmark": "FILL",
+  "elapsed_seconds": 8.443
+}

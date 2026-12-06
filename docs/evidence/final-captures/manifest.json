@@ -1,0 +1,117 @@
+{
+  "scope": "Original student captures supplied in SCD-final; no image edits",
+  "captures": [
+    {
+      "file": "A1-dashboard.png",
+      "sha256": "8ac83b03f1a23d30d7dd01ce581bbae44e19f807b962db980979e0f8ab167295",
+      "bytes": 116347,
+      "title": "Populated workflow observations",
+      "caption": "Student dashboard shows one run, seven observations, two recorded calls and two cache lookups. Observed cost is unmeasured; this is account-scoped evidence, not aggregate model quality."
+    },
+    {
+      "file": "A2-replay-result.png",
+      "sha256": "e3e2de73898ed6516e276950f586c5a7a1e81f53b038a9a71d5f4347a95c23a9",
+      "bytes": 88293,
+      "title": "Actual unverified challenge replay",
+      "caption": "Displays the retained actual local capture: version 2, unchanged base and scores, matching offline/source-checked replay and zero generation or hosted calls. It is not an accepted objection."
+    },
+    {
+      "file": "G1-checks-passed.png",
+      "sha256": "a97ecb924c0908da97a855c1a5a4edea4626bb2cc6086cb21fe28f5469aade73",
+      "bytes": 72523,
+      "title": "Merged PR 145 checks",
+      "caption": "Student capture shows merged PR 145 and green application, retrieval, manifest and per-module image checks. It is dev integration evidence, not final main release deployment."
+    },
+    {
+      "file": "J1-controller-agent.png",
+      "sha256": "72b7a4627e500317dae23ac1788c1387034542a32f5d4131d059b19b92609345",
+      "bytes": 60229,
+      "title": "Jenkins nodes",
+      "caption": "The nodes page lists the Linux built-in controller and Windows nofal-laptop agent with status/resource columns. Executor counts are not visible in this crop; configuration evidence is retained separately."
+    },
+    {
+      "file": "J2-preview-success.png",
+      "sha256": "934e29c1a1880ab62641c352d717dc97425c57d49e80c20188f59b126885f997",
+      "bytes": 116086,
+      "title": "Jenkins delivery overview",
+      "caption": "Job overview shows successful build 9, published build artifacts and test trend. This crop does not show pipeline stages or prove publishing/deployment. The saved build record identifies the successful preview and skipped release stages."
+    },
+    {
+      "file": "J3-deploy-rejected.png",
+      "sha256": "749c9ee6bd8f275146d169f0cd23eb1d69e404e1d6570e384dbde15972a6505a",
+      "bytes": 101093,
+      "title": "Non-main deployment rejected",
+      "caption": "Build 8 console explicitly rejects deployment unless the source is the exact current origin/main commit. This deliberate authorization failure is separate from application correctness."
+    },
+    {
+      "file": "J3-deploy-rejected-2.png",
+      "sha256": "62c7986210d9e231339b99c2a8e5a0ead5f5b2bbe015d20a10d3e7a42425304f",
+      "bytes": 67880,
+      "title": "Rejected deployment final result",
+      "caption": "Continuation of build 8 console shows skipped smoke and Finished: FAILURE. Pair with the preceding exact rejection message; this is not a failed main rollout."
+    },
+    {
+      "file": "J4-nightly-success.png",
+      "sha256": "6397ede82fce21e35a71a4b198116360c176eeca1b92d07afb7de931e2eb10d7",
+      "bytes": 120216,
+      "title": "Nightly evaluation build 4",
+      "caption": "Successful build 4 lists base/tuned reports, regression artifacts, retrieval and tests on the recorded diagnostic branch. Artifact links alone do not show every metric; stored reports provide the details."
+    },
+    {
+      "file": "K2-workloads.png",
+      "sha256": "0f8c537069a319a7c2622c804920998ee05d4f074be7952bb966c9de42eba421",
+      "bytes": 56064,
+      "title": "Ready Kubernetes deployments",
+      "caption": "Student terminal capture lists 15 deployments at 1/1 ready and available, including the isolated scorer experiment. This is a point-in-time readiness check, not sustained load or final main-SHA verification."
+    },
+    {
+      "file": "K2b-storage.png",
+      "sha256": "aef176137bb655fd2af3838f16a6626c7aa7de9d31670438aeb6c877ce32c888",
+      "bytes": 72802,
+      "title": "Bound persistent storage",
+      "caption": "Seven PVCs are Bound, including database, Redis, analyst, scouts/tools, drift and evaluation reports. Bound storage alone does not establish backup or recovery correctness."
+    },
+    {
+      "file": "K3-saved-rollback.png",
+      "sha256": "36ec416c6459f6a0d0728db6fb2db7c00195247acb41caea068f4de8db2c55f9",
+      "bytes": 116309,
+      "title": "Saved isolated rollout and rollback result",
+      "caption": "PowerShell displays recorded before/failed/after states: missing experimental model fails readiness and the tuned model is restored. Student-facing scorer unchanged. This is historical experiment evidence, not a newly executed or main-release rollback."
+    },
+    {
+      "file": "K4-network-policy.png",
+      "sha256": "d7014dad45da04881f920f05f4733a1ec38d3b23f21eb4dd4eb0e1500e858183",
+      "bytes": 192706,
+      "title": "Configured network policies",
+      "caption": "Terminal lists configured NetworkPolicies in idea-validator. This shows configuration; enforcement evidence is shown separately in the next capture."
+    },
+    {
+      "file": "K4-network-policy-2.png",
+      "sha256": "d2f5c7eab7a26ef880b3099a04405db2c38bdb03b50b922a6cd61b5fe5551669",
+      "bytes": 155378,
+      "title": "Saved network and source-drift checks",
+      "caption": "Terminal displays actual previously retained M5 HTTPS 200 and restricted drift-reader scouts connectivity/external timeout, persisted report and Bound PVC. Verdict-distribution drift remains not_measured. These are saved measurements, not a fresh network probe."
+    },
+    {
+      "file": "M1-training-complete.png",
+      "sha256": "62af27e1edbaf59e2e2ee2819cf3acbfcc9fea42cc23b7171d5c3b3b70211f1b",
+      "bytes": 117144,
+      "title": "Completed experimental fine-tuning",
+      "caption": "Saved training record shows complete, two epochs, RTX 5060, held-out data excluded from training and release_ready false. This demonstrates the recorded experiment, not improved held-out quality."
+    },
+    {
+      "file": "M2-ollama-models.png",
+      "sha256": "49ec6516c40658f9dc8e4447bb187b40ff720e2a418df9ded7e5973fb1521543",
+      "bytes": 43397,
+      "title": "Imported local base and tuned models",
+      "caption": "Ollama list includes the base and tuned experiment model IDs and sizes. Import availability is separate from evaluation quality; the default student-facing model was not promoted to this experiment."
+    },
+    {
+      "file": "M3-model-comparison.png",
+      "sha256": "36384759aefaa1389e640e5716d3c86df10c09db614bbddf0598f7fb3252f7de",
+      "bytes": 130214,
+      "title": "Measured three-model scoring comparison",
+      "caption": "Student capture of retained base/tuned/Gemini results:40/60,54/60,60/60 valid rows. Numeric coverage differs; tuning worsened correct abstention and costs remain unmeasured. This historical comparison is distinct from the later threshold/weight settings experiment."
+    }
+  ]
+}

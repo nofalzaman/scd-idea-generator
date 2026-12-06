@@ -1,0 +1,15 @@
+{
+  "dimension": "competition",
+  "version": "competition@v1",
+  "higher_is_better": true,
+  "anchors": {
+    "0": "Evidence shows entrenched direct competitors with no entry room.",
+    "1": "Many strong direct competitors.",
+    "2": "Several strong direct competitors.",
+    "3": "Some competition with a defensible entry segment.",
+    "4": "Few weak direct competitors supported by coverage.",
+    "5": "Strong evidence of a reachable underserved segment; absence of search hits alone is not evidence."
+  },
+  "evidence_rule": "Cite only supplied evidence IDs. Every numeric score needs supporting evidence; otherwise return score=null and confidence=0. Distinguish descriptions from observed demand. Never infer absence of competitors or risks from missing records. Profile and a student estimate can inform feasibility/learning but do not replace external citations.",
+  "origin": "AI-assisted initial rubric; human calibration and held-out evaluation pending Phase 4."
+}

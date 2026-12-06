@@ -1,0 +1,5 @@
+{
+  "redis_configured": true,
+  "workflow_mode": "real",
+  "run_token_budget": 80000
+}

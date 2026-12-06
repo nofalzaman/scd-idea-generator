@@ -1,0 +1,32 @@
+{
+  "pass": true,
+  "checks": {
+    "valid_schema_rate": {
+      "baseline": 0.9,
+      "candidate": 0.9,
+      "pass": true
+    },
+    "valid_evidence_response_rate": {
+      "baseline": 0.9,
+      "candidate": 0.9,
+      "pass": true
+    },
+    "numeric_coverage": {
+      "baseline": 0.6153846153846154,
+      "candidate": 0.6153846153846154,
+      "pass": true
+    },
+    "within_one_all_numeric_labels": {
+      "baseline": 0.46153846153846156,
+      "candidate": 0.46153846153846156,
+      "pass": true
+    },
+    "correct_abstention_rate": {
+      "baseline": 0.3829787234042553,
+      "candidate": 0.3829787234042553,
+      "pass": true
+    }
+  },
+  "scope": "No regression against this experimental baseline; not a scoring quality or release pass",
+  "release_ready": false
+}

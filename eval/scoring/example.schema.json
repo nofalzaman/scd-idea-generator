@@ -1,0 +1,379 @@
+{
+  "$defs": {
+    "Dimension": {
+      "enum": [
+        "demand_pain",
+        "competition",
+        "differentiation",
+        "feasibility",
+        "risk",
+        "learning"
+      ],
+      "title": "Dimension",
+      "type": "string"
+    },
+    "DraftScore": {
+      "additionalProperties": false,
+      "description": "A provider-produced draft is not a human check.",
+      "properties": {
+        "provider_model": {
+          "minLength": 1,
+          "title": "Provider Model",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 10,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider_model",
+        "score",
+        "evidence_ids",
+        "reason"
+      ],
+      "title": "DraftScore",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "card_id": {
+          "title": "Card Id",
+          "type": "string"
+        },
+        "quote": {
+          "maxLength": 12000,
+          "minLength": 1,
+          "title": "Quote",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "independent_source": {
+          "title": "Independent Source",
+          "type": "string"
+        },
+        "synthetic": {
+          "default": false,
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "card_id",
+        "quote",
+        "source",
+        "url",
+        "retrieved_at",
+        "independent_source"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Goal": {
+      "enum": [
+        "startup",
+        "portfolio",
+        "course_project"
+      ],
+      "title": "Goal",
+      "type": "string"
+    },
+    "HumanScore": {
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": {
+          "enum": [
+            "Aoun",
+            "Nofal"
+          ],
+          "title": "Reviewer",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 10,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reviewer",
+        "score",
+        "evidence_ids",
+        "reason"
+      ],
+      "title": "HumanScore",
+      "type": "object"
+    },
+    "IdeaInput": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 240,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 12000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "niche": {
+          "default": "general",
+          "maxLength": 120,
+          "title": "Niche",
+          "type": "string"
+        },
+        "target_customer": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 2,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Customer"
+        },
+        "estimated_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Hours"
+        }
+      },
+      "required": [
+        "title",
+        "text"
+      ],
+      "title": "IdeaInput",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "properties": {
+        "skills": {
+          "items": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Skills",
+          "type": "array"
+        },
+        "hours_per_week": {
+          "exclusiveMinimum": 0,
+          "maximum": 168,
+          "title": "Hours Per Week",
+          "type": "number"
+        },
+        "weeks_available": {
+          "maximum": 104,
+          "minimum": 1,
+          "title": "Weeks Available",
+          "type": "integer"
+        },
+        "team_size": {
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Team Size",
+          "type": "integer"
+        },
+        "compute": {
+          "enum": [
+            "laptop",
+            "free_gpu",
+            "paid"
+          ],
+          "title": "Compute",
+          "type": "string"
+        },
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "interests": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Interests",
+          "type": "array"
+        },
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "version": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "skills",
+        "hours_per_week",
+        "weeks_available",
+        "team_size",
+        "compute",
+        "goal",
+        "interests",
+        "user_id"
+      ],
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "example_id": {
+      "minLength": 1,
+      "title": "Example Id",
+      "type": "string"
+    },
+    "idea_id": {
+      "minLength": 1,
+      "title": "Idea Id",
+      "type": "string"
+    },
+    "idea": {
+      "$ref": "#/$defs/IdeaInput"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "dimension": {
+      "$ref": "#/$defs/Dimension"
+    },
+    "rubric_version": {
+      "title": "Rubric Version",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "origin": {
+      "enum": [
+        "ai_draft",
+        "student_authored"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "draft": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DraftScore"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "human": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/HumanScore"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "example_id",
+    "idea_id",
+    "idea",
+    "profile",
+    "dimension",
+    "rubric_version",
+    "evidence",
+    "origin"
+  ],
+  "title": "Example",
+  "type": "object"
+}

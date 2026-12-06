@@ -1,0 +1,221 @@
+{
+  "scope": "Native base Ollama and public index; not fine-tuned, Kubernetes or held-out evaluation",
+  "prompt_version": "scoring@v3",
+  "model": "llama3.2:3b",
+  "embedding_snapshot": "8ee1bc347ae1895073585f6c61bdbaa40716573734a2b69098850117c3822255",
+  "roles": {
+    "demand": {
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+          "rubric_version": "demand_pain@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 2,
+      "tokens_in": 2710,
+      "tokens_out": 1066,
+      "cost_usd": 0.0,
+      "fallback": "unavailable",
+      "error": "No valid evidence-backed model output; no hosted provider configured"
+    },
+    "competition": {
+      "scores": [
+        {
+          "dimension": "competition",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+          "rubric_version": "competition@v1",
+          "model": "llama3.2:3b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+          "rubric_version": "differentiation@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 2,
+      "tokens_in": 3108,
+      "tokens_out": 1180,
+      "cost_usd": 0.0,
+      "fallback": "unavailable",
+      "error": "No valid evidence-backed model output; no hosted provider configured"
+    },
+    "feasibility": {
+      "scores": [
+        {
+          "dimension": "feasibility",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+          "rubric_version": "feasibility@v1",
+          "model": "llama3.2:3b"
+        },
+        {
+          "dimension": "learning",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+          "rubric_version": "learning@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 2,
+      "tokens_in": 3116,
+      "tokens_out": 1170,
+      "cost_usd": 0.0,
+      "fallback": "unavailable",
+      "error": "No valid evidence-backed model output; no hosted provider configured"
+    },
+    "risk": {
+      "scores": [
+        {
+          "dimension": "risk",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+          "rubric_version": "risk@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 2,
+      "tokens_in": 2728,
+      "tokens_out": 1082,
+      "cost_usd": 0.0,
+      "fallback": "unavailable",
+      "error": "No valid evidence-backed model output; no hosted provider configured"
+    }
+  },
+  "scores": [
+    {
+      "dimension": "demand_pain",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+      "rubric_version": "demand_pain@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "competition",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+      "rubric_version": "competition@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "differentiation",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+      "rubric_version": "differentiation@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "feasibility",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+      "rubric_version": "feasibility@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "learning",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+      "rubric_version": "learning@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "risk",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+      "rubric_version": "risk@v1",
+      "model": "llama3.2:3b"
+    }
+  ],
+  "tokens_in": 11662,
+  "tokens_out": 4498,
+  "cost_usd": 0.0,
+  "elapsed_seconds": 51.731966600000305,
+  "evidence_ids": [
+    "ycombinator:zapier#94bd6bfddbf5d765",
+    "github:488804911#0745223031170611",
+    "github:573661753#620b7def5196edd6",
+    "github:983345476#a44c9c18f988133d",
+    "github:764723738#2703fe9586cd78e0",
+    "github:193215554#dd24d5358b417f45",
+    "github:997890921#adaa414fa4650e55",
+    "github:73864802#6014344788d75975"
+  ],
+  "limitation": "Exact attribution is checked; excerpt presence does not prove score correctness."
+}

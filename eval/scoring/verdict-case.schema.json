@@ -1,0 +1,125 @@
+{
+  "$defs": {
+    "Decision": {
+      "enum": [
+        "GO",
+        "PIVOT",
+        "NO-GO",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "IdeaInput": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 240,
+          "minLength": 3,
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 12000,
+          "minLength": 10,
+          "title": "Text",
+          "type": "string"
+        },
+        "niche": {
+          "default": "general",
+          "maxLength": 120,
+          "title": "Niche",
+          "type": "string"
+        },
+        "target_customer": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "minLength": 2,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Customer"
+        },
+        "estimated_hours": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Hours"
+        }
+      },
+      "required": [
+        "title",
+        "text"
+      ],
+      "title": "IdeaInput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Reserved independently of training, even before students finish labelling.",
+  "properties": {
+    "idea_id": {
+      "title": "Idea Id",
+      "type": "string"
+    },
+    "idea": {
+      "$ref": "#/$defs/IdeaInput"
+    },
+    "aoun": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Decision"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "nofal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Decision"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reconciled": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Decision"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reconciliation": {
+      "default": "",
+      "title": "Reconciliation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "idea_id",
+    "idea"
+  ],
+  "title": "VerdictCase",
+  "type": "object"
+}

@@ -1,0 +1,29 @@
+{
+  "source_filename": "human-queries.draft.jsonl",
+  "source_sha256": "53f6b34a177f966fdf5f26f3855dd5aa80f365dcd2f4f90b00bfdbda8d631f0d",
+  "question_count": 20,
+  "authors": {
+    "Aoun Muhammad": 10,
+    "Nofal": 10
+  },
+  "normalization": "Authorship HUMAN -> human and UTF-8 JSONL formatting. User explicitly approved removing ycombinator:amplitude from q06 expected_card_ids. Question wording and rationales unchanged.",
+  "authorship": "Student-declared human; not independently verified by AI.",
+  "all_gold_ids_in_committed_snapshot": true,
+  "platforms": [
+    "github",
+    "hackernews",
+    "ycombinator"
+  ],
+  "limitations": [
+    "Gold labels supplied by students; AI structural/source audit is not independent human cross-review.",
+    "Broad queries may have other relevant cards beyond the supplied gold set.",
+    "A relative no-drop gate establishes regression protection, not an absolute release-quality threshold."
+  ],
+  "label_review_notes": [
+    {
+      "id": "q06",
+      "status": "RESOLVED by user",
+      "decision": "Remove only ycombinator:amplitude from expected cards; keep question and original rationale unchanged. Rationale still mentions Amplitude as an analytics tool, but it is no longer a gold result."
+    }
+  ]
+}

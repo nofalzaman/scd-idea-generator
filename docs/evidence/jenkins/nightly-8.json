@@ -1,0 +1,48 @@
+{
+  "number": 8,
+  "result": "SUCCESS",
+  "building": false,
+  "url": "http://127.0.0.1:18080/job/scd-nightly/8/",
+  "duration": 480479,
+  "timestamp": 1796507766704,
+  "console_sha256": "a462e32eba043d98fe18faa6496f686d461bcfa0187882cefbe026b539af917f",
+  "source_commits": [
+    "8a0460ab8128ac6938dede7048057050d9477c60"
+  ],
+  "passed_test_counts": [
+    "427"
+  ],
+  "scope": "Actual local-only diagnostic nightly on combined Aoun client-lifetime repair and merged build-isolation pipeline; no publication, deployment or release acceptance",
+  "release_ready": false,
+  "artifacts": {
+    "base-report.json": "55834444819a45113eac3cd68bddbbff242e41a3d6ca66b69ade50a181d9a588",
+    "tuned-report.json": "2835e108a2d6232d58ea5d32ffea61c962e651b24e1d4cbf4e16843331c5dc89",
+    "base-regression.json": "8bfdb275af94ff586b81da7632ce57d49cf7050b52e0de4fc0ebae0518b5c696",
+    "tuned-regression.json": "3f5ecd96d5b288ebc6c43be6310afb1e388a876b072b8ccb94b5f264ca41b2ee",
+    "retrieval.json": "30d93c5a137b5991ea5a9a27b6c207a8cda93a90a552c5a49cc895d4f0dfe201",
+    "tests.xml": "eaad7879c7957f1fc55d05134bd2a620f90b38944498920a135b159eab8895c9"
+  },
+  "all_artifacts_current_build": true,
+  "tests": {
+    "tests": 427,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "retrieval": {
+    "metrics": {
+      "recall_at_3": 0.525,
+      "recall_at_5": 0.6333333333333333,
+      "mrr": 0.6766666666666666,
+      "ndcg_at_5": 0.5996751459513202,
+      "covered": 0.8,
+      "latency_p50_seconds": 0.7783300000301097,
+      "latency_p95_seconds": 0.8506859549612272
+    },
+    "regression_pass": true
+  },
+  "verified_dev_commit": "d5f2b1f1eba38dc17e81d566e3e30717ced718b5",
+  "source_tree": "0b438b06f525923bae68897fc28a7dcc554b8e97",
+  "source_tree_matches_integrated_dev": true,
+  "future_job_branch": "dev"
+}

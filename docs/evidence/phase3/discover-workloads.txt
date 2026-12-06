@@ -1,0 +1,18 @@
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS     IMAGES                                                      SELECTOR
+deployment.apps/analyst        1/1     1            1           21h     analyst        scd/analyst:dc1dfe7a419b27507a761e11a5e7c20ba79ea353        app=analyst
+deployment.apps/critic         1/1     1            1           3m48s   critic         scd/critic:5519ef93bb4458f305595ba94b4f030fac6d74e3         app=critic
+deployment.apps/gateway        1/1     1            1           29h     gateway        scd/gateway:5519ef93bb4458f305595ba94b4f030fac6d74e3        app=gateway
+deployment.apps/ideation       1/1     1            1           3m48s   ideation       scd/ideation:5519ef93bb4458f305595ba94b4f030fac6d74e3       app=ideation
+deployment.apps/kb             1/1     1            1           21h     kb             scd/kb:dc1dfe7a419b27507a761e11a5e7c20ba79ea353             app=kb
+deployment.apps/orchestrator   1/1     1            1           29h     orchestrator   scd/orchestrator:5519ef93bb4458f305595ba94b4f030fac6d74e3   app=orchestrator
+deployment.apps/scorer         1/1     1            1           4h8m    scorer         scd/scorer:5519ef93bb4458f305595ba94b4f030fac6d74e3         app=scorer
+deployment.apps/scouts         1/1     1            1           22h     scouts         scd/scouts:dc1dfe7a419b27507a761e11a5e7c20ba79ea353         app=scouts
+deployment.apps/store          1/1     1            1           29h     store          scd/store:5519ef93bb4458f305595ba94b4f030fac6d74e3          app=store
+deployment.apps/tools          1/1     1            1           22h     tools          scd/tools:dc1dfe7a419b27507a761e11a5e7c20ba79ea353          app=tools
+deployment.apps/ui             1/1     1            1           23h     ui             scd/ui:5519ef93bb4458f305595ba94b4f030fac6d74e3             app=ui
+deployment.apps/validators     1/1     1            1           4h5m    validators     scd/validators:dc1dfe7a419b27507a761e11a5e7c20ba79ea353     app=validators
+deployment.apps/verdict        1/1     1            1           29h     verdict        scd/verdict:dc1dfe7a419b27507a761e11a5e7c20ba79ea353        app=verdict
+
+NAME                        READY   AGE   CONTAINERS   IMAGES
+statefulset.apps/postgres   1/1     29h   postgres     postgres:16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+statefulset.apps/redis      1/1     29h   redis        redis:7-bookworm@sha256:6b645a37f49b0546582468706b32e71a8b7fbb5ba4583d0f9e27a8004716b738

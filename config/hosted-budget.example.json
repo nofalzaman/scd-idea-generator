@@ -1,0 +1,20 @@
+{
+  "enabled": false,
+  "version": "hosted-budget@v1",
+  "model": "gemini-3.5-flash-lite",
+  "tier": null,
+  "pricing_reference": "https://ai.google.dev/gemini-api/docs/pricing",
+  "verified_by": null,
+  "verified_at": null,
+  "expires_at": null,
+  "model_max_input_tokens": null,
+  "model_max_thinking_tokens": null,
+  "max_output_tokens": 700,
+  "provider_attempts": 2,
+  "input_usd_per_million": null,
+  "output_usd_per_million": null,
+  "daily_usd_limit": null,
+  "idea_usd_limit": null,
+  "daily_request_limit": null,
+  "idea_request_limit": null
+}

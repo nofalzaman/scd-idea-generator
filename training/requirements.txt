@@ -1,0 +1,6 @@
+transformers==5.25.1
+peft==0.22.0
+accelerate==1.16.0
+bitsandbytes==0.50.2
+safetensors==0.8.0
+numpy==2.5.5

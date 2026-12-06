@@ -1,0 +1,306 @@
+{
+  "scope": "Deployed API/UI proxy; AI-authored diagnostic ideas, not held-out evaluation",
+  "temporary_automatic_token_allowance": 1,
+  "mode": "real",
+  "results": [
+    {
+      "run_id": "run_38490e201d4941bd9a2d03e84c7dd42b",
+      "decision": "decline",
+      "status": "DECLINED",
+      "verdict": null,
+      "event_kinds": [
+        "tool",
+        "tool",
+        "clarification",
+        "tool",
+        "tool",
+        "approval",
+        "state"
+      ],
+      "usage": []
+    },
+    {
+      "run_id": "run_428b3ceb4a404680adc263f873e6a8e7",
+      "decision": "approve",
+      "status": "SUCCEEDED",
+      "verdict": {
+        "idea_id": "idea_5723e651450f4e34bcd00c3dd63ce95b",
+        "version": 1,
+        "run_id": "run_428b3ceb4a404680adc263f873e6a8e7",
+        "verdict": "INSUFFICIENT_EVIDENCE",
+        "stability": "STABLE",
+        "score": null,
+        "confidence": 0.3,
+        "gates": {
+          "evidence": {
+            "status": "pass",
+            "reason": "8 independent sources across 2 platforms"
+          },
+          "feasibility": {
+            "status": "pass",
+            "reason": "100 estimated person-hours fit 240 available"
+          },
+          "risk": {
+            "status": "pass",
+            "reason": "No identified legal or safety blocker"
+          },
+          "duplicate": {
+            "status": "pass",
+            "reason": "No matching clone, or evidence-backed differentiation >=3"
+          }
+        },
+        "weights": {
+          "demand_pain": 15.0,
+          "competition": 15.0,
+          "differentiation": 15.0,
+          "feasibility": 25.0,
+          "risk": 10.0,
+          "learning": 20.0
+        },
+        "thresholds": {
+          "T_go": 70.0,
+          "T_no": 50.0,
+          "floor": 1.5,
+          "confidence": 0.5
+        },
+        "scores": [
+          {
+            "dimension": "demand_pain",
+            "score": null,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {
+              "n_sources": 8,
+              "n_platforms": 2,
+              "available_person_hours": 240.0,
+              "student_estimated_hours": 100.0,
+              "source_type": "Public descriptions; not proof of customer demand"
+            },
+            "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+            "rubric_version": "demand_pain@v1",
+            "model": "llama3.2:3b"
+          },
+          {
+            "dimension": "competition",
+            "score": null,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {
+              "n_sources": 8,
+              "n_platforms": 2,
+              "available_person_hours": 240.0,
+              "student_estimated_hours": 100.0,
+              "source_type": "Public descriptions; not proof of customer demand"
+            },
+            "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+            "rubric_version": "competition@v1",
+            "model": "llama3.2:3b"
+          },
+          {
+            "dimension": "differentiation",
+            "score": null,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {
+              "n_sources": 8,
+              "n_platforms": 2,
+              "available_person_hours": 240.0,
+              "student_estimated_hours": 100.0,
+              "source_type": "Public descriptions; not proof of customer demand"
+            },
+            "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+            "rubric_version": "differentiation@v1",
+            "model": "llama3.2:3b"
+          },
+          {
+            "dimension": "feasibility",
+            "score": null,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {
+              "n_sources": 8,
+              "n_platforms": 2,
+              "available_person_hours": 240.0,
+              "student_estimated_hours": 100.0,
+              "source_type": "Public descriptions; not proof of customer demand"
+            },
+            "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+            "rubric_version": "feasibility@v1",
+            "model": "llama3.2:3b"
+          },
+          {
+            "dimension": "learning",
+            "score": null,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {
+              "n_sources": 8,
+              "n_platforms": 2,
+              "available_person_hours": 240.0,
+              "student_estimated_hours": 100.0,
+              "source_type": "Public descriptions; not proof of customer demand"
+            },
+            "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+            "rubric_version": "learning@v1",
+            "model": "llama3.2:3b"
+          },
+          {
+            "dimension": "risk",
+            "score": null,
+            "confidence": 0.0,
+            "evidence_ids": [],
+            "features": {
+              "n_sources": 8,
+              "n_platforms": 2,
+              "available_person_hours": 240.0,
+              "student_estimated_hours": 100.0,
+              "source_type": "Public descriptions; not proof of customer demand"
+            },
+            "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+            "rubric_version": "risk@v1",
+            "model": "llama3.2:3b"
+          }
+        ],
+        "evidence": [
+          {
+            "evidence_id": "ycombinator:zapier#94bd6bfddbf5d765",
+            "card_id": "ycombinator:zapier",
+            "quote": "Zapier The easiest way to automate your work. Summer 2012 Active SaaS B2B Automation San Francisco Company Jobs0 News http://zapier.com The easiest way to automate your work. Founded in 2011, Zapier is the #1 workflow automation platform for small and mid-sized businesses. By connecting more than 6,000 of the most popular work apps, Zapier empowers its users to make the most of the tools they already use\u2014and to focus on what matters most.",
+            "source": "ycombinator",
+            "url": "https://www.ycombinator.com/companies/zapier",
+            "retrieved_at": "2026-12-01T11:38:36.617492Z",
+            "independent_source": "company:zapier",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:488804911#0745223031170611",
+            "card_id": "github:488804911",
+            "quote": "Code-first platform for workflows, apps and AI agents, on the fastest self-hostable orchestrator (benchmarked against Airflow, Prefect and Temporal). Business teams build with AI, engineers control what ships. Open-source alternative to Lovable, Retool and n8n. Public repository topics: ai-agents, airflow-alternative, internal-tools, open-source, orchestration, postgresql, python, rust, self-hostable, self-hosted, typescript, vibe-coding, workflow-engine",
+            "source": "github",
+            "url": "https://github.com/windmill-labs/windmill",
+            "retrieved_at": "2026-12-01T11:38:36.617581Z",
+            "independent_source": "windmill.dev",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:501045649#0f798afacc678fcf",
+            "card_id": "github:501045649",
+            "quote": "An open-source, AI-integrated, cross-platform terminal for seamless workflows Public repository topics: command-line, developer-tools, linux, macos, productivity, terminal, terminal-emulators, windows",
+            "source": "github",
+            "url": "https://github.com/wavetermdev/waveterm",
+            "retrieved_at": "2026-12-01T11:38:36.617598Z",
+            "independent_source": "waveterm.dev",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:573661753#620b7def5196edd6",
+            "card_id": "github:573661753",
+            "quote": "AI Agents & MCPs & AI Workflow Automation \u2022 (~400 MCP servers for AI agents) \u2022 AI Automation / AI Agent with MCPs \u2022 AI Workflows & AI Agents \u2022 MCPs for AI Agents Public repository topics: ai-agent, ai-agent-tools, ai-agents, ai-agents-framework, mcp, mcp-server, mcp-tools, mcps, n8n-alternative, no-code-automation, workflow, workflow-automation, workflows",
+            "source": "github",
+            "url": "https://github.com/activepieces/activepieces",
+            "retrieved_at": "2026-12-01T11:38:36.617612Z",
+            "independent_source": "activepieces.com",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:193215554#dd24d5358b417f45",
+            "card_id": "github:193215554",
+            "quote": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations. Public repository topics: ai, apis, automation, cli, data-flow, development, integration-framework, integrations, ipaas, low-code, low-code-platform, mcp, mcp-client, mcp-server, n8n, no-code, self-hosted, typescript, workflow, workflow-automation",
+            "source": "github",
+            "url": "https://github.com/n8n-io/n8n",
+            "retrieved_at": "2026-12-01T11:38:36.617627Z",
+            "independent_source": "n8n.io",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:1170821064#6f4b7392f3d58cbe",
+            "card_id": "github:1170821064",
+            "quote": "The open-source app everyone uses to manage agents at work Public repository topics: acpx, agent-orchestration, agent-skills, agentic-ai, ai-agents, ai-engineering, ai-governance, ai-tools, autonomous-agents, claude, claude-code, claude-skills, codex, hermes, llm, mcp, multi-agent, openclaw, project-management, workflow-automation",
+            "source": "github",
+            "url": "https://github.com/paperclipai/paperclip",
+            "retrieved_at": "2026-12-01T11:38:36.617639Z",
+            "independent_source": "paperclip.ing",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:190729906#74170eace4645946",
+            "card_id": "github:190729906",
+            "quote": "AI agents, automations and apps that run your operations. Model agnostic. Public repository topics: ai-app-builder, ai-applications, crud-app, crud-application, data-application, data-apps, internal-tools, it-workflows, low-code, low-code-no-code, low-code-platform, no-code, no-code-platform, open-source, rest-api-framework, sql-gui, workflow-apps, workflow-automation, workflow-engine",
+            "source": "github",
+            "url": "https://github.com/Budibase/budibase",
+            "retrieved_at": "2026-12-01T11:38:36.617688Z",
+            "independent_source": "budibase.com",
+            "synthetic": false
+          },
+          {
+            "evidence_id": "github:644686905#15032a4074d106be",
+            "card_id": "github:644686905",
+            "quote": "open-source coding agent Public repository topics: agent, ai, cli, developer-tools, open-source",
+            "source": "github",
+            "url": "https://github.com/continuedev/continue",
+            "retrieved_at": "2026-12-01T11:38:36.617710Z",
+            "independent_source": "continue.dev",
+            "synthetic": false
+          }
+        ],
+        "weakest_dimension": null,
+        "missing": [
+          "demand_pain",
+          "competition",
+          "differentiation",
+          "feasibility",
+          "risk",
+          "learning",
+          "Overall confidence 0.300 is below 0.5"
+        ],
+        "explanation": "demand_pain; competition; differentiation; feasibility; risk; learning; Overall confidence 0.300 is below 0.5",
+        "sensitivity": [],
+        "what_would_make_go": [
+          {
+            "change": "Collect the missing evidence before a decision",
+            "missing": [
+              "demand_pain",
+              "competition",
+              "differentiation",
+              "feasibility",
+              "risk",
+              "learning",
+              "Overall confidence 0.300 is below 0.5"
+            ]
+          }
+        ],
+        "versions": {
+          "engine": "m11@v1",
+          "rubrics": "rubrics@v1",
+          "profile_weights": "weights@v1",
+          "profile": "1"
+        },
+        "synthetic": false
+      },
+      "event_kinds": [
+        "tool",
+        "tool",
+        "clarification",
+        "tool",
+        "tool",
+        "approval",
+        "agent",
+        "agent",
+        "agent",
+        "agent",
+        "agent",
+        "spend",
+        "result"
+      ],
+      "usage": [
+        {
+          "tokens_in": 12774,
+          "tokens_out": 1615,
+          "cost_usd": 0.0,
+          "hosted_provider_configured": false
+        }
+      ]
+    }
+  ],
+  "credentials": "Generated only in memory; omitted from output"
+}

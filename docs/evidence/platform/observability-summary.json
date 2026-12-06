@@ -1,0 +1,8 @@
+{
+  "scope": "Changed-module local test-cluster rollout; not a main-SHA release",
+  "source_commit": "09185d00e4c5fa294896ee313a2499e000ce2200",
+  "console_sha256": "0da3361a25673288d37ad0460a5f0ae6cd7b67dbb24740c0333753e7822c8722",
+  "default_model": "llama3.2:3b",
+  "tuned_model_promoted": false,
+  "human_labels_changed": false
+}

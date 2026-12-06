@@ -1,0 +1,15 @@
+{
+  "dimension": "risk",
+  "version": "risk@v1",
+  "higher_is_better": true,
+  "anchors": {
+    "0": "Explicit serious legal or safety blocker.",
+    "1": "High privacy, safety or platform dependency risk.",
+    "2": "Material risk with uncertain mitigation.",
+    "3": "Known risks have plausible mitigations.",
+    "4": "Low evidenced risk with concrete mitigations.",
+    "5": "Strong affirmative evidence of low legal, privacy, safety and platform risk; silence is not proof."
+  },
+  "evidence_rule": "Cite only supplied evidence IDs. Every numeric score needs supporting evidence; otherwise return score=null and confidence=0. Distinguish descriptions from observed demand. Never infer absence of competitors or risks from missing records. Profile and a student estimate can inform feasibility/learning but do not replace external citations.",
+  "origin": "AI-assisted initial rubric; human calibration and held-out evaluation pending Phase 4."
+}

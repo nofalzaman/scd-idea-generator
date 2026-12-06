@@ -1,0 +1,152 @@
+{
+  "idea_id": "fixture-example",
+  "version": 1,
+  "run_id": "fixture-run",
+  "profile": {
+    "skills": [
+      "python"
+    ],
+    "hours_per_week": 10.0,
+    "weeks_available": 12,
+    "team_size": 2,
+    "compute": "laptop",
+    "goal": "portfolio",
+    "interests": [
+      "devtools"
+    ],
+    "user_id": "fixture-user",
+    "version": 1
+  },
+  "evidence": [
+    {
+      "evidence_id": "fixture-0#c0",
+      "card_id": "fixture-0",
+      "quote": "Synthetic evidence for the deterministic worked example.",
+      "source": "github",
+      "url": "https://example.org/fixture/0",
+      "retrieved_at": "2026-11-30T06:12:52.096755Z",
+      "independent_source": "fixture-organization-0",
+      "synthetic": true
+    },
+    {
+      "evidence_id": "fixture-1#c0",
+      "card_id": "fixture-1",
+      "quote": "Synthetic evidence for the deterministic worked example.",
+      "source": "hackernews",
+      "url": "https://example.org/fixture/1",
+      "retrieved_at": "2026-11-30T06:12:52.096755Z",
+      "independent_source": "fixture-organization-1",
+      "synthetic": true
+    },
+    {
+      "evidence_id": "fixture-2#c0",
+      "card_id": "fixture-2",
+      "quote": "Synthetic evidence for the deterministic worked example.",
+      "source": "github",
+      "url": "https://example.org/fixture/2",
+      "retrieved_at": "2026-11-30T06:12:52.096755Z",
+      "independent_source": "fixture-organization-2",
+      "synthetic": true
+    },
+    {
+      "evidence_id": "fixture-3#c0",
+      "card_id": "fixture-3",
+      "quote": "Synthetic evidence for the deterministic worked example.",
+      "source": "hackernews",
+      "url": "https://example.org/fixture/3",
+      "retrieved_at": "2026-11-30T06:12:52.096755Z",
+      "independent_source": "fixture-organization-3",
+      "synthetic": true
+    },
+    {
+      "evidence_id": "fixture-4#c0",
+      "card_id": "fixture-4",
+      "quote": "Synthetic evidence for the deterministic worked example.",
+      "source": "github",
+      "url": "https://example.org/fixture/4",
+      "retrieved_at": "2026-11-30T06:12:52.096755Z",
+      "independent_source": "fixture-organization-4",
+      "synthetic": true
+    }
+  ],
+  "scores": [
+    {
+      "dimension": "demand_pain",
+      "score": 3.5,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "fixture-0#c0"
+      ],
+      "features": {},
+      "reason": "Synthetic worked-example score",
+      "rubric_version": "demand_pain@v1",
+      "model": "fixture"
+    },
+    {
+      "dimension": "competition",
+      "score": 2.0,
+      "confidence": 0.6,
+      "evidence_ids": [
+        "fixture-0#c0"
+      ],
+      "features": {},
+      "reason": "Synthetic worked-example score",
+      "rubric_version": "competition@v1",
+      "model": "fixture"
+    },
+    {
+      "dimension": "differentiation",
+      "score": 3.0,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "fixture-0#c0"
+      ],
+      "features": {},
+      "reason": "Synthetic worked-example score",
+      "rubric_version": "differentiation@v1",
+      "model": "fixture"
+    },
+    {
+      "dimension": "feasibility",
+      "score": 4.0,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "fixture-0#c0"
+      ],
+      "features": {},
+      "reason": "Synthetic worked-example score",
+      "rubric_version": "feasibility@v1",
+      "model": "fixture"
+    },
+    {
+      "dimension": "risk",
+      "score": 3.5,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "fixture-0#c0"
+      ],
+      "features": {},
+      "reason": "Synthetic worked-example score",
+      "rubric_version": "risk@v1",
+      "model": "fixture"
+    },
+    {
+      "dimension": "learning",
+      "score": 4.5,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "fixture-0#c0"
+      ],
+      "features": {},
+      "reason": "Synthetic worked-example score",
+      "rubric_version": "learning@v1",
+      "model": "fixture"
+    }
+  ],
+  "facts": {
+    "estimated_hours": 100.0,
+    "legal_safety_blocker": null,
+    "duplicate_product": null,
+    "duplicate_evidence_ids": []
+  }
+}

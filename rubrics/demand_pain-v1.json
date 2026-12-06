@@ -1,0 +1,15 @@
+{
+  "dimension": "demand_pain",
+  "version": "demand_pain@v1",
+  "higher_is_better": true,
+  "anchors": {
+    "0": "Evidence explicitly shows no recurring problem.",
+    "1": "Isolated weak inconvenience.",
+    "2": "Several weak indications of a problem.",
+    "3": "Independent evidence of a recurring problem.",
+    "4": "Multiple independent accounts of severe recurring pain.",
+    "5": "Strong repeated pain across independent sources and platforms."
+  },
+  "evidence_rule": "Cite only supplied evidence IDs. Every numeric score needs supporting evidence; otherwise return score=null and confidence=0. Distinguish descriptions from observed demand. Never infer absence of competitors or risks from missing records. Profile and a student estimate can inform feasibility/learning but do not replace external citations.",
+  "origin": "AI-assisted initial rubric; human calibration and held-out evaluation pending Phase 4."
+}

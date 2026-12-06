@@ -1,0 +1,7 @@
+NAME                            CPU(cores)   MEMORY(bytes)
+gateway-6657dbdf4-x6zf5         3m           57Mi
+orchestrator-6b7945fb5b-qkt9l   5m           59Mi
+postgres-0                      14m          39Mi
+redis-0                         10m          4Mi
+store-67d477bb7d-mqzz6          3m           74Mi
+verdict-fc755447d-jxnrh         3m           68Mi

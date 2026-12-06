@@ -1,0 +1,185 @@
+name: pr-checks
+on:
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Lint, formatting and strict types
+        run: |
+          ruff check .
+          ruff format --check .
+          mypy
+      - name: Contract and application tests
+        run: python -m pytest -q --junitxml=results.xml
+      - name: Checked-in JSON Schemas match their source
+        run: python -m shared.export_schemas --check
+      - uses: actions/setup-node@v4
+        if: hashFiles('services/ui/package.json') != ''
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: services/ui/package-lock.json
+      - name: UI formatting, types, components and generated client contracts
+        if: hashFiles('services/ui/package.json') != ''
+        working-directory: services/ui
+        run: |
+          npm ci
+          npm run lint
+          npm run generate:check
+          npm run types
+          npm run build
+          npm test
+          npm audit --audit-level=critical
+      - name: Check proposed diff whitespace
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: git diff --check "$BASE_SHA" HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-results
+          path: results.xml
+          if-no-files-found: warn
+  image-plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_human_queries: ${{ steps.retrieval-inputs.outputs.available }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python scripts/image_matrix.py >> "$GITHUB_OUTPUT"
+      - id: retrieval-inputs
+        run: |
+          if test -f eval/retrieval/human-queries.jsonl; then
+            echo available=true >> "$GITHUB_OUTPUT"
+          else
+            echo available=false >> "$GITHUB_OUTPUT"
+          fi
+  retrieval:
+    needs: image-plan
+    if: github.base_ref == 'main' || github.event_name == 'workflow_dispatch' || needs.image-plan.outputs.has_human_queries == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Require genuine queries and a measured baseline
+        run: |
+          test -f eval/retrieval/human-queries.jsonl || { echo 'FILL: twenty human queries required'; exit 1; }
+          test -f eval/retrieval/baseline.json || { echo 'FILL: measured human-query baseline required'; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - uses: actions/cache@v4
+        with:
+          path: data/models/ci-bge
+          key: bge-small-aa8f8b0-5c3a5c6c
+      - name: Prepare the pinned, verified retrieval artifact
+        run: python -m jobs.prepare_embedding --output data/models/ci-bge
+      - name: Rebuild and enforce the strict human-query baseline
+        env:
+          OMP_NUM_THREADS: "1"
+          OPENBLAS_NUM_THREADS: "1"
+        run: python -m jobs.retrieval_benchmark --model-dir data/models/ci-bge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retrieval-results
+          path: outputs/retrieval-candidate.json
+          if-no-files-found: warn
+  image-build:
+    needs: image-plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.image-plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the module's own SHA-tagged image
+        env:
+          MODULE: ${{ matrix.module }}
+          DOCKERFILE: ${{ matrix.dockerfile }}
+        run: |
+          extra=()
+          if [ "$MODULE" = finetune ]; then
+            extra+=(--build-arg TORCH_VERSION=2.11.0+cpu --build-arg TORCH_INDEX_URL=https://download.pytorch.org/whl/cpu)
+          fi
+          docker build --file "$DOCKERFILE" --build-arg "VCS_REF=$GITHUB_SHA" "${extra[@]}" --tag "scd/$MODULE:$GITHUB_SHA" .
+          if [ "$MODULE" = finetune ]; then
+            docker run --rm --network none --read-only --tmpfs /tmp "scd/$MODULE:$GITHUB_SHA" --experimental-allow-coverage-gaps --preflight-only --out /tmp/check
+          fi
+      - name: Reject critical image vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          # Official upstream registries; fail closed if all database downloads fail.
+          TRIVY_DB_REPOSITORY: ghcr.io/aquasecurity/trivy-db:2,public.ecr.aws/aquasecurity/trivy-db:2,mirror.gcr.io/aquasec/trivy-db:2
+        with:
+          image-ref: scd/${{ matrix.module }}:${{ github.sha }}
+          exit-code: "1"
+          severity: CRITICAL
+          format: table
+  images:
+    needs: [image-plan, image-build]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every discovered module built and passed its scan
+        env:
+          PLAN: ${{ needs.image-plan.result }}
+          BUILDS: ${{ needs.image-build.result }}
+        run: |
+          test "$PLAN" = success
+          test "$BUILDS" = success
+  manifests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned official manifest validator and verify its checksum
+        run: |
+          curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 15 --max-time 30 --output kubeconform-linux-amd64.tar.gz https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz
+          curl --fail --silent --show-error --location --retry 2 --retry-all-errors --retry-delay 2 --retry-max-time 90 --connect-timeout 15 --max-time 30 --output CHECKSUMS https://github.com/yannh/kubeconform/releases/download/v0.8.0/CHECKSUMS
+          sha256sum --check --ignore-missing CHECKSUMS
+          tar xzf kubeconform-linux-amd64.tar.gz kubeconform
+      - name: Render exact SHA and validate all Kubernetes objects strictly
+        run: |
+          python scripts/render_k8s.py --tag "$GITHUB_SHA" --out rendered.yaml
+          ./kubeconform -strict -summary -kubernetes-version 1.37.0 rendered.yaml

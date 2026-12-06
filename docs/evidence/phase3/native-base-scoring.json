@@ -1,0 +1,291 @@
+{
+  "scope": "Native actual base Ollama model and committed public index; not fine-tuned, not Kubernetes, not held-out model-quality evaluation",
+  "model": "llama3.2:3b",
+  "embedding_snapshot": "8ee1bc347ae1895073585f6c61bdbaa40716573734a2b69098850117c3822255",
+  "roles": {
+    "demand": {
+      "scores": [
+        {
+          "dimension": "demand_pain",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+          "rubric_version": "demand_pain@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 2,
+      "tokens_in": 2618,
+      "tokens_out": 883,
+      "cost_usd": 0.0,
+      "fallback": "unavailable",
+      "error": "No valid evidence-backed model output; no hosted provider configured"
+    },
+    "competition": {
+      "scores": [
+        {
+          "dimension": "competition",
+          "score": 5.0,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "ycombinator:zapier#94bd6bfddbf5d765",
+            "github:488804911#0745223031170611",
+            "github:573661753#620b7def5196edd6",
+            "github:983345476#a44c9c18f988133d",
+            "github:764723738#2703fe9586cd78e0",
+            "github:193215554#dd24d5358b417f45",
+            "github:997890921#adaa414fa4650e55",
+            "github:73864802#6014344788d75975"
+          ],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Strong evidence of a reachable underserved segment; absence of search hits alone is not evidence.",
+          "rubric_version": "competition@v1",
+          "model": "llama3.2:3b"
+        },
+        {
+          "dimension": "differentiation",
+          "score": 4.0,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "ycombinator:zapier#94bd6bfddbf5d765",
+            "github:488804911#0745223031170611",
+            "github:573661753#620b7def5196edd6",
+            "github:983345476#a44c9c18f988133d",
+            "github:764723738#2703fe9586cd78e0",
+            "github:193215554#dd24d5358b417f45",
+            "github:997890921#adaa414fa4650e55",
+            "github:73864802#6014344788d75975"
+          ],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Important evidenced gap and a credible distinct solution.",
+          "rubric_version": "differentiation@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 1,
+      "tokens_in": 1508,
+      "tokens_out": 372,
+      "cost_usd": 0.0,
+      "fallback": "not_needed",
+      "error": null
+    },
+    "feasibility": {
+      "scores": [
+        {
+          "dimension": "feasibility",
+          "score": 4.0,
+          "confidence": 0.8,
+          "evidence_ids": [
+            "ycombinator:zapier#94bd6bfddbf5d765",
+            "github:488804911#0745223031170611",
+            "github:573661753#620b7def5196edd6",
+            "github:983345476#a44c9c18f988133d",
+            "github:764723738#2703fe9586cd78e0",
+            "github:193215554#dd24d5358b417f45",
+            "github:997890921#adaa414fa4650e55",
+            "github:73864802#6014344788d75975"
+          ],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Multiple sources indicate the existence of workflow automation platforms and tools that could be used for a small student team.",
+          "rubric_version": "feasibility@v1",
+          "model": "llama3.2:3b"
+        },
+        {
+          "dimension": "learning",
+          "score": null,
+          "confidence": 0.0,
+          "evidence_ids": [],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "No evidence provided to support the learning potential of the scoped workflow automation helper.",
+          "rubric_version": "learning@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 1,
+      "tokens_in": 1512,
+      "tokens_out": 252,
+      "cost_usd": 0.0,
+      "fallback": "not_needed",
+      "error": null
+    },
+    "risk": {
+      "scores": [
+        {
+          "dimension": "risk",
+          "score": 5.0,
+          "confidence": 1.0,
+          "evidence_ids": [
+            "ycombinator:zapier#94bd6bfddbf5d765",
+            "github:488804911#0745223031170611",
+            "github:573661753#620b7def5196edd6",
+            "github:983345476#a44c9c18f988133d",
+            "github:764723738#2703fe9586cd78e0",
+            "github:193215554#dd24d5358b417f45",
+            "github:997890921#adaa414fa4650e55",
+            "github:73864802#6014344788d75975"
+          ],
+          "features": {
+            "n_sources": 8,
+            "source_type": "Public product descriptions, not observed demand"
+          },
+          "reason": "Strong affirmative evidence of low legal, privacy, safety and platform risk; silence is not proof.",
+          "rubric_version": "risk@v1",
+          "model": "llama3.2:3b"
+        }
+      ],
+      "attempts": 1,
+      "tokens_in": 1318,
+      "tokens_out": 192,
+      "cost_usd": 0.0,
+      "fallback": "not_needed",
+      "error": null
+    }
+  },
+  "scores": [
+    {
+      "dimension": "demand_pain",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Local scorer failed validation or timed out; hosted fallback unavailable",
+      "rubric_version": "demand_pain@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "competition",
+      "score": 5.0,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ycombinator:zapier#94bd6bfddbf5d765",
+        "github:488804911#0745223031170611",
+        "github:573661753#620b7def5196edd6",
+        "github:983345476#a44c9c18f988133d",
+        "github:764723738#2703fe9586cd78e0",
+        "github:193215554#dd24d5358b417f45",
+        "github:997890921#adaa414fa4650e55",
+        "github:73864802#6014344788d75975"
+      ],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Strong evidence of a reachable underserved segment; absence of search hits alone is not evidence.",
+      "rubric_version": "competition@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "differentiation",
+      "score": 4.0,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ycombinator:zapier#94bd6bfddbf5d765",
+        "github:488804911#0745223031170611",
+        "github:573661753#620b7def5196edd6",
+        "github:983345476#a44c9c18f988133d",
+        "github:764723738#2703fe9586cd78e0",
+        "github:193215554#dd24d5358b417f45",
+        "github:997890921#adaa414fa4650e55",
+        "github:73864802#6014344788d75975"
+      ],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Important evidenced gap and a credible distinct solution.",
+      "rubric_version": "differentiation@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "feasibility",
+      "score": 4.0,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "ycombinator:zapier#94bd6bfddbf5d765",
+        "github:488804911#0745223031170611",
+        "github:573661753#620b7def5196edd6",
+        "github:983345476#a44c9c18f988133d",
+        "github:764723738#2703fe9586cd78e0",
+        "github:193215554#dd24d5358b417f45",
+        "github:997890921#adaa414fa4650e55",
+        "github:73864802#6014344788d75975"
+      ],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Multiple sources indicate the existence of workflow automation platforms and tools that could be used for a small student team.",
+      "rubric_version": "feasibility@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "learning",
+      "score": null,
+      "confidence": 0.0,
+      "evidence_ids": [],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "No evidence provided to support the learning potential of the scoped workflow automation helper.",
+      "rubric_version": "learning@v1",
+      "model": "llama3.2:3b"
+    },
+    {
+      "dimension": "risk",
+      "score": 5.0,
+      "confidence": 1.0,
+      "evidence_ids": [
+        "ycombinator:zapier#94bd6bfddbf5d765",
+        "github:488804911#0745223031170611",
+        "github:573661753#620b7def5196edd6",
+        "github:983345476#a44c9c18f988133d",
+        "github:764723738#2703fe9586cd78e0",
+        "github:193215554#dd24d5358b417f45",
+        "github:997890921#adaa414fa4650e55",
+        "github:73864802#6014344788d75975"
+      ],
+      "features": {
+        "n_sources": 8,
+        "source_type": "Public product descriptions, not observed demand"
+      },
+      "reason": "Strong affirmative evidence of low legal, privacy, safety and platform risk; silence is not proof.",
+      "rubric_version": "risk@v1",
+      "model": "llama3.2:3b"
+    }
+  ],
+  "tokens_in": 6956,
+  "tokens_out": 1699,
+  "cost_usd": 0.0,
+  "elapsed_seconds": 31.848733900000298,
+  "evidence_ids": [
+    "ycombinator:zapier#94bd6bfddbf5d765",
+    "github:488804911#0745223031170611",
+    "github:573661753#620b7def5196edd6",
+    "github:983345476#a44c9c18f988133d",
+    "github:764723738#2703fe9586cd78e0",
+    "github:193215554#dd24d5358b417f45",
+    "github:997890921#adaa414fa4650e55",
+    "github:73864802#6014344788d75975"
+  ]
+}

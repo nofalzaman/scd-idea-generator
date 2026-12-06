@@ -1,0 +1,117 @@
+{
+  "persisted_file": "/data/evaluation/20261203T212656-b3b4af41/evaluation.json",
+  "evaluation": {
+    "run_id": "20261203T212656-b3b4af41",
+    "source_commit": "4993c70cfa6e236c281ea23a0ce15c9a35c6a2f0",
+    "started_at": "2026-12-03T21:26:56.350113+00:00",
+    "status": "complete",
+    "release_ready": false,
+    "scope": "Real local scoring regression only; human whole-idea verdict evaluation remains pending",
+    "results": {
+      "base": {
+        "pass": true,
+        "checks": {
+          "valid_schema_rate": {
+            "baseline": 0.6666666666666666,
+            "candidate": 0.6666666666666666,
+            "pass": true
+          },
+          "valid_evidence_response_rate": {
+            "baseline": 0.6666666666666666,
+            "candidate": 0.6666666666666666,
+            "pass": true
+          },
+          "numeric_coverage": {
+            "baseline": 0.15384615384615385,
+            "candidate": 0.15384615384615385,
+            "pass": true
+          },
+          "within_one_all_numeric_labels": {
+            "baseline": 0.15384615384615385,
+            "candidate": 0.15384615384615385,
+            "pass": true
+          },
+          "correct_abstention_rate": {
+            "baseline": 0.5319148936170213,
+            "candidate": 0.5319148936170213,
+            "pass": true
+          }
+        },
+        "scope": "No regression against this experimental baseline; not a scoring quality or release pass",
+        "release_ready": false
+      },
+      "tuned": {
+        "pass": true,
+        "checks": {
+          "valid_schema_rate": {
+            "baseline": 0.9,
+            "candidate": 0.9,
+            "pass": true
+          },
+          "valid_evidence_response_rate": {
+            "baseline": 0.9,
+            "candidate": 0.9,
+            "pass": true
+          },
+          "numeric_coverage": {
+            "baseline": 0.6153846153846154,
+            "candidate": 0.6153846153846154,
+            "pass": true
+          },
+          "within_one_all_numeric_labels": {
+            "baseline": 0.46153846153846156,
+            "candidate": 0.46153846153846156,
+            "pass": true
+          },
+          "correct_abstention_rate": {
+            "baseline": 0.3829787234042553,
+            "candidate": 0.3829787234042553,
+            "pass": true
+          }
+        },
+        "scope": "No regression against this experimental baseline; not a scoring quality or release pass",
+        "release_ready": false
+      }
+    },
+    "regression_pass": true,
+    "files_sha256": {
+      "tuned/report.json": "0e1a47ef12264c59ec4f1b7a880beb1b498ee62db9ca88c1bf07bef0fbfc5fb3",
+      "base/report.json": "2991ef8171795b2ed33d9b838e4870a10b02a336aa907a15f880bbf60264d028"
+    },
+    "finished_at": "2026-12-03T21:30:01.141589+00:00"
+  },
+  "external_https": "TimeoutError",
+  "job": {
+    "name": "model-eval-20261204-4993c70",
+    "namespace": "idea-validator",
+    "uid": "cbf86d3d-b2b6-4137-9684-b067845fa25f",
+    "status": {
+      "completionTime": "2026-12-03T21:30:04Z",
+      "conditions": [
+        {
+          "lastProbeTime": "2026-12-03T21:30:04Z",
+          "lastTransitionTime": "2026-12-03T21:30:04Z",
+          "message": "Reached expected number of succeeded pods",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "SuccessCriteriaMet"
+        },
+        {
+          "lastProbeTime": "2026-12-03T21:30:04Z",
+          "lastTransitionTime": "2026-12-03T21:30:04Z",
+          "message": "Reached expected number of succeeded pods",
+          "reason": "CompletionsReached",
+          "status": "True",
+          "type": "Complete"
+        }
+      ],
+      "ready": 0,
+      "startTime": "2026-12-03T21:26:55Z",
+      "succeeded": 1,
+      "terminating": 0,
+      "uncountedTerminatedPods": {}
+    },
+    "image": "scd/evaluation:4993c70cfa6e236c281ea23a0ce15c9a35c6a2f0"
+  },
+  "scope": "Actual cluster evaluation and read-only second-Pod persistence/egress verification; no full verdict or release-quality pass."
+}

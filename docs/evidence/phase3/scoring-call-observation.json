@@ -1,0 +1,45 @@
+{
+  "scope": "Actual local aggregate validator service observation; AI-authored diagnostic",
+  "base": {
+    "run_id": "run_62db308e99107322754ff50d6f7d10d90dfe28b05e4bd51c4d1c89e0",
+    "verdict": "NO-GO"
+  },
+  "cache_hit_stages": [
+    "retrieval",
+    "verdict"
+  ],
+  "cache_scope": "Retrieval/verdict verified live; valid-score reuse covered by fixtures, not claimed for this base-model run",
+  "whatif": {
+    "run_id": "run_0f276eec490c5ccae5be3c7cf12a93960d29bd7b0d997df6cced79a0",
+    "version": 2,
+    "verdict": "INSUFFICIENT_EVIDENCE",
+    "retry_same_run": true
+  },
+  "challenge": {
+    "run_id": "run_2deae4606a71dc5d9eef9c6501cc8892430b25c9792d0b974acfc184",
+    "version": 3,
+    "outcome": {
+      "status": "unverified",
+      "dimension": "demand_pain",
+      "objection": "This unsupported objection supplies no fact contradicting the cited source.",
+      "reason": "No supported numeric claim exists in this dimension; no score was reduced",
+      "evidence_ids": [
+        "ycombinator:zapier#94bd6bfddbf5d765"
+      ]
+    },
+    "scores_unchanged": true
+  },
+  "original_unchanged": true,
+  "history_versions": [
+    1,
+    2,
+    3
+  ],
+  "comparison_dimensions": 6,
+  "credentials": "Generated in memory and omitted",
+  "validator_observation": {
+    "tokens_in": 12518,
+    "tokens_out": 1973,
+    "latency_ms": 29321.546348000993
+  }
+}

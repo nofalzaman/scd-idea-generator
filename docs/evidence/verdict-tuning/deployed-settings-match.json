@@ -1,0 +1,10 @@
+{
+  "configmap": "verdict-config-h694d5k86t",
+  "namespace": "idea-validator",
+  "matching_keys": [
+    "verdict-v1.json"
+  ],
+  "selected_baseline_matches_deployed": true,
+  "settings_changed": false,
+  "scope": "Actual current ConfigMap equality; source thresholds/weights retained after no-improvement search"
+}

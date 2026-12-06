@@ -1,0 +1,23 @@
+{
+  "_class": "org.jenkinsci.plugins.workflow.job.WorkflowRun",
+  "building": true,
+  "number": 3,
+  "result": null,
+  "timestamp": 1796391444795,
+  "url": "http://127.0.0.1:18080/job/scd-nightly/3/",
+  "console_sha256": "a4499164a41474bc2f3b3af4b7084f344c277103202e2a6cf62e39c0e8de19e4",
+  "source_commit": "09185d00e4c5fa294896ee313a2499e000ce2200",
+  "observed_stall": "Test progress remained at first 72 cases for over ten minutes; exact cause unproven",
+  "separate_diagnostic": {
+    "tests": 325,
+    "passed": 325,
+    "seconds": 43.75,
+    "scope": "same Python environment, separate project worktree; not this Jenkins result"
+  },
+  "terminal": {
+    "number": 3,
+    "building": false,
+    "result": "ABORTED",
+    "duration": 742627
+  }
+}

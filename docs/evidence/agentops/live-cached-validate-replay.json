@@ -1,0 +1,46 @@
+{
+  "source_commit": "24ad2ed23e9b106b94c5b843368e7ffa610dd3dc",
+  "scope": "Native Validate supervisor with real project-cluster store/KB/verdict and recorded process-memory cache; not live Redis, gateway throughput, model quality or final release",
+  "model_generation_calls": 0,
+  "hosted_calls": 0,
+  "session_logged_out": true,
+  "runs": [
+    {
+      "mode": "cold",
+      "status": "SUCCEEDED",
+      "verdict": "NO-GO",
+      "matches_expected": true,
+      "cache_operations": 4,
+      "cache_identities": 1,
+      "hits": 0,
+      "dependency_calls": {
+        "kb": 1,
+        "validators": 0,
+        "verdict": 1
+      },
+      "bundle_sha256": "b29c57d2b2af8787add1edc64954d14cadef2db08b22222085150f7ef5c167ec",
+      "live_clients_blocked_during_replay": true,
+      "cli_replay_verified": true,
+      "cli_result_sha256": "dc7ebf437691465d7e5018f9a96b87770e7570527f4efe7a36089160a191ec0a"
+    },
+    {
+      "mode": "warm",
+      "status": "SUCCEEDED",
+      "verdict": "NO-GO",
+      "matches_expected": true,
+      "cache_operations": 2,
+      "cache_identities": 1,
+      "hits": 2,
+      "dependency_calls": {
+        "kb": 0,
+        "validators": 0,
+        "verdict": 0
+      },
+      "bundle_sha256": "ab5896ac8ef9a5a6b89fc91beef94a76c425eb466054a95d3477805a89f3bea2",
+      "live_clients_blocked_during_replay": true,
+      "cli_replay_verified": true,
+      "cli_result_sha256": "b2b93f6c1307e000a7622807c8279ca4e80ef314b5f87c3fa502f284b0ac1c95"
+    }
+  ],
+  "limitation": "Process-memory cache only. Actual retrieval/verdict cache paths; scoring-cache path covered by protocol fixtures. Redis expiry and complete model workflow acceptance remain unverified."
+}

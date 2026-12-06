@@ -1,0 +1,14 @@
+NAME                          CPU(cores)   MEMORY(bytes)
+analyst-8658fcf88b-nk774      4m           167Mi
+gateway-74cd4b7bbf-r24jp      23m          72Mi
+kb-556dd8bc55-5bjzt           70m          529Mi
+orchestrator-665949f5-7s5wc   61m          50Mi
+postgres-0                    31m          146Mi
+redis-0                       18m          13Mi
+scorer-65d56766ff-l9g64       12m          71Mi
+scouts-7fd4944974-5b5sd       4m           48Mi
+store-66ccddc685-5ltmf        17m          67Mi
+tools-986f7b5c4-q8rkz         3m           40Mi
+ui-5b4f45898d-568ls           1m           13Mi
+validators-5dc76b786-w5nkl    11m          57Mi
+verdict-5fb9c788f5-j8l72      4m           67Mi

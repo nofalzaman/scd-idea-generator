@@ -1,0 +1,8 @@
+{
+  "image_source_sha": "69b26e7b3924792599eb04f3c5e3a893eea6fecf",
+  "root_document": "passed",
+  "runtime_relative_api": "passed",
+  "foreign_origin_rejected": "passed",
+  "fixture_mode_exposed": "passed",
+  "browser_automation": "not performed; user confirmed development preview appearance only"
+}
