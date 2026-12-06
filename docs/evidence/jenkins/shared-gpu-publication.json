@@ -1,0 +1,13 @@
+{
+  "image": "nofalz/scd-idea-generator-finetune:1b3a4502d8988613afb40bc57f361af4a531d6d5",
+  "source_sha": "1b3a4502d8988613afb40bc57f361af4a531d6d5",
+  "exit_code": 0,
+  "seconds": 5.985,
+  "upstream_layers_seeded_first": true,
+  "repo_digests": [
+    "nofalz/scd-idea-generator-finetune@sha256:9ebdc95320a2d04036d84aeee0c88b79166258e7a0ffbfdb70efd3316e8d5f2a"
+  ],
+  "upstream_cache_receipt": "docs/evidence/jenkins/shared-gpu-upstream-mount.json",
+  "anonymous_manifest_pull_http_status": 200,
+  "registry_manifest_digest": "sha256:9ebdc95320a2d04036d84aeee0c88b79166258e7a0ffbfdb70efd3316e8d5f2a"
+}
