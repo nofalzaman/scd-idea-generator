@@ -2,7 +2,7 @@
 
 CS4032 semester project by Aoun Muhammad (24I-3065) and Nofal (24I-3117).
 
-Integration baseline: profile and verdict contracts and local platform verified.
+Submission snapshot: student workflows, evidence retrieval, deterministic verdicts and the local platform are implemented; measured model-quality and acceptance limitations are recorded below.
 
 An evidence-backed student project assistant with Discover and Validate workflows. Models supply six
 dimension scores; deterministic code supplies GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE. BORDERLINE
@@ -22,8 +22,8 @@ py -3.12 -m venv .venv
 ```
 
 Deployment target: a local Kubernetes namespace `idea-validator` with an enforcing CNI. Compose is for
-development. The integrated dev branch has a running local deployment; final release acceptance and
-main promotion uses a reviewed release PR; actual final delivery is recorded in the tagged submission artifacts.
+development. The integrated `dev` branch has a running local deployment. Promote to `main` only
+through a reviewed release PR; consult the tagged submission artifacts for final delivery status.
 
 ## Implementation and evidence
 
