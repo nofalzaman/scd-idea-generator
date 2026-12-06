@@ -1,0 +1,90 @@
+{
+  "job": "model-eval-submission-20261206-7355165",
+  "namespace": "idea-validator",
+  "succeeded": 1,
+  "image": "scd/evaluation:7355165cdc4c9461551df9b91154ce401a85e72b",
+  "start_time": "2026-12-06T07:55:35Z",
+  "completion_time": "2026-12-06T07:58:42Z",
+  "logs_sha256_lf": "db18e34e71e44dd3ac8149d1d0cd7fadd751c013b92913c312aa4c75579cacf8",
+  "result": {
+    "run_id": "20261206T075536-7e0b67ff",
+    "source_commit": "7355165cdc4c9461551df9b91154ce401a85e72b",
+    "started_at": "2026-12-06T07:55:36.684320+00:00",
+    "status": "complete",
+    "release_ready": false,
+    "scope": "Real local scoring regression only; human whole-idea verdict evaluation remains pending",
+    "results": {
+      "base": {
+        "pass": true,
+        "checks": {
+          "valid_schema_rate": {
+            "baseline": 0.6666666666666666,
+            "candidate": 0.6666666666666666,
+            "pass": true
+          },
+          "valid_evidence_response_rate": {
+            "baseline": 0.6666666666666666,
+            "candidate": 0.6666666666666666,
+            "pass": true
+          },
+          "numeric_coverage": {
+            "baseline": 0.15384615384615385,
+            "candidate": 0.15384615384615385,
+            "pass": true
+          },
+          "within_one_all_numeric_labels": {
+            "baseline": 0.15384615384615385,
+            "candidate": 0.15384615384615385,
+            "pass": true
+          },
+          "correct_abstention_rate": {
+            "baseline": 0.5319148936170213,
+            "candidate": 0.5319148936170213,
+            "pass": true
+          }
+        },
+        "scope": "No regression against this experimental baseline; not a scoring quality or release pass",
+        "release_ready": false
+      },
+      "tuned": {
+        "pass": true,
+        "checks": {
+          "valid_schema_rate": {
+            "baseline": 0.9,
+            "candidate": 0.9,
+            "pass": true
+          },
+          "valid_evidence_response_rate": {
+            "baseline": 0.9,
+            "candidate": 0.9,
+            "pass": true
+          },
+          "numeric_coverage": {
+            "baseline": 0.6153846153846154,
+            "candidate": 0.6153846153846154,
+            "pass": true
+          },
+          "within_one_all_numeric_labels": {
+            "baseline": 0.46153846153846156,
+            "candidate": 0.46153846153846156,
+            "pass": true
+          },
+          "correct_abstention_rate": {
+            "baseline": 0.3829787234042553,
+            "candidate": 0.3829787234042553,
+            "pass": true
+          }
+        },
+        "scope": "No regression against this experimental baseline; not a scoring quality or release pass",
+        "release_ready": false
+      }
+    },
+    "regression_pass": true,
+    "files_sha256": {
+      "tuned/report.json": "cad9ac9486a2c53cb3d137ffe454fefb31f03bbe9f16c6981f8c8d9cc3553fcc",
+      "base/report.json": "7c15455a3dbedb74f6376234e7fab59875ab46959bca9a080b07e5b77b822f4e"
+    },
+    "finished_at": "2026-12-06T07:58:39.815974+00:00"
+  },
+  "scope": "Actual fresh restricted local-only evaluation Job; not model-quality or final main-release acceptance"
+}
