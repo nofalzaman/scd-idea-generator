@@ -54,3 +54,9 @@ Actual container-controller nightly **2** passed on `b46ca74efd383dbf57372e67700
 ## Submission evaluation, 6 December 2026
 
 A fresh restricted evaluation Job `model-eval-submission-20261206-7355165` completed 1/1 on the local `scd-idea-generator` cluster. It used the clean integrated dev image `scd/evaluation:7355165cdc4c9461551df9b91154ce401a85e72b` and both actual base/tuned regression checks passed. The complete parsed result and timestamps are in `docs/evidence/release/kubernetes-evaluation-20261206.json`. This is pre-release model evidence, not proof of final main-SHA delivery. No hosted generation was used.
+
+## Initial main publication and packaging correction
+
+Reviewed PR172 promoted main9900bbc. Delivery10 passed430 Python tests, UI/retrieval checks, all17 builds and the critical GPU-training scan, then was intentionally stopped during its slow first CUDA-layer upload. Only one completed push receipt was recorded; deploy and smoke did not run. The11.78GB uncompressed training image installed the whole CUDA stack in a new application layer. See docs/evidence/jenkins/delivery-10-aborted.json.
+
+The replacement packaging pins the official PyTorch2.11.0/CUDA12.8 runtime digest, adds only project packages in a system-site-packages virtualenv, and retains a pinned slim/CPU CI variant. This changes packaging, not training data, algorithm or model settings. Actual GPU preflight, scan and upstream layer reuse must pass before accepting the replacement. Final receipts and report are exported as tagged assets rather than repeatedly changing the deployed SHA to attach its own evidence.
