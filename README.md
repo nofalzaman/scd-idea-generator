@@ -2,7 +2,7 @@
 
 CS4032 semester project by Aoun Muhammad (24I-3065) and Nofal (24I-3117).
 
-Integration baseline: profile and verdict contracts and local platform verified.
+Submission snapshot: student workflows, evidence retrieval, deterministic verdicts and the local platform are implemented; measured model-quality and acceptance limitations are recorded below.
 
 An evidence-backed student project assistant with Discover and Validate workflows. Models supply six
 dimension scores; deterministic code supplies GO, PIVOT, NO-GO or INSUFFICIENT_EVIDENCE. BORDERLINE
@@ -22,8 +22,8 @@ py -3.12 -m venv .venv
 ```
 
 Deployment target: a local Kubernetes namespace `idea-validator` with an enforcing CNI. Compose is for
-development. The integrated dev branch has a running local deployment; final release acceptance and
-the reviewed dev-to-main promotion remain pending.
+development. The integrated `dev` branch has a running local deployment. Promote to `main` only
+through a reviewed release PR; consult the tagged submission artifacts for final delivery status.
 
 ## Implementation and evidence
 
@@ -52,4 +52,8 @@ The public corpus contains more than 1,500 deduplicated cards from three sources
 
 [The actual three-model results](docs/LOCAL-FINETUNING.md) are mixed: tuning improved output validity and numeric coverage but worsened correct abstention. Training score-level coverage is incomplete. The experiment is **not release-ready**, and the student-facing default model has not been replaced. Useful Discover recommendations and some full acceptance scenarios remain unverified.
 
-[Jenkins delivery](docs/JENKINS-DELIVERY.md) has a passing 15-image preview and an actual non-main deployment rejection. Main-SHA registry publication, release deployment/smoke and the final report/signatures remain pending. The [supplied whole-idea verdict packet](docs/VERDICT-REVIEW.md) was finalized unchanged by the owner on 6 December, with the two-comparator/official-M11 mismatch declared as a limitation. All twelve independent/reconciled decisions and actual limited-scope matrices are available; official rubric calibration is not claimed and replacement reviews are not requested. These verdicts remain separate from the completed sixty dimension reviews.
+[Jenkins delivery](docs/JENKINS-DELIVERY.md) retains the passing 16-image preview, actual non-main deployment rejection, and aborted first 17-image publication attempt. Shared pinned upstream GPU layers address the large first-upload bottleneck. Final publishing, deployment and smoke results are recorded against their exact main SHA in the submission artifacts; a preview or aborted run is not a release pass. The [supplied whole-idea verdict packet](docs/VERDICT-REVIEW.md) was finalized unchanged by the owner on 6 December, with the two-comparator/official-M11 mismatch declared as a limitation. All twelve independent/reconciled decisions and actual limited-scope matrices are available; official rubric calibration is not claimed and replacement reviews are not requested. These verdicts remain separate from the completed sixty dimension reviews.
+
+## Submission artifacts
+
+The canonical report and SHA-bound delivery receipts are assembled after verification in the [6 December submission snapshot](https://github.com/nofalzaman/scd-idea-generator/releases/tag/submission-20261206). Source-tree DRAFT PDFs preserve earlier measurements; use the tagged artifacts for final delivery status. Scientific/acceptance limitations and unsigned contribution spaces remain explicit. The snapshot is a prerelease, not a claim that all model-quality and user-acceptance requirements passed.
