@@ -11,7 +11,8 @@ RUN --mount=type=cache,target=/root/.cache/pip /opt/training-env/bin/python -m p
 
 FROM ${TRAINING_BASE}
 ENV PATH=/opt/training-env/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/hf TORCH_HOME=/tmp/torch
-RUN useradd --create-home --uid 10001 app && mkdir -p /data/training && chown -R app:app /data
+# Binary-wheel training does not ship the inherited kernel/C development headers.
+RUN if dpkg-query -W -f='${Status}' linux-libc-dev 2>/dev/null | grep -q 'install ok installed'; then apt-get purge -y linux-libc-dev; fi && useradd --create-home --uid 10001 app && mkdir -p /data/training && chown -R app:app /data
 WORKDIR /app
 COPY --from=build /opt/training-env /opt/training-env
 COPY training/ ./training/
