@@ -15,7 +15,7 @@ FROM ${TRAINING_BASE}
 ENV PATH=/opt/training-env/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/hf TORCH_HOME=/tmp/torch
 COPY training/runtime-security.txt /tmp/runtime-security.txt
 # Keep binary-wheel training; omit inherited development headers and unused uv installers.
-RUN if dpkg-query -W -f='${Status}' linux-libc-dev 2>/dev/null | grep -q 'install ok installed'; then apt-get purge -y linux-libc-dev; fi && python -m pip install --no-cache-dir --break-system-packages -r /tmp/runtime-security.txt && python -m pip uninstall --yes --break-system-packages uv && rm -f /usr/local/bin/uv /usr/local/bin/uvx /tmp/runtime-security.txt && useradd --create-home --uid 10001 app && mkdir -p /data/training && chown -R app:app /data
+RUN if dpkg-query -W -f='${Status}' linux-libc-dev 2>/dev/null | grep -q 'install ok installed'; then apt-get purge -y linux-libc-dev; fi && python -m pip install --no-cache-dir --break-system-packages -r /tmp/runtime-security.txt && python -m pip uninstall --yes --break-system-packages uv spin && rm -f /usr/local/bin/uv /usr/local/bin/uvx /tmp/runtime-security.txt && useradd --create-home --uid 10001 app && mkdir -p /data/training && chown -R app:app /data
 WORKDIR /app
 COPY --from=build /opt/training-env /opt/training-env
 COPY training/ ./training/
