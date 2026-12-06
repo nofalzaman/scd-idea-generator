@@ -1,5 +1,6 @@
 """Append only existing student captures, with limits visible in each caption."""
 
+import argparse
 import json
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -73,22 +74,30 @@ CAPTURES = (
 
 
 FINAL_MANIFEST = EVIDENCE / "final-captures/manifest.json"
-CAPTURES += tuple(
-    (f"final-captures/{row['file']}", row["title"], row["caption"])
-    for row in json.loads(FINAL_MANIFEST.read_text(encoding="utf-8"))["captures"]
-)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", type=Path, default=FINAL_MANIFEST)
+    parser.add_argument("--evidence-root", type=Path, default=EVIDENCE)
+    parser.add_argument("--body", type=Path, default=ROOT / "Idea-Generator-Report-DRAFT.pdf")
+    parser.add_argument("--appendix-out", type=Path, default=ROOT / "Screenshot-Appendix-DRAFT.pdf")
+    parser.add_argument("--out", type=Path, default=ROOT / "Idea-Generator-With-Screenshots-DRAFT.pdf")
+    parser.add_argument("--footer", default="DRAFT HOLD")
+    args = parser.parse_args()
+    captures = CAPTURES + tuple(
+        (f"final-captures/{row['file']}", row["title"], row["caption"])
+        for row in json.loads(args.manifest.read_text(encoding="utf-8"))["captures"]
+    )
     styles = getSampleStyleSheet()
     story = []
-    for index, (relative, title, caption) in enumerate(CAPTURES):
+    for index, (relative, title, caption) in enumerate(captures):
         if index:
             story.append(PageBreak())
         story.append(Paragraph(f"Screenshot {index + 1}: {escape(title)}", styles["Heading1"]))
         story.append(Paragraph(escape(caption), styles["BodyText"]))
         story.append(Spacer(1, 12))
-        capture = Image(str(EVIDENCE / relative))
+        capture = Image(str(args.evidence_root / relative))
         ratio = min(504 / capture.imageWidth, 510 / capture.imageHeight)
         capture.drawWidth = capture.imageWidth * ratio
         capture.drawHeight = capture.imageHeight * ratio
@@ -106,20 +115,22 @@ def main() -> None:
 
     def footer(canvas, doc):
         canvas.setFont("Helvetica", 9)
-        canvas.drawString(54, 29, "CS4032 | Student screenshot appendix | DRAFT HOLD")
+        canvas.drawString(54, 29, f"CS4032 | Student screenshot appendix | {args.footer}")
         canvas.drawRightString(558, 29, str(doc.page))
 
-    appendix = ROOT / "Screenshot-Appendix-DRAFT.pdf"
+    appendix = args.appendix_out
+    appendix.parent.mkdir(parents=True, exist_ok=True)
     SimpleDocTemplate(
         str(appendix), pagesize=letter, leftMargin=54, rightMargin=54, topMargin=45, bottomMargin=50
     ).build(story, onFirstPage=footer, onLaterPages=footer)
-    body = ROOT / "Idea-Generator-Report-DRAFT.pdf"
+    body = args.body
     if len(PdfReader(body).pages) > 10:
         raise ValueError("Report body exceeds ten pages")
     writer = PdfWriter()
     writer.append(body)
     writer.append(appendix)
-    output = ROOT / "Idea-Generator-With-Screenshots-DRAFT.pdf"
+    output = args.out
+    output.parent.mkdir(parents=True, exist_ok=True)
     writer.write(output)
     print(output)
 

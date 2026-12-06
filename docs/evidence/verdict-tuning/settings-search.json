@@ -1,0 +1,274 @@
+{
+  "scope": "In-sample settings experiment; final supplied reviews have a declared rubric mismatch",
+  "source_commit": "251e3a1c520afffb0167b78ff9a5fa6f377c9ff4",
+  "experiment_sha256_lf": "84994506d7bebba2dae0edaef6f6f6144b1bf93eaf5bca58baa3779f88fb1a89",
+  "cases": 12,
+  "models": [
+    "scd-qwen-base:experiment-v1",
+    "scd-qwen-tuned:experiment-v1"
+  ],
+  "candidate_count_including_baseline": 1125,
+  "distinct_prediction_patterns": 1,
+  "ranking": "Minimize human NO-GO predicted GO, then all errors, then distance from baseline",
+  "parameter_grid": {
+    "T_go": [
+      60,
+      65,
+      70,
+      75,
+      80
+    ],
+    "T_no": [
+      40,
+      45,
+      50,
+      55,
+      60
+    ],
+    "floor": [
+      1,
+      1.5,
+      2
+    ],
+    "confidence_fixed": 0.5,
+    "weights": "Three goal presets plus twelve proportional portfolio perturbations"
+  },
+  "baseline_config": {
+    "version": "m11@v1",
+    "weights_version": "weights@v1",
+    "rubrics_version": "rubrics@v1",
+    "thresholds": {
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "confidence": 0.5
+    },
+    "weights": {
+      "startup": {
+        "demand_pain": 25.0,
+        "competition": 20.0,
+        "differentiation": 20.0,
+        "feasibility": 15.0,
+        "risk": 15.0,
+        "learning": 5.0
+      },
+      "portfolio": {
+        "demand_pain": 15.0,
+        "competition": 15.0,
+        "differentiation": 15.0,
+        "feasibility": 25.0,
+        "risk": 10.0,
+        "learning": 20.0
+      },
+      "course_project": {
+        "demand_pain": 10.0,
+        "competition": 10.0,
+        "differentiation": 15.0,
+        "feasibility": 35.0,
+        "risk": 10.0,
+        "learning": 20.0
+      }
+    }
+  },
+  "selected_config": {
+    "version": "m11@v1",
+    "weights_version": "weights@v1",
+    "rubrics_version": "rubrics@v1",
+    "thresholds": {
+      "T_go": 70.0,
+      "T_no": 50.0,
+      "floor": 1.5,
+      "confidence": 0.5
+    },
+    "weights": {
+      "startup": {
+        "demand_pain": 25.0,
+        "competition": 20.0,
+        "differentiation": 20.0,
+        "feasibility": 15.0,
+        "risk": 15.0,
+        "learning": 5.0
+      },
+      "portfolio": {
+        "demand_pain": 15.0,
+        "competition": 15.0,
+        "differentiation": 15.0,
+        "feasibility": 25.0,
+        "risk": 10.0,
+        "learning": 20.0
+      },
+      "course_project": {
+        "demand_pain": 10.0,
+        "competition": 10.0,
+        "differentiation": 15.0,
+        "feasibility": 35.0,
+        "risk": 10.0,
+        "learning": 20.0
+      }
+    }
+  },
+  "before": {
+    "cases": 12,
+    "independent_agreement": 0.75,
+    "versions": {
+      "scd-qwen-base:experiment-v1": {
+        "confusion_matrix_actual_rows_predicted_columns": {
+          "GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 2
+          },
+          "PIVOT": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 1
+          },
+          "NO-GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 2,
+            "INSUFFICIENT_EVIDENCE": 3
+          },
+          "INSUFFICIENT_EVIDENCE": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 4
+          }
+        },
+        "agreement": 0.5,
+        "human_no_go_predicted_go": 0
+      },
+      "scd-qwen-tuned:experiment-v1": {
+        "confusion_matrix_actual_rows_predicted_columns": {
+          "GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 2
+          },
+          "PIVOT": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 1
+          },
+          "NO-GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 2,
+            "INSUFFICIENT_EVIDENCE": 3
+          },
+          "INSUFFICIENT_EVIDENCE": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 4
+          }
+        },
+        "agreement": 0.5,
+        "human_no_go_predicted_go": 0
+      }
+    }
+  },
+  "after": {
+    "cases": 12,
+    "independent_agreement": 0.75,
+    "versions": {
+      "scd-qwen-base:experiment-v1": {
+        "confusion_matrix_actual_rows_predicted_columns": {
+          "GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 2
+          },
+          "PIVOT": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 1
+          },
+          "NO-GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 2,
+            "INSUFFICIENT_EVIDENCE": 3
+          },
+          "INSUFFICIENT_EVIDENCE": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 4
+          }
+        },
+        "agreement": 0.5,
+        "human_no_go_predicted_go": 0
+      },
+      "scd-qwen-tuned:experiment-v1": {
+        "confusion_matrix_actual_rows_predicted_columns": {
+          "GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 2
+          },
+          "PIVOT": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 1
+          },
+          "NO-GO": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 2,
+            "INSUFFICIENT_EVIDENCE": 3
+          },
+          "INSUFFICIENT_EVIDENCE": {
+            "GO": 0,
+            "PIVOT": 0,
+            "NO-GO": 0,
+            "INSUFFICIENT_EVIDENCE": 4
+          }
+        },
+        "agreement": 0.5,
+        "human_no_go_predicted_go": 0
+      }
+    }
+  },
+  "constraint_counts": {
+    "scd-qwen-base:experiment-v1": {
+      "hard_gate_blocked": 10,
+      "missing_scores": 2,
+      "low_confidence": 0,
+      "threshold_eligible": 0
+    },
+    "scd-qwen-tuned:experiment-v1": {
+      "hard_gate_blocked": 10,
+      "missing_scores": 2,
+      "low_confidence": 0,
+      "threshold_eligible": 0
+    }
+  },
+  "production_settings_change_justified": false,
+  "threshold_weight_search_performed": true,
+  "official_rubric_aligned": false,
+  "new_model_calls": 0,
+  "new_hosted_calls": 0,
+  "release_ready": false,
+  "identities": {
+    "cases_sha256": "3f584c6818a4cbcc3f4ced18111ab046fddb65713a82dfad0b64d4e5eff3c0a9",
+    "journal_sha256": "b7e1cb22ddd9a658d8584b40a3683c2c022b958d79ed161039c5e847738c8925",
+    "config_sha256": "82aa4c057fcd556e14926f54d287a9d7f3b911c198bf04ec7d38b49bda080ac1",
+    "engine_sha256_lf": "f70cef2cc48bfd5ff2d867ac785c700ddf009919d26d99f65b10fd44e845fbca"
+  },
+  "limitations": [
+    "Small, in-sample selection set; no unseen generalization claim",
+    "Supplied review criteria differ from official hard gates",
+    "Frozen absent scores and gated cases cannot be repaired by threshold changes",
+    "All labels, model scores, confidence gate and hard-gate implementation are unchanged"
+  ]
+}

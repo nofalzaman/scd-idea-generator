@@ -8,7 +8,7 @@
         "Idea Generator with Go or No Go supports student project discovery and validation using a saved skills, time and goal profile, public-source retrieval, bounded agents and a deterministic verdict engine. This report is a submission draft updated 6 December 2026. It preserves measured limitations rather than treating a completed pipeline as proof of model quality.",
         "Authors: Nofal Zaman, 24I-3117, and Aoun Muhammad, 24I-3065. Repository: https://github.com/nofalzaman/scd-idea-generator. Work is integrated through issue-linked feature PRs into protected dev. Final promotion to main remains pending.",
         "M1 and M2 provide the interface, authenticated gateway, profile persistence and history. M3 and M9 supervise workflows. M4 scouts fetch only through M5 tools. M6i ingests verified cards into M6 retrieval. M7 provides niche features; M8 and M12 propose, debate and challenge ideas. M10 serves scores; M10t trains offline. M11 alone computes verdicts. M13 stores observations and replay inputs; M14 builds and deploys.",
-        "Release status is HOLD pending remaining acceptance and final delivery. The owner finalized the supplied whole-idea reviews unchanged on 6 December with their rubric mismatch declared as a limitation. Official M11 threshold calibration is not established. Complete score-level training coverage, useful Discover acceptance, accepted live challenge evidence, live accepted-objection replay and final main-SHA deployment remain incomplete. Human signatures and actual effort must also be supplied."
+        "Release status is HOLD pending remaining acceptance and final delivery. The owner finalized the supplied whole-idea reviews unchanged on 6 December with their rubric mismatch declared as a limitation. The limited threshold/weight experiment is complete and retained the baseline; official rubric alignment is not established. Complete score-level training coverage, useful Discover acceptance, accepted live challenge evidence, live accepted-objection replay and final main-SHA deployment remain incomplete. Human signatures and actual effort must also be supplied."
       ],
       "table": [
         [
@@ -171,7 +171,7 @@
       "title": "Final supplied whole-idea verdict reviews",
       "paragraphs": [
         "The three supplied reviews are finalized unchanged by owner instruction on 6 December. All twelve cases contain both independent decisions and explicit reconciliation. Agreement is 9/12 (75%); reconciled counts are GO 2, PIVOT 1, NO-GO 5 and INSUFFICIENT EVIDENCE 4. Case context, written text and original Word hashes are preserved.",
-        "Limitation: the reviews permit GO with two comparison subjects; official M11 requires three independent sources across two platforms and supported scores. They also disclose preview-only review. These are final supplied labels for a limited exploratory comparison, not official rubric ground-truth performance or completed threshold calibration. Replacement reviews are not pending.",
+        "Limitation: the reviews permit GO with two comparison subjects; official M11 requires three independent sources across two platforms and supported scores. They also disclose preview-only review. These are final supplied labels for a limited exploratory comparison, not official rubric ground-truth performance or unseen threshold calibration. Replacement reviews are not pending.",
         "Actual base and tuned models used the same frozen cases and unchanged M11. Both predicted NO-GO for VR03/VR12 and INSUFFICIENT EVIDENCE for the other ten: 6/12 (50%) agreement each and 0/5 human NO-GO classified GO each. No verdict improvement was observed. Matrices use final supplied human labels as rows and actual predictions as columns."
       ],
       "tables": [
@@ -258,6 +258,94 @@
       ],
       "after": [
         "Only VR02 and VR06 reached scoring; ten cases per model were gated. Neither model produced GO. No hosted calls or rule tuning. Full outcomes and provenance accompany the matrices in the repository."
+      ]
+    },
+    {
+      "title": "Verdict threshold and weight experiment",
+      "paragraphs": [
+        "An actual offline, in-sample search evaluated 1,125 distinct settings against the twelve final supplied reviews and saved base/tuned scores. It varied T_go from 60 to 80, T_no from 40 to 60, floors 1.0/1.5/2.0 and fifteen portfolio weight vectors: three goal presets and twelve proportional perturbations. Official hard gates and the 0.5 confidence minimum were fixed. No new model or hosted API call was made.",
+        "Every candidate produced the same predictions. Per model, ten cases were blocked by hard gates and the other two had unsupported dimensions; none reached a fully supported threshold decision. Agreement stayed 6/12 (50%), with 0/5 human NO-GO predicted GO. Settings cannot replace missing evidence. The selection rule prioritized preventing unsafe GO, then total errors, then the smallest departure from the baseline.",
+        "The baseline won the tie, so T_go=70, T_no=50, floor=1.5 and portfolio weights 15/15/15/25/10/20 were retained in the versioned configuration. The table below is the measured settings-search comparison; it is separate from the preceding base-versus-tuned model comparison. The supplied review-rule mismatch and small in-sample set limit interpretation; this is not unseen validation or official rubric alignment."
+      ],
+      "tables": [
+        {
+          "caption": "Before -> selected settings",
+          "rows": [
+            [
+              "Parameter",
+              "Before",
+              "After",
+              "Result"
+            ],
+            [
+              "T_go",
+              "70",
+              "70",
+              "Retained"
+            ],
+            [
+              "T_no",
+              "50",
+              "50",
+              "Retained"
+            ],
+            [
+              "First-five floor",
+              "1.5",
+              "1.5",
+              "Retained"
+            ],
+            [
+              "Confidence minimum",
+              "0.5",
+              "0.5",
+              "Fixed"
+            ]
+          ]
+        },
+        {
+          "caption": "Before -> after settings search (identical for both models)",
+          "rows": [
+            [
+              "Human / predicted",
+              "GO",
+              "PIVOT",
+              "NO-GO",
+              "INSUFFICIENT EVIDENCE"
+            ],
+            [
+              "GO",
+              "0 -> 0",
+              "0 -> 0",
+              "0 -> 0",
+              "2 -> 2"
+            ],
+            [
+              "PIVOT",
+              "0 -> 0",
+              "0 -> 0",
+              "0 -> 0",
+              "1 -> 1"
+            ],
+            [
+              "NO-GO",
+              "0 -> 0",
+              "0 -> 0",
+              "2 -> 2",
+              "3 -> 3"
+            ],
+            [
+              "INSUFFICIENT EVIDENCE",
+              "0 -> 0",
+              "0 -> 0",
+              "0 -> 0",
+              "4 -> 4"
+            ]
+          ]
+        }
+      ],
+      "after": [
+        "Full provenance, grid audit and reproduction: docs/VERDICT-TUNING.md."
       ]
     },
     {
