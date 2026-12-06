@@ -8,7 +8,7 @@
         "Idea Generator with Go or No Go supports student project discovery and validation using a saved skills, time and goal profile, public-source retrieval, bounded agents and a deterministic verdict engine. This report is a submission draft updated 6 December 2026. It preserves measured limitations rather than treating a completed pipeline as proof of model quality.",
         "Authors: Nofal Zaman, 24I-3117, and Aoun Muhammad, 24I-3065. Repository: https://github.com/nofalzaman/scd-idea-generator. Work is integrated through issue-linked feature PRs into protected dev. Final promotion to main remains pending.",
         "M1 and M2 provide the interface, authenticated gateway, profile persistence and history. M3 and M9 supervise workflows. M4 scouts fetch only through M5 tools. M6i ingests verified cards into M6 retrieval. M7 provides niche features; M8 and M12 propose, debate and challenge ideas. M10 serves scores; M10t trains offline. M11 alone computes verdicts. M13 stores observations and replay inputs; M14 builds and deploys.",
-        "Release status is HOLD pending remaining acceptance and final delivery. The owner finalized the supplied whole-idea reviews unchanged on 6 December with their rubric mismatch declared as a limitation. The limited threshold/weight experiment is complete and retained the baseline; official rubric alignment is not established. Complete score-level training coverage, useful Discover acceptance, accepted live challenge evidence, live accepted-objection replay and final main-SHA deployment remain incomplete. Human signatures and actual effort must also be supplied."
+        "Release status is HOLD pending remaining acceptance and final delivery. The owner finalized the supplied whole-idea reviews unchanged on 6 December with their rubric mismatch declared as a limitation. The limited threshold/weight experiment is complete and retained the baseline; official rubric alignment is not established. Complete score-level training coverage, useful Discover acceptance, accepted live challenge evidence, live accepted-objection replay and final main-SHA deployment remain incomplete. Both contributors confirmed the contribution table; their signatures remain pending."
       ],
       "table": [
         [
@@ -363,21 +363,21 @@
       "paragraphs": [
         "The pinned Jenkins container has zero executors and no Docker socket. A single native Windows agent performs laptop Docker and minikube work. Authentication is required; private controller files, model keys and scoped Kubernetes credentials stay outside Git. Build 9 passed application and retrieval checks plus 16 module image builds, with publishing, deployment and release smoke disabled. Earlier successful preview 7 and intentionally rejected non-main deployment 8 remain preserved.",
         "Nightly 8 succeeded in 480.479 seconds: 427 tests, zero failures/errors/skips, both strict local-model baseline checks and human retrieval. Its exact source tree matched integrated dev. Run 5 retained a time-sensitive login-limit test failure; run 6 stalled in nested native test clients and was aborted, and superseded run 7 was stopped. Aoun fixed only test clock/lifetimes. Nofal scoped all outputs and archives to their build number; all six run-8 artifacts were current. Older workspace files are not fresh passes. Scheduled builds track dev. Final main-SHA publishing, deployment and smoke remain pending. Cross-account AI reviews are disclosed, not independent human sign-off.",
-        "FILL before submission: resolve or explicitly assess remaining data/model quality gaps; complete useful Discover and challenge acceptance; sustained representative workflow load and complete monetary approval UX; final main-SHA delivery and smoke; final screenshots; both contribution signatures and actual effort. The supplied reviews are finalized; official rubric misalignment is a limitation, not a claim of completed official calibration. A draft with the remaining omissions is not a completed release.",
+        "FILL before submission: resolve or explicitly assess remaining data/model quality gaps; complete useful Discover and challenge acceptance; sustained representative workflow load and complete monetary approval UX; final main-SHA delivery and smoke; final screenshots; both contribution signatures. Actual effort was confirmed as 72 hours for Nofal and 68 hours for Aoun. The supplied reviews are finalized; official rubric misalignment is a limitation, not a claim of completed official calibration. A draft with the remaining omissions is not a completed release.",
         "Read the three initial design decisions and the fourth native-agent decision under docs/decisions. The AI-use log records generated code/data, user review declarations, measured failures and attribution corrections. Unmerged author metadata was corrected with identical source trees and an original-history evidence tag; merged history was not rewritten."
       ],
       "table": [
         [
           "Contributor",
-          "Implemented ownership and required confirmation"
+          "Implemented ownership and confirmed effort"
         ],
         [
           "Aoun Muhammad 24I-3065",
-          "Web/profile/store, knowledge base, verdict engine, niche analysis, scoring evaluation, AgenticOps and report. Actual effort FILL. Signature FILL."
+          "Web/profile/store, knowledge base, verdict engine, niche analysis, scoring evaluation, AgenticOps and report. Actual effort: 68 hours (self-reported). Contribution table confirmed by the user for both contributors. Signature: _____________________."
         ],
         [
           "Nofal Zaman 24I-3117",
-          "Scout/tools, Validate/Discover workflows, model training/serving, Docker/Kubernetes, Actions/Jenkins and platform evidence. Actual effort FILL. Signature FILL."
+          "Scout/tools, Validate/Discover workflows, model training/serving, Docker/Kubernetes, Actions/Jenkins and platform evidence. Actual effort: 72 hours (self-reported). Contribution table confirmed by the user for both contributors. Signature: _____________________."
         ]
       ],
       "after": [
