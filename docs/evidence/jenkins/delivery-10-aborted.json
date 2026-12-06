@@ -1,0 +1,21 @@
+{
+  "job": "scd-delivery",
+  "build": 10,
+  "result": "ABORTED",
+  "sha": "9900bbc765bf28cfe1cbaa6a0768fb459a384a8a",
+  "duration_seconds": 2882.75,
+  "intentional_stop": true,
+  "reason": "First monolithic CUDA application layer upload was slow; replace packaging with shared immutable upstream layers and validate before retry.",
+  "python_tests": 430,
+  "failures": 0,
+  "errors": 0,
+  "module_images_built": 17,
+  "critical_training_scan_passed_before_next_module": true,
+  "completed_push_receipts": 1,
+  "publishing_complete": false,
+  "deployment_executed": false,
+  "smoke_pass": false,
+  "original_gpu_image_size_bytes": 11778007078,
+  "console_sha256_lf": "cbde1d15c87914a6d8beaf0c487266affb8d0ea44877cca4e098751eccaef921",
+  "raw_console_retained_locally": true
+}

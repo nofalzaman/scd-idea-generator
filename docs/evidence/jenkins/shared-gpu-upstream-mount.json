@@ -1,0 +1,38 @@
+{
+  "base": "pytorch/pytorch",
+  "base_digest": "sha256:eee11b3b3872a8c838e35ef48f08b2d5def2080902c7f666831310ca1a0ef2be",
+  "target": "nofalz/scd-idea-generator-finetune",
+  "layers": [
+    {
+      "digest": "sha256:18dbadc1f2f937d7ebdfa4481fb1f6f43b26e93f5bdc4cef3cef98d7f0ae77aa",
+      "bytes": 30599062,
+      "status": "already present"
+    },
+    {
+      "digest": "sha256:627649ff745632d292724b400f4d4d1880c8360b60a654ae286d5c264bd0838b",
+      "bytes": 38592727,
+      "status": "already present"
+    },
+    {
+      "digest": "sha256:a4fc1a7e11cd1b8d5132cdc99c1b1c28d5b9c0e0214b5317e33c5ff6b5ca8276",
+      "bytes": 4101027701,
+      "mount_status": 201
+    },
+    {
+      "digest": "sha256:dfc23d5a2773f4a0387bd6209050b823250f01d21cd2c80dd1766d0b28558cdf",
+      "bytes": 25692596,
+      "status": "already present"
+    },
+    {
+      "digest": "sha256:70516a22c83c8ffdac1a5dbb0df807b81fa1f03eccd8315a6a2324b0376d434e",
+      "bytes": 65767610,
+      "status": "already present"
+    },
+    {
+      "digest": "sha256:bf35bf168c8de60d405b0704d3009587a04009e66ad6a3d67699abe245eed271",
+      "bytes": 99,
+      "status": "already present"
+    }
+  ],
+  "credentials_recorded": false
+}
