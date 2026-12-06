@@ -6,8 +6,8 @@ WORKDIR /build
 COPY training/requirements.txt ./requirements.txt
 # The GPU base supplies Torch/CUDA. Copy only the additional environment into runtime.
 # CI selects the pinned slim base and CPU Torch instead of downloading GPU layers.
-RUN python -m venv --system-site-packages /opt/training-env
-RUN --mount=type=cache,target=/root/.cache/pip /opt/training-env/bin/pip install --extra-index-url "$TORCH_INDEX_URL" "torch==$TORCH_VERSION" -r requirements.txt
+RUN python -m venv --without-pip --system-site-packages /opt/training-env
+RUN --mount=type=cache,target=/root/.cache/pip /opt/training-env/bin/python -m pip install --extra-index-url "$TORCH_INDEX_URL" "torch==$TORCH_VERSION" -r requirements.txt
 
 FROM ${TRAINING_BASE}
 ENV PATH=/opt/training-env/bin:$PATH PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false HF_HOME=/tmp/hf TORCH_HOME=/tmp/torch
