@@ -1,0 +1,59 @@
+{
+  "source_sha": "1b3a4502d8988613afb40bc57f361af4a531d6d5",
+  "clean_at_build": true,
+  "image": "nofalz/scd-idea-generator-finetune:1b3a4502d8988613afb40bc57f361af4a531d6d5",
+  "image_id": "sha256:9ebdc95320a2d04036d84aeee0c88b79166258e7a0ffbfdb70efd3316e8d5f2a",
+  "size_bytes": 12712750092,
+  "gpu_check": {
+    "uid": 10001,
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "aligned_nf4_lora_forward_backward_pass": true,
+    "input_shape": [
+      4,
+      128
+    ],
+    "output_features": 64,
+    "rank": 8,
+    "dtype": "bfloat16",
+    "torch_path": "/usr/local/lib/python3.12/dist-packages/torch/__init__.py",
+    "numpy": "2.5.5",
+    "transformers": "5.25.1",
+    "peft": "0.22.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.50.2",
+    "certifi": "2026.11.20",
+    "pillow": "13.0.0",
+    "pip": "26.3",
+    "uv_and_spin_absent": true
+  },
+  "preflight_exit_code": 0,
+  "dependency_check_exit_code": 0,
+  "experimental_coverage_gaps_still_declared": true,
+  "dockerfile_sha256_lf": "eeb0c79bc2687d3276f0fcd10be4bfbad42195df426c9e54a652a9991bf176fa",
+  "security_pins_sha256": "1bd4943b82fb0053785f8c7a0aed7959f4ad67a2bf17c9a6375ecf0580895e0e",
+  "scope": "Actual non-root offline aligned NF4/LoRA forward-backward and dataset preflight; no full retraining or model-promotion claim",
+  "hosted_generation_calls": 0,
+  "critical_scan_exit_code": 0,
+  "critical_scan_seconds": 125.922,
+  "critical_scan_log_sha256_lf": "5ea9961bad3972c179cd49777ae67167c6c42d2321069d3c42a2d470f9f4575f",
+  "rejected_upstream_candidate": {
+    "source_sha": "df7f0b061d3846c8868fdb8eed61b2296f1d69a2",
+    "critical_findings": 126,
+    "libraries": [
+      "linux-libc-dev",
+      "certifi",
+      "pillow",
+      "uv/uvx embedded zip"
+    ],
+    "scan_log_sha256_lf": "29fa1b8ce406522687d74c70461aecaeacdfafaabfb96da671a6f3b521771b12",
+    "published": false
+  },
+  "remediation": [
+    "Remove inherited kernel development headers, unused uv and spin packages from runtime",
+    "Pin pip26.3, certifi2026.11.20 and Pillow13.0.0; no ignored CVEs or weakened scan flags",
+    "Use inherited pip without ensurepip; CPU and GPU bases differ"
+  ]
+}
