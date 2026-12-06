@@ -105,6 +105,13 @@
       "bytes": 43397,
       "title": "Imported local base and tuned models",
       "caption": "Ollama list includes the base and tuned experiment model IDs and sizes. Import availability is separate from evaluation quality; the default student-facing model was not promoted to this experiment."
+    },
+    {
+      "file": "M3-model-comparison.png",
+      "sha256": "36384759aefaa1389e640e5716d3c86df10c09db614bbddf0598f7fb3252f7de",
+      "bytes": 130214,
+      "title": "Measured three-model scoring comparison",
+      "caption": "Student capture of retained base/tuned/Gemini results:40/60,54/60,60/60 valid rows. Numeric coverage differs; tuning worsened correct abstention and costs remain unmeasured. This historical comparison is distinct from the later threshold/weight settings experiment."
     }
   ]
 }

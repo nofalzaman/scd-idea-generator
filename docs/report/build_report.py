@@ -1,5 +1,6 @@
 """Build the editable-content submission draft with the bundled document runtime."""
 
+import argparse
 import json
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -50,7 +51,12 @@ class Architecture(Flowable):
 
 
 def main():
-    content = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--content", type=Path, default=ROOT / "content.json")
+    parser.add_argument("--out", type=Path, default=ROOT / "Idea-Generator-Report-DRAFT.pdf")
+    parser.add_argument("--footer", default="DRAFT HOLD")
+    args = parser.parse_args()
+    content = json.loads(args.content.read_text(encoding="utf-8"))
     styles = getSampleStyleSheet()
     styles.add(
         ParagraphStyle(
@@ -126,10 +132,11 @@ def main():
 
     def footer(canvas, doc):
         canvas.setFont("Helvetica", 9)
-        canvas.drawString(54, 29, "CS4032  |  6 December 2026  |  DRAFT HOLD")
+        canvas.drawString(54, 29, f"CS4032  |  6 December 2026  |  {args.footer}")
         canvas.drawRightString(558, 29, str(doc.page))
 
-    destination = ROOT / "Idea-Generator-Report-DRAFT.pdf"
+    destination = args.out
+    destination.parent.mkdir(parents=True, exist_ok=True)
     SimpleDocTemplate(
         str(destination),
         pagesize=letter,

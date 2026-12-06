@@ -95,3 +95,7 @@ The original unlabelled held-out draft packet has been superseded by the student
 ## Final supplied whole-idea reviews — 6 December 2026
 
 The owner finalized the already-supplied independent and reconciled reviews due to time constraints. The final packet is eval/scoring/final-submitted-verdict-reviews.jsonl. Decisions, explanations, profiles and evidence are unchanged; no new human checks were generated. The manifest binds the original packet hashes and explicitly keeps official_rubric_aligned=false and threshold_tuning_performed=false. Existing actual base/tuned prediction matrices were recomputed against identical labels, with unchanged50% agreement and0/5 human NO-GO predicted GO for each model. This is a limited exploratory comparison against finalized supplied labels, not official M11 calibration. The original provenance and model observations remain retained.
+
+## Completed offline verdict settings experiment
+
+The subsequent, actual in-sample search tried1,125 distinct threshold/floor/weight configurations on the final supplied labels and saved scores, with hard gates and confidence0.5 fixed. All candidates produced the same predictions:50% agreement and0/5 human NO-GO predicted GO per model. Ten cases per model were hard-gated and two lacked supported dimensions. Baseline70/50/floor1.5 and original portfolio weights were retained; the deployed ConfigMap was checked equal. This is a no-improvement search, not new official alignment or unseen accuracy. See docs/VERDICT-TUNING.md and the report for measured before/after matrices.
